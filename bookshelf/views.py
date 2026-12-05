@@ -1,0 +1,128 @@
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
+
+from bookshelf.forms import OwnedForm, StatusForm
+from bookshelf.imports import parse_export
+from bookshelf.models import OwnedWork, Reading
+from bookshelf.services import import_statuses, owned_set, reading_set
+from catalogue.selectors import present_work, works_queryset
+from common.http import login_required
+from common.languages import reading_languages
+from tracks.models import Track, TrackFollow
+from tracks.selectors import progress_for
+
+
+@login_required
+def index(request):
+    languages = reading_languages(request)
+    rows = Reading.objects.filter(user=request.user).select_related("work").order_by("-updated_at")
+    works = works_queryset().filter(id__in=[row.work_id for row in rows])
+    by_id = {work.id: work for work in works}
+    grouped = {status: [] for status in Reading.Status.values}
+    for row in rows:
+        work = by_id.get(row.work_id)
+        if work is None:
+            continue
+        grouped[row.status].append(present_work(work, languages=languages))
+    shelves = [(status.value, status.label, grouped[status.value]) for status in Reading.Status]
+    follows = TrackFollow.objects.filter(user=request.user).select_related("track").order_by("track__title")
+    followed = []
+    for follow in follows:
+        done, total, nxt = progress_for(user=request.user, track=follow.track)
+        followed.append({"follow": follow, "done": done, "total": total, "nxt": nxt})
+    own = Track.objects.filter(owner=request.user).order_by("-updated_at")
+    return render(
+        request,
+        "bookshelf/index.html",
+        {
+            "shelves": shelves,
+            "status_labels": Reading.Status,
+            "followed": followed,
+            "own_tracks": own,
+        },
+    )
+
+
+@login_required
+@require_POST
+def set_status(request, slug: str):
+    work = get_object_or_404(works_queryset(), slug=slug)
+    form = StatusForm(request.POST)
+    if not form.is_valid():
+        return render(request, "catalogue/book.html#status", _status_context(request, work), status=422)
+    reading_set(user=request.user, work=work, status=form.cleaned_data["status"])
+    if request.htmx:
+        return render(request, "catalogue/book.html#status", _status_context(request, work))
+    return redirect(work)
+
+
+@login_required
+@require_POST
+def set_owned(request, slug: str):
+    work = get_object_or_404(works_queryset(), slug=slug)
+    form = OwnedForm(request.POST)
+    if form.is_valid():
+        owned_set(user=request.user, work=work, owned=form.cleaned_data["owned"])
+    if request.htmx:
+        owned = OwnedWork.objects.filter(user=request.user, work=work).exists()
+        return render(
+            request,
+            "catalogue/book.html#owned",
+            {"book": present_work(work, languages=reading_languages(request)), "owned": owned},
+        )
+    return redirect(work)
+
+
+def _status_context(request, work):
+    reading = Reading.objects.filter(user=request.user, work=work).first()
+    return {
+        "book": present_work(work, languages=reading_languages(request)),
+        "reading": reading,
+        "statuses": Reading.Status,
+    }
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def import_books(request):
+    preview = request.session.get("import_preview")
+    if request.method == "POST" and request.POST.get("confirm"):
+        stored = preview or []
+        works = {work.slug: work for work in works_queryset().filter(slug__in=[row["slug"] for row in stored])}
+        rows = [(works[row["slug"]], row["status"]) for row in stored if row["slug"] in works]
+        counts = import_statuses(user=request.user, rows=rows, replace=request.POST.get("replace") == "1")
+        request.session.pop("import_preview", None)
+        messages.success(
+            request,
+            f"Imported {counts['added']} books"
+            + (f", updated {counts['replaced']}" if counts["replaced"] else "")
+            + (f", left {counts['kept']} as they were" if counts["kept"] else "")
+            + ".",
+        )
+        return redirect("bookshelf:index")
+
+    if request.method == "POST" and request.FILES.get("export"):
+        upload = request.FILES["export"]
+        try:
+            text = upload.read().decode("utf-8-sig")
+            matched = parse_export(text)
+        except (UnicodeDecodeError, ValidationError) as exc:
+            message = exc.messages[0] if isinstance(exc, ValidationError) else "Save the export as UTF-8 CSV."
+            messages.error(request, message)
+            return redirect("bookshelf:import")
+        request.session["import_preview"] = [
+            {"slug": row.work.slug, "status": row.status, "title": row.title} for row in matched if row.work is not None
+        ]
+        request.session.modified = True
+        return render(
+            request,
+            "bookshelf/import.html",
+            {
+                "matched": [row for row in matched if row.work is not None],
+                "missing": [row for row in matched if row.work is None],
+                "statuses": Reading.Status,
+            },
+        )
+    return render(request, "bookshelf/import.html", {"matched": None, "missing": [], "statuses": Reading.Status})

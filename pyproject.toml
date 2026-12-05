@@ -1,37 +1,52 @@
 [project]
 name = "openread"
-version = "0.1.0"
-requires-python = ">=3.13"
+version = "0.2.0"
+description = "The right books, in the right order."
+requires-python = ">=3.12"
 dependencies = [
-    "alembic>=1.16",
     "azure-communication-email>=1.1.0",
     "azure-storage-blob>=12.26",
-    "fastapi>=0.120",
+    "django==6.1.4",
+    "django-allauth>=65.13,<66",
+    "django-environ>=0.12",
+    "django-htmx>=1.21",
+    "gunicorn>=23",
+    "pillow>=11",
     "psycopg[binary]>=3.2",
-    "pwdlib[argon2]>=0.3.1",
-    "pycountry>=26.2.16",
-    "pydantic-settings>=2.10",
-    "pydantic[email]>=2.11",
-    "pyjwt>=2.15.1",
-    "python-multipart>=0.0.32",
-    "redis>=8.1.0",
-    "slowapi>=0.1.10",
-    "sqlalchemy>=2.0",
-    "sqlmodel>=0.0.24",
-    "uvicorn[standard]>=0.35",
+    "whitenoise>=6.8",
 ]
 
 [dependency-groups]
 dev = [
-    "httpx2>=2.16.0",
-    "pytest>=9.2.0",
+    "pytest>=8.3",
+    "pytest-django>=4.11",
     "ruff>=0.12",
 ]
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["db/migrations/versions"]
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "accounts",
+    "bookshelf",
+    "catalogue",
+    "common",
+    "config",
+    "messaging",
+    "pages",
+    "reflections",
+    "suggestions",
+    "tracks",
+]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--tb=short"

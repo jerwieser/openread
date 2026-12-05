@@ -1,0 +1,13 @@
+{% extends "includes/auth.html" %}
+{% block title %}Sign up · OpenRead{% endblock %}
+{% block heading %}Sign up{% endblock %}
+{% block auth %}
+  <p>Already reading with us? <a href="{% url 'account_login' %}">Log in</a>.</p>
+  <form method="post" action="{% url 'account_signup' %}">
+    {% csrf_token %}
+    {{ redirect_field }}
+    {% include "includes/fields.html" %}
+    <button class="btn btn-primary" type="submit">Create account</button>
+  </form>
+  <p class="small text-secondary mt-3 mb-0">You need to be at least 16, or have a parent or guardian's permission.</p>
+{% endblock %}

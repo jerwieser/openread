@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The right books, in the right order. Reading tracks through a subject, a bookshelf, and readers to ask.">
+    <meta name="theme-color" content="#212529">
+    <title>{% block title %}OpenRead{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/openread.css' %}">
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="d-flex flex-column min-vh-100" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    {% include "includes/nav.html" %}
+    <main class="flex-grow-1">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    {% include "includes/footer.html" %}
+    <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/htmx.min.js' %}"></script>
+    {% block extra_body %}{% endblock %}
+  </body>
+</html>

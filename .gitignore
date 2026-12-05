@@ -3,6 +3,7 @@ envs/.env.prod
 frontend/node_modules
 frontend/dist
 media/
+staticfiles/
 data/
 .venv
 __pycache__

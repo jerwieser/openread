@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Bookshelf · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+      <h1 class="h3 mb-0">Bookshelf</h1>
+      <a class="btn btn-outline-light btn-sm" href="{% url 'bookshelf:import' %}">Import</a>
+    </div>
+
+    <h2 class="h5">Tracks you keep</h2>
+    {% if followed %}
+      <div class="row g-3 mb-4">
+        {% for item in followed %}
+          <div class="col-md-6">
+            <a class="sheet d-block p-3 text-decoration-none" href="{{ item.follow.track.get_absolute_url }}">
+              <div class="d-flex justify-content-between">
+                <strong>{{ item.follow.track.title }}</strong>
+                <span class="small text-secondary">{{ item.follow.get_state_display }}</span>
+              </div>
+              <div class="small text-secondary mt-1">{{ item.done }} of {{ item.total }}</div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-white-50">You aren't following a track yet. <a class="link-light" href="{% url 'discover' %}">Find one</a>.</p>
+    {% endif %}
+
+    {% if own_tracks %}
+      <h2 class="h5">Tracks you made</h2>
+      <ul>
+        {% for track in own_tracks %}
+          <li>
+            <a class="link-light" href="{{ track.get_absolute_url }}">{{ track.title }}</a>
+            · <a class="link-light" href="{% url 'tracks:edit' track.slug %}">Edit</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% for value, label, cards in shelves %}
+      <h2 class="h5 mt-4">{{ label }}</h2>
+      {% if cards %}
+        <div class="book-grid">
+          {% for card in cards %}
+            {% include "includes/book_card.html" %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-white-50 mb-0">Nothing here.</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endblock %}

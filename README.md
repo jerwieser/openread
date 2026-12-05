@@ -1,23 +1,28 @@
-<img src="frontend/public/logo-light.png" alt="OpenRead icon" width="96">
+<img src="static/img/logo.png" alt="OpenRead icon" width="96">
 
 # OpenRead
 
-The right books, in the right order. Pick a subject, follow a reading track of books through it one at a time, and talk to readers who have read them. OpenRead is an alternative for Goodreads. No ads, no commercial incentive. Just a free easy-to-use web-application.
+The right books, in the right order. Pick a subject, follow a reading track of books through it one at a time, and talk to readers who have read them. OpenRead is an alternative to Goodreads. No ads, no commercial incentive.
 
 Live at [openread.cloud](https://www.openread.cloud).
 
 ## Features
 
 - **Reading tracks**: a handful of books, in order, that take you into one subject.
-- **Your bookshelf**: what you want to read, are reading and have finished.
+- **Your bookshelf**: what you want to read, are reading, and have finished.
 - **Readers**: see who has read a book, ask them about it, and write reflections.
 - **Your own tracks**: put books in your own order and share them with a link.
 
 ## Built with
 
-- `frontend/`: the site, in React and Vite
-- `backend/`: the API, in FastAPI and SQLModel
-- `db/`: PostgreSQL migrations, with Alembic
+Django 6.1, HTML, HTMX, Bootstrap, django-allauth, and PostgreSQL. The app is one Django project:
+
+- `config/` settings, split into base, local, production, and test
+- one app per part of the site (`accounts`, `catalogue`, `tracks`, `bookshelf`, `reflections`, `messaging`, `suggestions`)
+- writes go through service functions, reads through selectors, and views stay thin
+- `templates/` and `static/` are the pages
+
+Pictures go to disk locally and to Azure Blob Storage in production. Mail is printed in the logs locally and sent with Azure Communication Services in production.
 
 ## Getting started
 
@@ -25,21 +30,18 @@ You need [Docker](https://docs.docker.com/get-docker/) and `make`.
 
 ```bash
 make up
+make seed
 ```
 
-- The site: http://localhost:5173
-- The API docs: http://localhost:8000/docs
+The site is at http://localhost:8000. A new database is empty until you seed it or sign up and suggest books. Emails aren't sent locally: they're printed in the logs (`make logs`), confirmation link included.
 
-A new local database is empty, so sign up to get an account. Emails aren't sent locally: they're
-printed in the logs (`make logs`), confirmation link included.
+This schema is Django's, not the previous FastAPI one. If a local Postgres volume was created by the old stack, run `make reset-db` before `make up`.
 
-Run `make help` to see all the commands. `make test` runs the tests, which also need
-[uv](https://docs.astral.sh/uv/).
+Run `make help` for the other commands. `make test` runs the tests, which also need [uv](https://docs.astral.sh/uv/) and a local Postgres (the one `make up` publishes on port 5432).
 
 ## Contributing
 
-Issues and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and
-report security problems as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems as described in [SECURITY.md](docs/SECURITY.md).
 
 ## License
 

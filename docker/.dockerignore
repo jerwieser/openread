@@ -1,0 +1,14 @@
+.venv
+.git
+.ruff_cache
+.pytest_cache
+**/__pycache__
+staticfiles
+media
+envs/.env.local
+envs/.env.prod
+frontend
+backend
+db
+tests
+*.md

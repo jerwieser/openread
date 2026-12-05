@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="sheet p-4">
+          <h1 class="h3">Settings</h1>
+          <p class="text-secondary">Signed in as {{ request.user.email }} · <a href="{% url 'account_email' %}">email</a> · <a href="{% url 'account_change_password' %}">password</a></p>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% include "includes/fields.html" %}
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="sheet p-4">
+          <h2 class="h5">Delete account</h2>
+          <p class="small">This removes your profile, bookshelf, tracks, reflections and messages.</p>
+          <form method="post" action="{% url 'accounts:delete' %}">
+            {% csrf_token %}
+            <label class="form-label" for="confirm">Type {{ request.user.email }} to confirm</label>
+            <input class="form-control mb-2" id="confirm" name="confirm" autocomplete="off">
+            <button class="btn btn-outline-danger" type="submit">Delete account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

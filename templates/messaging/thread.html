@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ other.name|default:"OpenRead" }} · Messages{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <p class="mb-2"><a class="link-light" href="{% url 'messaging:inbox' %}">All messages</a></p>
+    <h1 class="h3">{% if from_openread %}OpenRead{% else %}<a class="link-light" href="{{ other.get_absolute_url }}">{{ other.name }}</a>{% endif %}</h1>
+    <div class="sheet p-3 my-3">
+      {% for note in conversation %}
+        <div class="mb-3">
+          <div class="small text-secondary">
+            {% if note.sender_id == request.user.id %}You{% elif note.sender %}{{ note.sender.name }}{% else %}OpenRead{% endif %}
+            · {{ note.created_at|date:"j M Y, H:i" }}
+          </div>
+          <div>{{ note.body|linebreaksbr }}</div>
+        </div>
+      {% empty %}
+        <p class="text-secondary mb-0">No messages yet. Send the first one.</p>
+      {% endfor %}
+    </div>
+    {% if not from_openread %}
+      <form class="sheet p-3" method="post">
+        {% csrf_token %}
+        {% include "includes/fields.html" %}
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

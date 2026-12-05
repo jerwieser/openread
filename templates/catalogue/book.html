@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="cover sheet">
+          {% if book.cover %}
+            <img src="{{ book.cover }}" alt="">
+          {% else %}
+            <span>{{ book.title }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-md-9">
+        <h1 class="h2">{{ book.title }}</h1>
+        <p class="lead">
+          {% for slug, name in book.author_links %}
+            <a href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
+          {% empty %}Unknown author{% endfor %}
+          {% if book.year %}<span class="text-white-50"> · {% if book.approximate %}c. {% endif %}{{ book.year }}</span>{% endif %}
+        </p>
+        <p class="text-white-50">
+          {% if book.language_name %}{{ book.language_name }}{% endif %}
+          {% if book.difficulty %} · {{ book.difficulty }}{% endif %}
+          {% if book.categories %} · {{ book.categories|join:", " }}{% endif %}
+        </p>
+        {% if request.user.is_authenticated %}
+          {% partialdef status inline %}
+            <div id="book-status" class="d-flex flex-wrap gap-2 mb-3">
+              {% for value, label in statuses.choices %}
+                <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="{{ value }}">
+                  <button class="btn btn-sm {% if reading and reading.status == value %}btn-light{% else %}btn-outline-light{% endif %}" type="submit">{{ label }}</button>
+                </form>
+              {% endfor %}
+              {% if reading %}
+                <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="">
+                  <button class="btn btn-sm btn-link text-white-50" type="submit">Remove</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endpartialdef %}
+          {% partialdef owned inline %}
+            <form id="owned" class="mb-4" method="post" action="{% url 'bookshelf:owned' book.slug %}" hx-post="{% url 'bookshelf:owned' book.slug %}" hx-target="#owned" hx-swap="outerHTML">
+              {% csrf_token %}
+              <input type="hidden" name="owned" value="{% if owned %}0{% else %}1{% endif %}">
+              <button class="btn btn-sm btn-outline-light" type="submit">{% if owned %}You own a copy{% else %}I own a copy{% endif %}</button>
+            </form>
+          {% endpartialdef %}
+        {% else %}
+          <p><a class="btn btn-light btn-sm" href="{% url 'account_login' %}?next={{ request.path }}">Log in</a> to keep this book on your shelf.</p>
+        {% endif %}
+        {% if book.url %}
+          <p><a class="link-light" href="{{ book.url }}">More about this book</a></p>
+        {% endif %}
+        <p><a class="link-light" href="{% url 'reflections:create' %}?book={{ book.slug }}">Write a reflection</a></p>
+      </div>
+    </div>
+
+    {% if book.expressions %}
+      <h2 class="h4 mt-5">Languages and editions</h2>
+      <div class="sheet p-3">
+        {% for expression in book.expressions %}
+          <div class="{% if not forloop.last %}mb-3{% endif %}">
+            <div class="fw-semibold">{{ expression.language_name }}{% if expression.original %} · original{% endif %}{% if expression.title %}: {{ expression.title }}{% endif %}</div>
+            {% if expression.editions %}
+              <ul class="mb-0">
+                {% for edition in expression.editions %}
+                  <li>{{ edition.publisher|default:"Publisher unknown" }}{% if edition.year %}, {{ edition.year }}{% endif %}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if tracks %}
+      <h2 class="h4 mt-5">On these tracks</h2>
+      <ul>
+        {% for track in tracks %}
+          <li><a class="link-light" href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <h2 class="h4 mt-5">Readers</h2>
+    {% if readers %}
+      <ul class="list-unstyled">
+        {% for row in readers %}
+          <li class="mb-1">
+            <a class="link-light" href="{{ row.user.get_absolute_url }}">{{ row.user.name }}</a>
+            <span class="text-white-50">· {{ row.get_status_display }}</span>
+            {% if request.user.is_authenticated and request.user.id != row.user_id %}
+              · <a class="link-light" href="{% url 'messaging:thread' row.user.handle %}">Ask</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-white-50">No one has marked this book yet.</p>
+    {% endif %}
+
+    <h2 class="h4 mt-5">Reflections</h2>
+    {% if reflections %}
+      {% for reflection in reflections %}
+        <article class="sheet p-3 mb-3">
+          <h3 class="h5"><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></h3>
+          <p class="small text-secondary mb-2">{{ reflection.user.name }}{% if reflection.written_on %} · {{ reflection.written_on }}{% endif %}</p>
+          <p class="mb-0">{{ reflection.body|truncatewords:40 }}</p>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p class="text-white-50">No published reflections yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}

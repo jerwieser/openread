@@ -1,0 +1,70 @@
+from django.contrib import messages
+from django.contrib.auth import logout
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
+
+from accounts.forms import ProfileForm
+from accounts.selectors import profile_for, public_reflections, public_shelves, public_tracks
+from accounts.services import profile_update
+from catalogue.selectors import present_works
+from common.http import login_required
+from common.languages import reading_languages
+
+
+def profile(request, handle: str):
+    reader = profile_for(handle=handle)
+    if reader is None:
+        raise Http404("No reader with that name.")
+    languages = reading_languages(request)
+    shelves = public_shelves(user=reader)
+    return render(
+        request,
+        "accounts/profile.html",
+        {
+            "reader": reader,
+            "reading": present_works(works=shelves["reading"], languages=languages),
+            "finished": present_works(works=shelves["finished"], languages=languages),
+            "tracks": public_tracks(user=reader),
+            "reflections": public_reflections(user=reader),
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def settings(request):
+    user = request.user
+    if request.method == "POST":
+        form = ProfileForm(request.POST, request.FILES)
+        if form.is_valid():
+            profile_update(user=user, data=form.cleaned_data)
+            messages.success(request, "Settings saved.")
+            return redirect("accounts:settings")
+    else:
+        form = ProfileForm(
+            initial={
+                "name": user.name,
+                "tagline": user.tagline,
+                "location": user.location,
+                "bio": user.bio,
+                "languages": ", ".join(user.languages),
+                "study_fields": ", ".join(user.study_fields),
+                "site_language": user.site_language,
+                "reading_languages": ", ".join(user.reading_languages),
+            }
+        )
+    return render(request, "accounts/settings.html", {"form": form})
+
+
+@login_required
+@require_POST
+def delete_account(request):
+    if request.POST.get("confirm", "").strip().lower() != request.user.email.lower():
+        messages.error(request, "Type your email address to confirm.")
+        return redirect("accounts:settings")
+    user = request.user
+    logout(request)
+    user.delete()
+    messages.info(request, "Your account has been deleted.")
+    return redirect("home")

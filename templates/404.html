@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Not found · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-5 text-center">
+    <h1 class="h3">That page isn't on the shelf.</h1>
+    <p><a class="btn btn-light" href="{% url 'discover' %}">Back to the tracks</a></p>
+  </div>
+{% endblock %}

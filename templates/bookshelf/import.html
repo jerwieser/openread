@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Import books · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="sheet p-4">
+          <h1 class="h3">Import books</h1>
+          <p>Bring a Goodreads or StoryGraph export. We only keep the books that are already on OpenRead.</p>
+          <ol>
+            <li>On Goodreads: My Books → Import/Export → Export Library.</li>
+            <li>On StoryGraph: Account → Export your library.</li>
+          </ol>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label class="form-label" for="export">CSV file</label>
+            <input class="form-control" id="export" type="file" name="export" accept=".csv,text/csv" required>
+            <button class="btn btn-primary mt-3" type="submit">Read the file</button>
+          </form>
+          {% if matched is not None %}
+            <hr>
+            <h2 class="h5">{{ matched|length }} on OpenRead</h2>
+            {% if matched %}
+              <ul>
+                {% for row in matched %}
+                  <li>{{ row.title }} <span class="text-secondary">· {{ row.status }}</span></li>
+                {% endfor %}
+              </ul>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="confirm" value="1">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" name="replace" value="1" id="replace">
+                  <label class="form-check-label" for="replace">Replace statuses you already set</label>
+                </div>
+                <button class="btn btn-primary" type="submit">Import</button>
+              </form>
+            {% else %}
+              <p>None of those books are in the catalogue yet. You can <a href="{% url 'suggestions:suggest' %}">suggest one</a>.</p>
+            {% endif %}
+            {% if missing %}
+              <h2 class="h5 mt-4">Not on OpenRead yet</h2>
+              <ul class="small">
+                {% for row in missing %}
+                  <li>{{ row.title }}{% if row.author %} · {{ row.author }}{% endif %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

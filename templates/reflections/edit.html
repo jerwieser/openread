@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{% if reflection %}Edit reflection{% else %}Write a reflection{% endif %} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="sheet p-4">
+          <h1 class="h3">{% if reflection %}Edit reflection{% else %}Write a reflection{% endif %}</h1>
+          <form method="post">
+            {% csrf_token %}
+            {% include "includes/fields.html" %}
+            <label class="form-label" for="find-book">Find the book</label>
+            <input class="form-control mb-2" id="find-book" type="search" name="q" placeholder="Title or author"
+                   hx-get="{% url 'reflections:search' %}" hx-trigger="keyup changed delay:300ms" hx-target="#book-picker">
+            <div id="book-picker" class="mb-3"></div>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+<a class="book-card sheet" href="{{ card.work.get_absolute_url }}">
+  <div class="cover">
+    {% if card.cover %}
+      <img src="{{ card.cover }}" alt="">
+    {% else %}
+      <span>{{ card.title }}</span>
+    {% endif %}
+  </div>
+  <div class="p-2">
+    <div class="fw-semibold">{{ card.title }}</div>
+    <div class="small text-secondary">{{ card.authors }}{% if card.year %} · {% if card.approximate %}c. {% endif %}{{ card.year }}{% endif %}</div>
+  </div>
+</a>

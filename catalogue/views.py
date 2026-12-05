@@ -1,0 +1,64 @@
+from django.http import Http404
+from django.shortcuts import get_object_or_404, render
+
+from bookshelf.models import OwnedWork, Reading
+from catalogue.models import Author
+from catalogue.selectors import author_books, present_work, present_works, works_queryset
+from common.languages import reading_languages
+from reflections.models import Reflection
+from tracks.models import Track
+
+
+def book(request, slug: str):
+    work = get_object_or_404(works_queryset(), slug=slug)
+    languages = reading_languages(request)
+    card = present_work(work, languages=languages)
+    reading = None
+    owned = False
+    if request.user.is_authenticated:
+        reading = Reading.objects.filter(user=request.user, work=work).first()
+        owned = OwnedWork.objects.filter(user=request.user, work=work).exists()
+    readers = (
+        Reading.objects.filter(work=work, status__in=[Reading.Status.READING, Reading.Status.FINISHED])
+        .select_related("user")
+        .order_by("status", "user__name")
+    )
+    reflections = (
+        Reflection.objects.filter(work=work, status=Reflection.Status.PUBLISHED)
+        .select_related("user")
+        .order_by("-written_on", "-created_at")
+    )
+    on_tracks = (
+        Track.objects.filter(stops__work=work, owner__isnull=True, retired_at__isnull=True)
+        .distinct()
+        .order_by("position", "title")
+    )
+    return render(
+        request,
+        "catalogue/book.html",
+        {
+            "book": card,
+            "reading": reading,
+            "owned": owned,
+            "readers": readers,
+            "reflections": reflections,
+            "tracks": on_tracks,
+            "statuses": Reading.Status,
+        },
+    )
+
+
+def author(request, slug: str):
+    person = Author.objects.filter(slug=slug).first()
+    if person is None:
+        raise Http404("No author with that name.")
+    languages = reading_languages(request)
+    works = author_books(author=person)
+    return render(
+        request,
+        "catalogue/author.html",
+        {
+            "author": person,
+            "books": present_works(works=works, languages=languages),
+        },
+    )

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Messages · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <h1 class="h3 mb-3">Messages</h1>
+    {% if conversations %}
+      <div class="sheet">
+        {% for item in conversations %}
+          <a class="d-flex justify-content-between gap-3 p-3 text-decoration-none border-bottom" href="{% url 'messaging:thread' item.key %}">
+            <span>
+              <strong>{{ item.label }}</strong>
+              {% if item.unread %}<span class="badge text-bg-danger">New</span>{% endif %}
+              <span class="d-block small text-secondary">{{ item.preview|truncatewords:18 }}</span>
+            </span>
+            <span class="small text-secondary">{{ item.created_at|date:"j M" }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-white-50">No messages yet. Ask a reader from a book's page.</p>
+    {% endif %}
+  </div>
+{% endblock %}

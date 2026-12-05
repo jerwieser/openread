@@ -1,0 +1,162 @@
+/* The page is dark. White is the sheet: the bar, the footer, a card, a form.
+   Type on the dark is light; type on a sheet is dark. Buttons are the same dark. */
+
+:root {
+  --ink: #212529;
+  --paper: #fff;
+  --muted: #6c757d;
+}
+
+body {
+  background: var(--ink);
+  color: #f8f9fa;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+}
+
+.navbar,
+.site-footer {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.navbar .nav-link,
+.site-footer a {
+  color: var(--ink);
+}
+
+.navbar .nav-link.active {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.35rem;
+}
+
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 0.75rem;
+}
+
+.sheet a {
+  color: var(--ink);
+}
+
+main input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="file"]),
+main textarea:not([class]),
+main select:not([class]) {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+main button:not([class]) {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-bg: #424649;
+  --bs-btn-hover-border-color: #373b3e;
+  --bs-btn-active-bg: #4d5154;
+  --bs-btn-active-border-color: #373b3e;
+  --bs-btn-color: #fff;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ink);
+  --bs-btn-border-color: var(--ink);
+  --bs-btn-hover-bg: var(--ink);
+  --bs-btn-hover-border-color: var(--ink);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--ink);
+  --bs-btn-active-color: #fff;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book-grid,
+.track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.cover {
+  aspect-ratio: 2 / 3;
+  background: #343a40;
+  color: #f8f9fa;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+a.book-card {
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.book-card:hover {
+  transform: translateY(-2px);
+}
+
+a.track-card {
+  min-height: 8rem;
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+}
+
+.hero {
+  padding: 4.5rem 0 3rem;
+}
+
+.prose {
+  max-width: 42rem;
+}
+
+.prose p {
+  margin-bottom: 1rem;
+}
+
+.stop-number {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  width: 1.5rem;
+}

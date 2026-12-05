@@ -1,0 +1,12 @@
+{% extends "includes/auth.html" %}
+{% block title %}Log out · OpenRead{% endblock %}
+{% block heading %}Log out{% endblock %}
+{% block auth %}
+  <p>Log out of OpenRead?</p>
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    {{ redirect_field }}
+    <button class="btn btn-primary" type="submit">Log out</button>
+    <a class="ms-3" href="{% url 'discover' %}">Stay</a>
+  </form>
+{% endblock %}

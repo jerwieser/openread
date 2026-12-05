@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{% if view == "books" %}Books{% else %}Tracks{% endif %} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <h1 class="h3 mb-1">{% if view == "books" %}Books{% else %}Tracks{% endif %}</h1>
+        <p class="mb-0 text-white-50">Search the catalogue, or browse by {% if view == "books" %}category{% else %}tag{% endif %}.</p>
+      </div>
+      <div class="btn-group" role="group" aria-label="Catalogue">
+        <a class="btn btn-sm {% if view != 'books' %}btn-light{% else %}btn-outline-light{% endif %}" href="{% url 'discover' %}">Tracks</a>
+        <a class="btn btn-sm {% if view == 'books' %}btn-light{% else %}btn-outline-light{% endif %}" href="{% url 'discover' %}?view=books">Books</a>
+      </div>
+    </div>
+    <form class="sheet p-3 mb-4" method="get" action="{% url 'discover' %}">
+      <input type="hidden" name="view" value="{{ view }}">
+      <div class="row g-2 align-items-center">
+        <div class="col-md">
+          <label class="visually-hidden" for="q">Search</label>
+          <input class="form-control" id="q" type="search" name="q" value="{{ query }}" placeholder="{% if view == 'books' %}Title or author{% else %}Track title{% endif %}"
+                 hx-get="{% url 'discover' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#results" hx-push-url="true" hx-include="closest form">
+        </div>
+        {% if view == "books" and categories %}
+          <div class="col-md-4">
+            <label class="visually-hidden" for="category">Category</label>
+            <select class="form-select" id="category" name="category" hx-get="{% url 'discover' %}" hx-trigger="change" hx-target="#results" hx-push-url="true" hx-include="closest form">
+              <option value="">All categories</option>
+              {% for item in categories %}
+                <option value="{{ item }}" {% if item == category %}selected{% endif %}>{{ item }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+        {% if view != "books" and tags %}
+          <div class="col-md-4">
+            <label class="visually-hidden" for="tag">Tag</label>
+            <select class="form-select" id="tag" name="tag" hx-get="{% url 'discover' %}" hx-trigger="change" hx-target="#results" hx-push-url="true" hx-include="closest form">
+              <option value="">All tags</option>
+              {% for item in tags %}
+                <option value="{{ item }}" {% if item == tag %}selected{% endif %}>{{ item }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+      </div>
+    </form>
+    {% partialdef results inline %}
+      <div id="results">
+        {% if view == "books" %}
+          {% if books %}
+            <div class="book-grid">
+              {% for card in books %}
+                {% include "includes/book_card.html" %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <p>No books match that.</p>
+          {% endif %}
+        {% else %}
+          {% if tracks %}
+            <div class="row g-3">
+              {% for track in tracks %}
+                <div class="col-md-6 col-lg-4">
+                  <a class="track-card sheet p-4 h-100" href="{{ track.get_absolute_url }}">
+                    {% if track.tagline %}<div class="small text-secondary">{{ track.tagline }}</div>{% endif %}
+                    <h2 class="h4 mt-1">{{ track.title }}</h2>
+                    <p class="mb-2">{{ track.description|truncatewords:28 }}</p>
+                    {% if track.tags %}
+                      <div class="small text-secondary">{{ track.tags|join:" · " }}</div>
+                    {% endif %}
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p>No tracks match that.</p>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endpartialdef %}
+  </div>
+{% endblock %}

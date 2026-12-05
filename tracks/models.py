@@ -1,0 +1,146 @@
+from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.db import models
+from django.urls import reverse
+
+from common.models import TimeStampedModel
+
+
+class Track(TimeStampedModel):
+    """A reading track. Ours have no owner. A reader's own track is shared by its link."""
+
+    slug = models.SlugField(max_length=120, unique=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="tracks",
+    )
+    title = models.CharField(max_length=120)
+    tagline = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+    tags = ArrayField(models.CharField(max_length=100), default=list, blank=True)
+    image = models.ImageField(upload_to="track_covers/", blank=True)
+    source_label = models.CharField(max_length=200, blank=True)
+    source_url = models.URLField(blank=True)
+    position = models.IntegerField(default=0)
+    retired_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "tracks"
+        ordering = ["position", "title"]
+
+    def __str__(self) -> str:
+        return self.title
+
+    def get_absolute_url(self) -> str:
+        return reverse("tracks:detail", kwargs={"slug": self.slug})
+
+    @property
+    def is_retired(self) -> bool:
+        return self.retired_at is not None
+
+
+class TrackStop(models.Model):
+    """One work on a track, in reading order."""
+
+    track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="stops")
+    position = models.PositiveIntegerField()
+    work = models.ForeignKey("catalogue.Work", on_delete=models.CASCADE, related_name="stops")
+    canon_window = models.CharField(max_length=200, blank=True)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "track_stops"
+        ordering = ["position"]
+        constraints = [
+            models.UniqueConstraint(fields=["track", "position"], name="track_stop_position"),
+            models.UniqueConstraint(fields=["track", "work"], name="track_stop_work_once"),
+        ]
+
+
+class TrackTranslation(TimeStampedModel):
+    """A track's title, tagline and description in a language other than English."""
+
+    track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="translations")
+    language = models.CharField(max_length=20)
+    title = models.CharField(max_length=120)
+    tagline = models.CharField(max_length=200, blank=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "track_translations"
+        constraints = [
+            models.UniqueConstraint(fields=["track", "language"], name="track_translation_per_language"),
+        ]
+
+
+class TrackStopTranslation(TimeStampedModel):
+    """A stop's note in a language other than English. Keyed by work, so reordering keeps it."""
+
+    track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="stop_translations")
+    work = models.ForeignKey("catalogue.Work", on_delete=models.CASCADE, related_name="stop_translations")
+    language = models.CharField(max_length=20)
+    note = models.TextField()
+
+    class Meta:
+        db_table = "track_stop_translations"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["track", "work", "language"],
+                name="track_stop_translation_once",
+            ),
+        ]
+
+
+class TrackFollow(TimeStampedModel):
+    """A track a reader keeps. How far they are is derived from statuses and skips."""
+
+    class State(models.TextChoices):
+        SAVED = "saved", "Saved"
+        FOLLOWING = "following", "Following"
+        PAUSED = "paused", "Paused"
+        COMPLETED = "completed", "Completed"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="track_follows")
+    track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="follows")
+    state = models.CharField(max_length=10, choices=State.choices)
+    started_at = models.DateTimeField(null=True, blank=True)
+    paused_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "track_follows"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "track"], name="track_follow_once"),
+            models.CheckConstraint(
+                condition=models.Q(state__in=["saved", "following", "paused", "completed"]),
+                name="track_follow_state_known",
+            ),
+        ]
+
+
+class TrackSkip(models.Model):
+    """A work skipped on one track. It still counts on the reader's other tracks."""
+
+    class Reason(models.TextChoices):
+        KNOW_IT = "know-it", "I already know it"
+        NO_COPY = "no-copy", "I can't get a copy"
+        NOT_USEFUL = "not-useful", "Not useful for me"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="track_skips")
+    track = models.ForeignKey(Track, on_delete=models.CASCADE, related_name="skips")
+    work = models.ForeignKey("catalogue.Work", on_delete=models.CASCADE, related_name="skips")
+    reason = models.CharField(max_length=20, choices=Reason.choices, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "track_skips"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "track", "work"], name="track_skip_once"),
+            models.CheckConstraint(
+                condition=models.Q(reason="") | models.Q(reason__in=["know-it", "no-copy", "not-useful"]),
+                name="track_skip_reason_known",
+            ),
+        ]
