@@ -28,14 +28,21 @@ Pictures go to disk locally and to Azure Blob Storage in production. Mail is pri
 
 You need [Docker](https://docs.docker.com/get-docker/) and `make`.
 
+If this machine already ran the previous OpenRead stack, its Postgres volume still has those tables. Django will not reuse them, and the web container exits during migrate. Reset once:
+
+```bash
+make reset-db
+make seed
+```
+
+On a new machine:
+
 ```bash
 make up
 make seed
 ```
 
 The site is at http://localhost:8000. A new database is empty until you seed it or sign up and suggest books. Emails aren't sent locally: they're printed in the logs (`make logs`), confirmation link included.
-
-This schema is Django's, not the previous FastAPI one. If a local Postgres volume was created by the old stack, run `make reset-db` before `make up`.
 
 Run `make help` for the other commands. `make test` runs the tests, which also need [uv](https://docs.astral.sh/uv/) and a local Postgres (the one `make up` publishes on port 5432).
 
