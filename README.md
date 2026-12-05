@@ -28,21 +28,19 @@ Pictures go to disk locally and to Azure Blob Storage in production. Mail is pri
 
 You need [Docker](https://docs.docker.com/get-docker/) and `make`.
 
-If this machine already ran the previous OpenRead stack, its Postgres volume still has those tables. Django will not reuse them, and the web container exits during migrate. Reset once:
-
-```bash
-make reset-db
-make seed
-```
-
-On a new machine:
+`make up` migrates on startup. If Postgres already has the previous OpenRead tables, that migration keeps them: the catalogue, shelves, tracks, reflections, messages and suggestions. Reader accounts stay too, because those rows point at them, and an existing password still signs in.
 
 ```bash
 make up
+```
+
+On a brand-new database there is nothing to read until you seed it or sign up and suggest books:
+
+```bash
 make seed
 ```
 
-The site is at http://localhost:8000. A new database is empty until you seed it or sign up and suggest books. Emails aren't sent locally: they're printed in the logs (`make logs`), confirmation link included.
+The site is at http://localhost:8000. Emails aren't sent locally: they're printed in the logs (`make logs`), confirmation link included.
 
 Run `make help` for the other commands. `make test` runs the tests, which also need [uv](https://docs.astral.sh/uv/) and a local Postgres (the one `make up` publishes on port 5432).
 

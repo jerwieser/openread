@@ -132,18 +132,6 @@ def test_import_matches_a_title(reader_client, reader, book):
     assert Reading.objects.get(user=reader, work=book).status == Reading.Status.FINISHED
 
 
-def test_migrate_stops_on_the_previous_schema(monkeypatch):
-    from django.core.management import call_command
-    from django.core.management.base import CommandError
-
-    monkeypatch.setattr(
-        "common.management.commands.migrate.previous_openread_schema",
-        lambda connection: True,
-    )
-    with pytest.raises(CommandError, match="make reset-db"):
-        call_command("migrate", verbosity=0)
-
-
 def _file(text: str):
     from django.core.files.uploadedfile import SimpleUploadedFile
 

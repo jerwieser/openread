@@ -4,6 +4,7 @@ version = "0.2.0"
 description = "The right books, in the right order."
 requires-python = ">=3.12"
 dependencies = [
+    "argon2-cffi>=23.1",
     "azure-communication-email>=1.1.0",
     "azure-storage-blob>=12.26",
     "django==6.1.4",
