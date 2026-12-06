@@ -220,6 +220,7 @@ def test_the_quick_look_suggests_other_books(client):
     assert "A title or an author" in books
     tracks = client.get(reverse("discover")).content.decode()
     assert "A subject, a book or an author" in tracks
+    assert "discover-search-key" in tracks
 
 
 def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):

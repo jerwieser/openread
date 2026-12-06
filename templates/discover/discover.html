@@ -12,7 +12,7 @@
           Pick a subject. Each track is a short list of books, already in the order to read them.
         {% endif %}
       </p>
-      <form class="discover-search mx-auto mb-3" method="get" action="{% url 'discover' %}">
+      <form class="discover-search mx-auto mb-3{% if query %} is-filled{% endif %}" method="get" action="{% url 'discover' %}">
         <input type="hidden" name="view" value="{{ view }}">
         {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
         {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
@@ -98,9 +98,13 @@
     });
     const search = document.getElementById("q");
     if (search) {
+      const form = search.closest("form");
+      const showKey = () => form.classList.toggle("is-filled", search.value !== "");
+      search.addEventListener("input", showKey);
       search.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || !search.value) return;
         search.value = "";
+        showKey();
         search.dispatchEvent(new Event("search", { bubbles: true }));
       });
     }
