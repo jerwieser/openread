@@ -18,6 +18,7 @@ from tracks.selectors import public_tracks, tracks_for_cards
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
 PAGE = 108
+TRACK_PAGE = 12
 
 
 def _shelf_books(request, limit: int = 9):
@@ -72,16 +73,20 @@ def discover(request):
         page = max(1, int(request.GET.get("page", "1")))
     except ValueError:
         page = 1
-    tracks = public_tracks()
-    if tag:
-        tracks = tracks.filter(tags__contains=[tag])
-    if query and view == "tracks":
-        tracks = tracks.filter(title__icontains=query)
-    if view == "tracks":
-        tracks = tracks_for_cards(tracks)
+    tracks = []
     books = []
     more = False
-    if view == "books" and request.htmx:
+    if view == "tracks" and request.htmx:
+        found = public_tracks()
+        if tag:
+            found = found.filter(tags__contains=[tag])
+        if query:
+            found = found.filter(title__icontains=query)
+        start = (page - 1) * TRACK_PAGE
+        rows = list(tracks_for_cards(found)[start : start + TRACK_PAGE + 1])
+        more = len(rows) > TRACK_PAGE
+        tracks = rows[:TRACK_PAGE]
+    elif view == "books" and request.htmx:
         languages = reading_languages(request)
         start = (page - 1) * PAGE
         if query:
@@ -104,9 +109,11 @@ def discover(request):
         "categories": categories(),
         "tags": tags,
         "lazy_books": view == "books" and not request.htmx,
+        "lazy_tracks": view == "tracks" and not request.htmx,
     }
-    if request.htmx and view == "books" and page > 1:
-        return render(request, "discover/book_page.html", context)
+    if request.htmx and page > 1:
+        template = "discover/book_page.html" if view == "books" else "discover/track_page.html"
+        return render(request, template, context)
     if request.htmx:
         return render(request, "discover/discover.html#results", context)
     return render(request, "discover/discover.html", context)

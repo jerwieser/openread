@@ -45,24 +45,16 @@
         {% endif %}
       </div>
     </form>
-    <div id="results"{% if lazy_books %} hx-get="{{ request.get_full_path }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}>
+    <div id="results"{% if lazy_books or lazy_tracks %} hx-get="{{ request.get_full_path }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}>
     {% partialdef results inline %}
         {% if lazy_books %}
           {% include "includes/book_placeholders.html" %}
+        {% elif lazy_tracks %}
+          {% include "includes/track_placeholders.html" %}
         {% elif view == "books" %}
           {% include "discover/book_page.html" %}
         {% else %}
-          {% if tracks %}
-            <div class="row g-4 justify-content-center">
-              {% for track in tracks %}
-                <div class="md:col-6">
-                  {% track_card track %}
-                </div>
-              {% endfor %}
-            </div>
-          {% else %}
-            <p>No tracks match that.</p>
-          {% endif %}
+          {% include "discover/track_page.html" %}
         {% endif %}
     {% endpartialdef %}
     </div>

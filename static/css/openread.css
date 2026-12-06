@@ -225,6 +225,16 @@ footer .footer-brand:hover {
   background: #fff;
 }
 
+.track-card-band.track-card-pending {
+  align-items: center;
+  padding: 0;
+  background: var(--bs-bg-2);
+}
+
+.track-card-band.track-card-pending::after {
+  content: none;
+}
+
 .track-scene {
   position: absolute;
   inset: 0;

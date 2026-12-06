@@ -139,6 +139,30 @@ def test_search_finds_a_title(client, book):
     assert b"Austen" in found.content
 
 
+def test_tracks_load_after_the_page(client):
+    from tracks.services import track_create
+
+    for number in range(1, 14):
+        track_create(owner=None, title=f"Track {number:02d}", description="A subject.", works=[])
+
+    page = client.get(reverse("discover"))
+    assert b"Loading tracks" in page.content
+    assert b"Track 01" not in page.content
+
+    first = client.get(reverse("discover"), HTTP_HX_REQUEST="true")
+    body = first.content.decode()
+    assert "Track 01" in body
+    assert "Track 12" in body
+    assert "Track 13" not in body
+    assert "Loading more tracks" in body
+
+    second = client.get(reverse("discover"), {"page": 2}, HTTP_HX_REQUEST="true")
+    later = second.content.decode()
+    assert "Track 13" in later
+    assert "Track 01" not in later
+    assert "Loading more tracks" not in later
+
+
 def test_reflection_is_private_until_published(reader_client, reader, book):
     from django.test import Client
 
