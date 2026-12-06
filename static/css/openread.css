@@ -6,6 +6,25 @@
   --bs-navbar-nav-link-padding-x: .5rem;
 }
 
+.navbar > .container-fluid {
+  justify-content: flex-start;
+}
+
+.discover-chip-count {
+  margin-left: 0.35rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.tag-more summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.tag-more summary::-webkit-details-marker {
+  display: none;
+}
+
 .navbar-brand {
   line-height: 1.2;
 }

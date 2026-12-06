@@ -14,7 +14,6 @@ from catalogue.selectors import (
     works_queryset,
 )
 from common.languages import reading_languages
-from tracks.models import Track
 from tracks.selectors import public_tracks, tracks_for_cards
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
@@ -62,14 +61,68 @@ def home(request):
     )
 
 
-def _track_page(request, page: int):
-    query = request.GET.get("q", "").strip()
-    tag = request.GET.get("tag", "").strip()
+def _selected_tags(request) -> list[str]:
+    """Tags the reader stacked, from ?tags=cycling,france and the older ?tag=."""
+    found = []
+    for part in request.GET.get("tags", "").split(","):
+        part = part.strip()
+        if part and part not in found:
+            found.append(part)
+    single = request.GET.get("tag", "").strip()
+    if single and single not in found:
+        found.append(single)
+    return found
+
+
+def _tracks_matching(request):
+    """Public tracks that have every chosen tag, and every word in the search."""
     found = public_tracks()
-    if tag:
+    for tag in _selected_tags(request):
         found = found.filter(tags__contains=[tag])
-    if query:
-        found = found.filter(title__icontains=query)
+    words = request.GET.get("q", "").split()
+    if not words:
+        return found
+    found = found.prefetch_related("stops__work__authors")
+    matched = []
+    for track in found:
+        parts = [track.title, track.tagline, track.description, *track.tags]
+        for stop in track.stops.all():
+            parts.append(stop.work.title)
+            parts.extend(author.name for author in stop.work.authors.all())
+        haystack = " ".join(part for part in parts if part).casefold()
+        if all(word.casefold() in haystack for word in words):
+            matched.append(track.id)
+    return public_tracks().filter(id__in=matched)
+
+
+def _offered_tags(selected: list[str]) -> list[tuple[str, int]]:
+    """Tags still on the tracks the chosen tags leave, most used first."""
+    found = public_tracks()
+    for tag in selected:
+        found = found.filter(tags__contains=[tag])
+    counts: dict[str, int] = {}
+    for row in found.only("tags"):
+        for name in row.tags:
+            if name not in selected:
+                counts[name] = counts.get(name, 0) + 1
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0].casefold()))
+
+
+def _tag_chips(selected: list[str]):
+    picked = []
+    for tag in selected:
+        rest = [item for item in selected if item != tag]
+        picked.append({"name": tag, "tags": ",".join(rest)})
+    shown = []
+    extra = []
+    for index, (name, count) in enumerate(_offered_tags(selected)):
+        chip = {"name": name, "count": count, "tags": ",".join([*selected, name])}
+        (shown if index < 14 else extra).append(chip)
+    return picked, shown, extra
+
+
+def _track_page(request, page: int):
+    found = _tracks_matching(request)
     start = (page - 1) * TRACK_PAGE
     rows = list(tracks_for_cards(found)[start : start + TRACK_PAGE + 1])
     return rows[:TRACK_PAGE], len(rows) > TRACK_PAGE
@@ -89,14 +142,7 @@ def _book_page(request, page: int):
 
 
 def _track_count(request) -> int:
-    query = request.GET.get("q", "").strip()
-    tag = request.GET.get("tag", "").strip()
-    found = public_tracks()
-    if tag:
-        found = found.filter(tags__contains=[tag])
-    if query:
-        found = found.filter(title__icontains=query)
-    return found.count()
+    return _tracks_matching(request).count()
 
 
 def _book_count(request) -> int:
@@ -114,7 +160,8 @@ def discover(request):
         view = "tracks"
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
-    tag = request.GET.get("tag", "").strip()
+    selected = _selected_tags(request)
+    picked, shown_tags, extra_tags = _tag_chips(selected)
     try:
         page = max(1, int(request.GET.get("page", "1")))
     except ValueError:
@@ -127,12 +174,14 @@ def discover(request):
         books, more_books = _book_page(request, page)
     elif request.htmx:
         tracks, more_tracks = _track_page(request, page)
-    tags = sorted({tag_name for row in Track.objects.filter(owner__isnull=True) for tag_name in row.tags})
     context = {
         "view": view,
         "query": query,
         "category": category,
-        "tag": tag,
+        "tags_value": ",".join(selected),
+        "picked_tags": picked,
+        "shown_tags": shown_tags,
+        "extra_tags": extra_tags,
         "page": page,
         "next_page": page + 1,
         "more": more_books if view == "books" else more_tracks,
@@ -143,7 +192,6 @@ def discover(request):
         "tracks": tracks,
         "books": books,
         "categories": categories(),
-        "tags": tags,
         "lazy": not request.htmx,
         "track_count": _track_count(request),
         "book_count": _book_count(request),

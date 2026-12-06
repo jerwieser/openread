@@ -228,6 +228,33 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     assert "Reading now" in page
     assert "Want to read" in page
     assert "Nothing in progress" in page
+    assert ">Import<" not in page
+
+    finished = reader_client.get(
+        reverse("bookshelf:index"),
+        {"shelf": "finished"},
+        HTTP_HX_REQUEST="true",
+        HTTP_HX_TARGET="bookshelf-body",
+    )
+    body = finished.content.decode()
+    assert "You haven't finished a book here yet." in body
+    assert "Bookshelf" not in body
+    assert 'href="?shelf=finished"' in body
+
+
+def test_track_search_keeps_every_chosen_tag(client, book):
+    from tracks.services import track_create
+
+    both = track_create(owner=None, title="The peloton", description="July.", works=[book])
+    only = track_create(owner=None, title="A bicycle", description="One tag.", works=[])
+    both.tags = ["cycling", "france", "sport"]
+    only.tags = ["cycling"]
+    both.save(update_fields=["tags"])
+    only.save(update_fields=["tags"])
+    page = client.get(reverse("discover"), {"tags": "cycling,france"}, HTTP_HX_REQUEST="true").content.decode()
+    assert both.title in page
+    assert only.title not in page
+    assert "sport" in page
 
 
 def test_reflection_is_private_until_published(reader_client, reader, book):

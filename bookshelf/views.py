@@ -73,9 +73,12 @@ def index(request):
     shelf = request.GET.get("shelf", "")
     if shelf not in counts:
         shelf = next((key for key, _label in SHELVES if counts[key]), "reading")
+    template = "bookshelf/index.html"
+    if request.htmx and request.headers.get("HX-Target") == "bookshelf-body":
+        template = "bookshelf/index.html#bookshelf-body"
     return render(
         request,
-        "bookshelf/index.html",
+        template,
         {
             "shelf": shelf,
             "pills": [(key, label, counts[key]) for key, label in SHELVES],
