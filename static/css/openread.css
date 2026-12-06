@@ -62,7 +62,7 @@ footer .footer-brand:hover {
   border-color: #212529;
 }
 
-.book-hero {
+.book-page {
   max-width: 52rem;
 }
 
@@ -71,33 +71,54 @@ footer .footer-brand:hover {
 }
 
 .book-title {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
 }
 
-.book-year-pill {
-  display: inline-block;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50rem;
-  font-size: 0.85rem;
+.book-author {
+  color: inherit;
 }
 
-.book-hero a {
-  color: #fff;
+.book-author:hover {
+  text-decoration: underline;
 }
 
-.book-rule {
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
+.navbar.sticky-top {
+  z-index: 1090;
 }
 
-.book-editions {
-  max-width: 40rem;
-  color: #212529;
+.flash {
+  position: fixed;
+  top: 1rem;
+  left: 0;
+  right: 0;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  pointer-events: none;
 }
 
-.book-editions a {
-  color: #212529;
+.flash .alert {
+  width: min(36rem, 100%);
+  margin: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--bs-theme-contrast, #212529);
+  background: var(--bs-theme-bg, #fff);
+  border: 0;
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.16);
+}
+
+.flash .alert.is-leaving {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+nav.navbar ~ .flash {
+  top: 4.25rem;
 }
 
 .nav-pills .nav-link {

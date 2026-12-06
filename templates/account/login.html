@@ -1,13 +1,22 @@
 {% extends "includes/auth.html" %}
+{% load openread %}
 {% block title %}Log in · OpenRead{% endblock %}
 {% block heading %}Log in{% endblock %}
 {% block auth %}
   <form method="post" action="{% url 'account_login' %}">
     {% csrf_token %}
     {{ redirect_field }}
-    {% include "includes/auth_fields.html" %}
-    <div class="d-flex justify-content-end align-items-center my-3">
-      <a class="small" href="{% url 'account_reset_password' %}">Forgot password?</a>
+    {% include "includes/auth_fields.html" with text_only=1 %}
+    <div class="d-flex justify-content-between align-items-center my-3">
+      {% for field in form %}
+        {% if field.field.widget.input_type == "checkbox" %}
+          <div class="d-flex align-items-center gap-2">
+            {{ field|bootstrap }}
+            <label class="mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          </div>
+        {% endif %}
+      {% endfor %}
+      <a class="small ms-auto" href="{% url 'account_reset_password' %}">Forgot password?</a>
     </div>
     <button class="btn-solid w-100 py-2" type="submit">Log in</button>
   </form>

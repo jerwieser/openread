@@ -118,4 +118,7 @@ def bootstrap(field):
     """Render a bound field with Bootstrap's form classes."""
     widget = field.field.widget
     css = "check" if isinstance(widget, forms.CheckboxInput) else "form-control"
-    return field.as_widget(attrs={**widget.attrs, "class": css})
+    attrs = {**widget.attrs, "class": css}
+    if css == "form-control" and "placeholder" not in attrs:
+        attrs["placeholder"] = " "
+    return field.as_widget(attrs=attrs)

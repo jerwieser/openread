@@ -76,7 +76,6 @@ def detail(request, slug: str):
             "total": total or len(stops),
             "span": span,
             "next_stop": next_stop,
-            "light_nav": True,
             "has_notes": any(stop["note"] for stop in stops),
             "finished_count": sum(1 for stop in stops if stop["finished"]),
         },

@@ -7,11 +7,13 @@
     {% if field.field.widget.input_type == "hidden" %}
       {{ field }}
     {% elif field.field.widget.input_type == "checkbox" %}
-      <div class="my-3 form-field">
-        {{ field|bootstrap }}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
-      </div>
+      {% if not text_only %}
+        <div class="d-flex align-items-center gap-2 my-3">
+          {{ field|bootstrap }}
+          <label class="mb-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
     {% else %}
       <div class="form-floating">
         <label for="{{ field.id_for_label }}">{{ field.label }}</label>

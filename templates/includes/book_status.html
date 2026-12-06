@@ -1,6 +1,6 @@
 <div id="book-status">
   {% if request.user.is_authenticated %}
-    <button class="btn-solid" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Reading status">
+    <button class="btn-solid theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Reading status">
       {% if reading %}{{ reading.get_status_display }}{% else %}Want to read{% endif %}
     </button>
     <div class="menu" data-bs-theme="light">
@@ -20,6 +20,6 @@
       {% endif %}
     </div>
   {% else %}
-    <a class="btn-solid" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">Want to read</a>
+    <a class="btn-solid theme-primary" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">Want to read</a>
   {% endif %}
 </div>

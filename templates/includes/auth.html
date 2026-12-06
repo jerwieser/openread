@@ -7,19 +7,21 @@
     <title>{% block title %}Account · OpenRead{% endblock %}</title>
     <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/openread.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
   </head>
   <body class="auth-scene d-flex align-items-center py-4 min-vh-100">
+    {% include "includes/messages.html" %}
     <main class="w-100 mx-auto p-3" style="max-width: {% block width %}330px{% endblock %}">
-      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 fs-4 fw-bold text-decoration-none mb-4">
-        <img src="{% static 'img/logo.png' %}" alt="" width="30" height="30" class="rounded">
-        <span>OpenRead</span>
+      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 fs-4 fw-bold text-body text-decoration-none mb-3">
+        <img src="{% static 'img/logo.png' %}" alt="" width="32" height="32" class="rounded">
       </a>
       <h1 class="h3 mb-3 fw-normal">{% block heading %}Account{% endblock %}</h1>
       {% block lead %}{% endblock %}
       {% block auth %}{% endblock %}
       {% block switch %}{% endblock %}
-      <p class="mt-5 mb-3 small" style="color: rgba(255, 255, 255, 0.75);">© 2026 OpenRead</p>
+      <p class="mt-4 mb-3 small fg-3">OpenRead © 2026</p>
     </main>
+    <script src="{% static 'js/messages.js' %}"></script>
   </body>
 </html>

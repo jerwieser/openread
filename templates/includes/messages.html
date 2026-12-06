@@ -1,7 +1,9 @@
 {% if messages %}
-  <div class="container pt-3">
+  <div class="flash" aria-live="polite">
     {% for message in messages %}
-      <div class="alert mb-2 {% if message.tags == 'error' %}theme-danger{% elif message.tags == 'success' %}theme-success{% elif message.tags == 'warning' %}theme-warning{% elif message.tags == 'debug' %}theme-secondary{% else %}theme-info{% endif %}" role="status">{{ message }}</div>
+      <div class="alert {% if message.tags == 'error' %}theme-danger{% elif message.tags == 'success' %}theme-success{% elif message.tags == 'warning' %}theme-warning{% elif message.tags == 'debug' %}theme-secondary{% else %}theme-info{% endif %}" role="status" data-flash>
+        {{ message }}
+      </div>
     {% endfor %}
   </div>
 {% endif %}

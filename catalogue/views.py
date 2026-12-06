@@ -30,7 +30,6 @@ def _book_context(request, work):
         "tracks": on_tracks,
         "statuses": Reading.Status,
         "span": _edition_span(card),
-        "light_nav": True,
     }
 
 
