@@ -4,14 +4,22 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from bookshelf.models import Reading
 from catalogue.models import Work
 from catalogue.selectors import present_works, search_works
 from common.http import login_required
 from common.languages import reading_languages
 from tracks.forms import FollowForm, SkipForm, TrackForm
-from tracks.models import Track, TrackFollow, TrackSkip
+from tracks.models import Track, TrackFollow
 from tracks.selectors import follow_for, ordered_works, progress_for, skipped_ids, track_with_stops
 from tracks.services import follow_set, skip_set, track_create, track_delete, track_update
+
+
+def _year_label(card) -> str:
+    if card.year is None:
+        return ""
+    year = f"{-card.year} BC" if card.year < 0 else str(card.year)
+    return f"c. {year}" if card.approximate else year
 
 
 def detail(request, slug: str):
@@ -20,22 +28,57 @@ def detail(request, slug: str):
         raise Http404("No track with that name.")
     languages = reading_languages(request)
     works = ordered_works(track)
+    cards = {card.work.id: card for card in present_works(works=works, languages=languages)}
+    skipped = skipped_ids(user=request.user, track=track)
+    statuses = {}
     done, total, nxt = (0, len(works), None)
     if request.user.is_authenticated:
         done, total, nxt = progress_for(user=request.user, track=track)
+        statuses = dict(Reading.objects.filter(user=request.user, work__in=works).values_list("work_id", "status"))
+    follow = follow_for(user=request.user, track=track)
+    following = bool(follow and follow.state == TrackFollow.State.FOLLOWING)
+    stops = []
+    for number, stop in enumerate(track.stops.all(), start=1):
+        card = cards.get(stop.work_id)
+        if card is None:
+            continue
+        stops.append(
+            {
+                "number": number,
+                "title": card.title,
+                "authors": card.authors,
+                "year": _year_label(card),
+                "cover": card.cover,
+                "url": card.work.get_absolute_url(),
+                "slug": card.slug,
+                "note": stop.note,
+                "window": stop.canon_window,
+                "skipped": stop.work_id in skipped,
+                "finished": statuses.get(stop.work_id) == Reading.Status.FINISHED,
+                "up_next": bool(following and nxt and nxt.id == stop.work_id),
+            }
+        )
+    dated = [card for card in cards.values() if card.year is not None]
+    span = ""
+    if len(dated) > 1:
+        oldest = min(dated, key=lambda card: card.year)
+        newest = max(dated, key=lambda card: card.year)
+        span = f"{_year_label(oldest)} – {_year_label(newest)}"
+    next_stop = next((stop for stop in stops if nxt and stop["slug"] == nxt.slug), None)
     return render(
         request,
         "tracks/detail.html",
         {
             "track": track,
-            "books": present_works(works=works, languages=languages),
-            "follow": follow_for(user=request.user, track=track),
-            "skipped": skipped_ids(user=request.user, track=track),
+            "stops": stops,
+            "follow": follow,
             "done": done,
-            "total": total,
-            "nxt": nxt,
-            "states": TrackFollow.State,
-            "reasons": TrackSkip.Reason,
+            "total": total or len(stops),
+            "span": span,
+            "next_stop": next_stop,
+            "light_nav": True,
+            "has_notes": any(stop["note"] for stop in stops),
+            "finished_count": sum(1 for stop in stops if stop["finished"]),
         },
     )
 

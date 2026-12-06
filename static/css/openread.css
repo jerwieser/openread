@@ -204,8 +204,28 @@ footer .footer-brand:hover {
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
+  padding: 1.25rem 1rem 8px;
+}
+
+.track-card .track-card-band {
   padding: 8.5rem 1.25rem 8px;
   min-height: 16rem;
+}
+
+.track-card-band-image {
+  background-size: cover;
+  background-position: center bottom;
+}
+
+.track-card-band-lg {
+  padding: 6rem 1.25rem 8px;
+  min-height: 18rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 1rem;
+}
+
+.track-shelf-on-field::after {
+  background: #fff;
 }
 
 .track-card-band-scene {
@@ -330,4 +350,190 @@ footer .footer-brand:hover {
   .track-card:focus-within {
     transform: none;
   }
+}
+
+.track-page-kicker {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.track-page-title {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.track-page-tagline {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+}
+
+.track-page-lead {
+  max-width: 40rem;
+}
+
+.track-page-lead a {
+  color: #fff;
+}
+
+.track-page-lead a.track-tag,
+.track-page-lead a.track-tag:hover {
+  color: #212529;
+}
+
+.track-tag {
+  display: inline-block;
+  padding: 0.35em 0.8em;
+  border-radius: 50rem;
+  background: #fff;
+  color: #212529;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.track-place {
+  color: #212529;
+  border-radius: 1rem;
+}
+
+.track-place .btn-solid {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #212529;
+  --bs-btn-border-color: #212529;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #424649;
+  --bs-btn-hover-border-color: #373b3e;
+}
+
+.track-stop-block {
+  flex: 1 1 0;
+  height: 2rem;
+  border-radius: 0.25rem;
+  background: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.track-stop-block.is-done {
+  background: #212529;
+  color: #fff;
+}
+
+.track-stop-block.is-next {
+  background: #fff;
+  color: #212529;
+  border: 1px solid #212529;
+}
+
+.track-stop-block.is-skipped {
+  opacity: 0.45;
+}
+
+.track-path {
+  position: relative;
+}
+
+.track-path-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.track-path-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.track-stop-stand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.track-stop-cover {
+  display: block;
+}
+
+.track-stop-cover .cover {
+  width: 100%;
+}
+
+.track-stop-number,
+.track-stop-title {
+  color: #fff;
+  font-weight: 650;
+}
+
+.track-stop-title,
+.track-stop-title:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.track-stop-byline,
+.track-stop-note,
+.track-skip {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.875rem;
+}
+
+.track-stop-note {
+  margin: 0.25rem 0 0;
+}
+
+.track-skip {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.track-stop.is-skipped .track-stop-cover {
+  opacity: 0.5;
+}
+
+.track-stop.is-skipped .track-stop-title {
+  text-decoration: line-through;
+}
+
+.track-path:not(.is-wound) .track-path-stops {
+  margin-left: 0.5rem;
+  border-left: 6px solid #fff;
+}
+
+.track-path:not(.is-wound) .track-stop {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding: 0 0 1.5rem 1rem;
+}
+
+.track-path:not(.is-wound) .track-stop::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  left: -10px;
+  top: 8px;
+}
+
+.track-path:not(.is-wound) .track-stop-cover {
+  width: 9.5rem;
+  flex-shrink: 0;
+}
+
+.track-path.is-wound .track-stop {
+  position: absolute;
+  text-align: center;
+}
+
+.track-path.is-wound .track-stop-copy {
+  margin-top: 0.75rem;
+  padding: 0 0.5rem;
 }

@@ -139,6 +139,26 @@ def test_search_finds_a_title(client, book):
     assert b"Austen" in found.content
 
 
+def test_a_track_page_is_a_shelf_and_a_path(client, book):
+    track = track_create(owner=None, title="The Tour", description="A race.", works=[book])
+    track.tagline = "Three weeks"
+    track.tags = ["cycling"]
+    track.save(update_fields=["tagline", "tags"])
+    stop = track.stops.get()
+    stop.note = "Kilometre by kilometre."
+    stop.save(update_fields=["note"])
+
+    page = client.get(reverse("tracks:detail", args=[track.slug]))
+    body = page.content.decode()
+    assert page.status_code == 200
+    assert "Start this track" in body
+    assert "Save for later" in body
+    assert "track-path" in body
+    assert "Pride and Prejudice" in body
+    assert "Kilometre by kilometre." in body
+    assert "cycling" in body
+
+
 def test_tracks_load_after_the_page(client):
     from tracks.services import track_create
 

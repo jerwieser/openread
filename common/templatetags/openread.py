@@ -44,13 +44,11 @@ def _scene(slug: str) -> int:
     return hashed % 6
 
 
-@register.inclusion_tag("includes/track_card.html")
-def track_card(track, showcase=False):
-    """The track card from openread.cloud: covers on a shelf, then why the track exists."""
+def _fan(track, width: int):
+    """Covers for a shelf: the same width on every track, overlapping enough to fit."""
     stops = list(track.stops.all())
     shown = stops[:10]
     count = len(shown) or 1
-    width = 26
     overlap = max(0.05, (1 - 88 / (count * width)) / 2)
     spread = max(0.02, min(overlap - 0.04, (1 - 94 / (count * width)) / 2))
     tilt = min(5, 24 / count)
@@ -68,6 +66,31 @@ def track_card(track, showcase=False):
     total = getattr(track, "book_count", None)
     if total is None:
         total = len(stops)
+    return covers, overlap, spread, total
+
+
+@register.inclusion_tag("includes/track_shelf.html")
+def track_shelf(track, large=False):
+    """The fanned covers. large is the banner at the top of a track's page."""
+    width = 12 if large else 26
+    covers, overlap, spread, total = _fan(track, width)
+    return {
+        "track": track,
+        "covers": covers,
+        "overlap": f"{overlap:.3f}",
+        "spread": f"{spread:.3f}",
+        "cover_width": width,
+        "total": total,
+        "more": max(total - 10, 0),
+        "scene": _scene(track.slug),
+        "large": large,
+    }
+
+
+@register.inclusion_tag("includes/track_card.html")
+def track_card(track, showcase=False):
+    """The track card from openread.cloud: covers on a shelf, then why the track exists."""
+    covers, overlap, spread, total = _fan(track, 26)
     year_from = getattr(track, "year_from", None)
     year_to = getattr(track, "year_to", None)
     span = f"{year_from} – {year_to}" if year_from and year_to and total > 1 else ""
@@ -76,10 +99,10 @@ def track_card(track, showcase=False):
     return {
         "track": track,
         "covers": covers,
-        "more": max(total - len(shown), 0),
+        "more": max(total - 10, 0),
         "overlap": f"{overlap:.3f}",
         "spread": f"{spread:.3f}",
-        "cover_width": width,
+        "cover_width": 26,
         "total": total,
         "span": span,
         "showcase": showcase,

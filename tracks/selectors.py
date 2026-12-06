@@ -22,7 +22,10 @@ def tracks_for_cards(queryset):
 
 
 def track_with_stops(slug: str) -> Track | None:
-    return Track.objects.filter(slug=slug).prefetch_related("stops__work").first()
+    stops = (
+        TrackStop.objects.select_related("work").prefetch_related("work__expressions__editions").order_by("position")
+    )
+    return Track.objects.filter(slug=slug).prefetch_related(Prefetch("stops", queryset=stops)).first()
 
 
 def ordered_works(track: Track) -> list[Work]:
