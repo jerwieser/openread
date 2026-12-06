@@ -68,35 +68,37 @@ def _with_cover(work, url="https://covers.example/book.jpg"):
     Edition.objects.create(expression=work.expressions.get(is_original=True), cover_source=url)
 
 
-def test_a_book_needs_a_language_or_an_edition(client):
-    from catalogue.models import Edition, Work
-    from catalogue.selectors import with_language_or_edition
+def _with_edition(work, isbn):
+    from catalogue.models import Edition
+
+    Edition.objects.create(
+        expression=work.expressions.get(is_original=True), isbn=isbn, publisher="Penguin", year=work.year
+    )
+
+
+def test_a_book_needs_an_edition(client):
     from catalogue.services import work_create
 
-    by_language = work_create(title="Persuasion", author_name="Jane Austen", year=1817)
-    by_edition = work_create(title="Emma", author_name="Jane Austen", year=1815)
-    by_edition.expressions.update(language="")
-    Edition.objects.create(expression=by_edition.expressions.get(), isbn="9780141439587", publisher="Penguin")
-    neither = work_create(title="Sanditon", author_name="Jane Austen", year=1817)
-    neither.expressions.all().delete()
+    cover_only = work_create(title="Persuasion", author_name="Jane Austen", year=1817)
+    _with_cover(cover_only)
+    published = work_create(title="Emma", author_name="Jane Austen", year=1815)
+    _with_cover(published)
+    _with_edition(published, "9780141439587")
 
-    slugs = set(with_language_or_edition(Work.objects.all()).values_list("slug", flat=True))
-    assert by_language.slug in slugs
-    assert by_edition.slug in slugs
-    assert neither.slug not in slugs
-
-    _with_cover(by_language)
     page = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true").content.decode()
-    assert "Persuasion" in page
-    assert "Sanditon" not in page
-    assert "Emma" not in page
+    assert "Emma" in page
+    assert "Persuasion" not in page
 
 
 def test_books_follow_the_reading_language(client, reader):
     from catalogue.services import work_create
 
-    _with_cover(work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813))
-    _with_cover(work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr"))
+    pride = work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813)
+    _with_cover(pride)
+    _with_edition(pride, "9780141439518")
+    turkish = work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr")
+    _with_cover(turkish)
+    _with_edition(turkish, "9789754580001")
     work_create(title="Sense and Sensibility", author_name="Jane Austen", year=1811)
 
     english = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
@@ -124,6 +126,7 @@ def test_reading_languages_are_a_dropdown(reader_client, reader):
 
 def test_search_finds_a_title(client, book):
     _with_cover(book, "https://covers.example/pride.jpg")
+    _with_edition(book, "9780141439518")
     page = client.get(reverse("discover"), {"view": "books", "q": "pride"})
     assert page.status_code == 200
     assert b"Loading books" in page.content

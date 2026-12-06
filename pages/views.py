@@ -10,7 +10,7 @@ from catalogue.selectors import (
     present_works,
     search_works,
     with_covers,
-    with_language_or_edition,
+    with_editions,
     works_queryset,
 )
 from common.languages import reading_languages
@@ -24,7 +24,7 @@ PAGE = 108
 def _shelf_books(request, limit: int = 9):
     languages = reading_languages(request)
     works = list(
-        with_language_or_edition(
+        with_editions(
             with_covers(works_queryset().filter(difficulty="approachable", expressions__language__in=languages))
         ).order_by("slug")[:limit]
     )
