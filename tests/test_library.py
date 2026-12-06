@@ -62,15 +62,24 @@ def test_only_the_owner_edits_a_track(reader_client, other, book):
     assert response.status_code == 404
 
 
+def _with_cover(work, url="https://covers.example/book.jpg"):
+    from catalogue.models import Edition
+
+    Edition.objects.create(expression=work.expressions.get(is_original=True), cover_source=url)
+
+
 def test_books_follow_the_reading_language(client, reader):
     from catalogue.services import work_create
 
-    work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813)
-    work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr")
+    _with_cover(work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813))
+    _with_cover(work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr"))
+    work_create(title="Sense and Sensibility", author_name="Jane Austen", year=1811)
 
     english = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
-    assert "Pride and Prejudice" in english.content.decode()
-    assert "Aşk mı ve gurur mu" not in english.content.decode()
+    page = english.content.decode()
+    assert "Pride and Prejudice" in page
+    assert "Sense and Sensibility" not in page
+    assert "Aşk mı ve gurur mu" not in page
 
     reader.reading_languages = ["tr"]
     reader.save(update_fields=["reading_languages"])
@@ -90,6 +99,7 @@ def test_reading_languages_are_a_dropdown(reader_client, reader):
 
 
 def test_search_finds_a_title(client, book):
+    _with_cover(book, "https://covers.example/pride.jpg")
     page = client.get(reverse("discover"), {"view": "books", "q": "pride"})
     assert page.status_code == 200
     assert b"Loading books" in page.content

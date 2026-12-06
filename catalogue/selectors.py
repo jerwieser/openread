@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from django.db import connection
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 
 from catalogue.models import Author, Edition, Expression, Work, WorkAuthor
 from common.languages import language_name
@@ -141,14 +141,33 @@ def for_languages(queryset, languages: list[str] | None):
     return queryset.filter(expressions__language__in=languages).distinct()
 
 
-def search_works(*, query: str, limit: int = 24, offset: int = 0, languages: list[str] | None = None):
+def with_covers(queryset):
+    """Works that have a picture: a file we keep, or a source URL."""
+    return queryset.filter(
+        Q(expressions__editions__cover__gt="") | Q(expressions__editions__cover_source__gt="")
+    ).distinct()
+
+
+def search_works(
+    *, query: str, limit: int = 24, offset: int = 0, languages: list[str] | None = None, covers: bool = False
+):
     """Title or author, in any language. A match at the start ranks first."""
     words = query.strip()
     if not words:
         return works_queryset().none()
     escaped = escape_like(words)
     language_sql = ""
+    cover_sql = ""
     params = {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit, "offset": offset}
+    if covers:
+        cover_sql = """
+            AND work_id IN (
+                SELECT expression.work_id
+                FROM expressions expression
+                JOIN editions edition ON edition.expression_id = expression.id
+                WHERE edition.cover <> '' OR edition.cover_source <> ''
+            )
+        """
     if languages:
         language_sql = """
             AND work_id IN (
@@ -176,6 +195,7 @@ def search_works(*, query: str, limit: int = 24, offset: int = 0, languages: lis
         FROM found
         WHERE TRUE
         {language_sql}
+        {cover_sql}
         GROUP BY work_id
         ORDER BY max(CASE WHEN words ILIKE %(start)s ESCAPE '\\' THEN 2 ELSE 1 END) DESC, work_id
         LIMIT %(limit)s OFFSET %(offset)s
@@ -200,12 +220,13 @@ def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, 
     queryset = works_queryset().order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
-    queryset = for_languages(queryset, languages)
+    queryset = with_covers(for_languages(queryset, languages))
     return queryset[offset : offset + limit]
 
 
 def author_books(*, author: Author, languages: list[str] | None = None):
-    return for_languages(works_queryset().filter(authors=author), languages).order_by("year", "slug")
+    found = for_languages(works_queryset().filter(authors=author), languages)
+    return with_covers(found).order_by("year", "slug")
 
 
 def edition_by_isbn(isbn: str) -> Edition | None:
