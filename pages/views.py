@@ -1,5 +1,3 @@
-import time
-
 from django.conf import settings
 from django.db import connection
 from django.db.models import Count, Max, Min
@@ -13,13 +11,6 @@ from tracks.selectors import public_tracks
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
 PAGE = 108
-# Local only. A short pause so the cover spinners are visible while testing.
-LAZY_DELAY = 0.25 if settings.DEBUG else 0
-
-
-def _pause_for_placeholders():
-    if LAZY_DELAY:
-        time.sleep(LAZY_DELAY)
 
 
 def _shelf_books(request, limit: int = 9):
@@ -32,7 +23,6 @@ def _shelf_books(request, limit: int = 9):
 
 def home(request):
     if request.htmx:
-        _pause_for_placeholders()
         return render(request, "pages/home_books.html", {"books": _shelf_books(request)})
     if request.user.is_authenticated:
         return redirect("discover")
@@ -85,7 +75,6 @@ def discover(request):
     books = []
     more = False
     if view == "books" and request.htmx:
-        _pause_for_placeholders()
         languages = reading_languages(request)
         start = (page - 1) * PAGE
         if query:
