@@ -6,8 +6,33 @@ from allauth.account.forms import (
     SignupForm,
 )
 from django import forms
+from django.core.exceptions import ValidationError
+from django.template.loader import render_to_string
 
-from common.languages import clean_language_list
+from common.languages import READING_LANGUAGES, clean_language_list, language_name
+
+
+class ReadingLanguagesWidget(forms.Widget):
+    """An ordered list of languages, with a dropdown of every language still available."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        if isinstance(value, list):
+            codes = [str(code) for code in value]
+        else:
+            codes = [part.strip().lower() for part in str(value or "").split(",") if part.strip()]
+        codes = [code for code in codes if code in READING_LANGUAGES]
+        chosen = [(code, language_name(code)) for code in codes]
+        remaining = [(code, language_name(code)) for code in READING_LANGUAGES if code not in codes]
+        return render_to_string(
+            "accounts/reading_languages.html",
+            {
+                "name": name,
+                "field_id": (attrs or {}).get("id"),
+                "codes": codes,
+                "chosen": chosen,
+                "remaining": remaining,
+            },
+        )
 
 
 def style_fields(form) -> None:
@@ -89,7 +114,8 @@ class ProfileForm(forms.Form):
     reading_languages = forms.CharField(
         required=False,
         label="Reading languages",
-        help_text="Titles are shown in these languages, most wanted first. For example: en, ru.",
+        help_text="A book is listed only when it has a title in one of these, the most wanted first.",
+        widget=ReadingLanguagesWidget,
     )
     photo = forms.ImageField(required=False)
     clear_photo = forms.BooleanField(required=False, label="Remove photo")
@@ -105,7 +131,11 @@ class ProfileForm(forms.Form):
         return clean_language_list(self.cleaned_data["languages"])
 
     def clean_reading_languages(self) -> list[str]:
-        return clean_language_list(self.cleaned_data["reading_languages"])
+        codes = clean_language_list(self.cleaned_data["reading_languages"])
+        unknown = [code for code in codes if code not in READING_LANGUAGES]
+        if unknown:
+            raise ValidationError("Choose a language from the list.")
+        return codes
 
     def clean_site_language(self) -> str:
         codes = clean_language_list(self.cleaned_data["site_language"] or "en", limit=1)

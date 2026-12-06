@@ -53,7 +53,7 @@ def author(request, slug: str):
     if person is None:
         raise Http404("No author with that name.")
     languages = reading_languages(request)
-    works = author_books(author=person)
+    works = author_books(author=person, languages=languages)
     return render(
         request,
         "catalogue/author.html",

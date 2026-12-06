@@ -62,6 +62,33 @@ def test_only_the_owner_edits_a_track(reader_client, other, book):
     assert response.status_code == 404
 
 
+def test_books_follow_the_reading_language(client, reader):
+    from catalogue.services import work_create
+
+    work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813)
+    work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr")
+
+    english = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
+    assert "Pride and Prejudice" in english.content.decode()
+    assert "Aşk mı ve gurur mu" not in english.content.decode()
+
+    reader.reading_languages = ["tr"]
+    reader.save(update_fields=["reading_languages"])
+    client.force_login(reader)
+    turkish = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
+    assert "Aşk mı ve gurur mu" in turkish.content.decode()
+    assert "Pride and Prejudice" not in turkish.content.decode()
+
+
+def test_reading_languages_are_a_dropdown(reader_client, reader):
+    page = reader_client.get(reverse("accounts:settings"))
+    assert b"Add a language" in page.content
+    assert b"Turkish" in page.content
+    reader_client.post(reverse("accounts:settings"), {"name": "Ada Lovelace", "reading_languages": "tr,en"})
+    reader.refresh_from_db()
+    assert reader.reading_languages == ["tr", "en"]
+
+
 def test_search_finds_a_title(client, book):
     page = client.get(reverse("discover"), {"view": "books", "q": "pride"})
     assert page.status_code == 200

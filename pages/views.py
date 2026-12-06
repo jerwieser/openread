@@ -15,9 +15,14 @@ PAGE = 108
 
 def _shelf_books(request, limit: int = 9):
     languages = reading_languages(request)
-    works = list(works_queryset().filter(difficulty="approachable").order_by("slug")[:limit])
+    works = list(
+        works_queryset()
+        .filter(difficulty="approachable", expressions__language__in=languages)
+        .distinct()
+        .order_by("slug")[:limit]
+    )
     if not works:
-        works = list(books_for_discover(limit=limit))
+        works = list(books_for_discover(limit=limit, languages=languages))
     return present_works(works=works, languages=languages)
 
 
@@ -78,9 +83,9 @@ def discover(request):
         languages = reading_languages(request)
         start = (page - 1) * PAGE
         if query:
-            found = search_works(query=query, limit=PAGE + 1, offset=start)
+            found = search_works(query=query, limit=PAGE + 1, offset=start, languages=languages)
         else:
-            found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start))
+            found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start, languages=languages))
         more = len(found) > PAGE
         books = present_works(works=found[:PAGE], languages=languages)
     tags = sorted({tag_name for row in Track.objects.filter(owner__isnull=True) for tag_name in row.tags})

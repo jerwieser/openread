@@ -134,13 +134,29 @@ def present_works(*, works, languages: list[str]) -> list[BookCard]:
     return [present_work(work, languages=languages) for work in works]
 
 
-def search_works(*, query: str, limit: int = 24, offset: int = 0):
+def for_languages(queryset, languages: list[str] | None):
+    """Works that have a title in one of these languages. None leaves the list unfiltered."""
+    if not languages:
+        return queryset
+    return queryset.filter(expressions__language__in=languages).distinct()
+
+
+def search_works(*, query: str, limit: int = 24, offset: int = 0, languages: list[str] | None = None):
     """Title or author, in any language. A match at the start ranks first."""
     words = query.strip()
     if not words:
         return works_queryset().none()
     escaped = escape_like(words)
-    sql = """
+    language_sql = ""
+    params = {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit, "offset": offset}
+    if languages:
+        language_sql = """
+            AND work_id IN (
+                SELECT expression.work_id FROM expressions expression WHERE expression.language = ANY(%(languages)s)
+            )
+        """
+        params["languages"] = languages
+    sql = f"""
         WITH found AS (
             SELECT expression.work_id, expression.title AS words
             FROM expressions expression
@@ -158,12 +174,14 @@ def search_works(*, query: str, limit: int = 24, offset: int = 0):
         )
         SELECT work_id
         FROM found
+        WHERE TRUE
+        {language_sql}
         GROUP BY work_id
         ORDER BY max(CASE WHEN words ILIKE %(start)s ESCAPE '\\' THEN 2 ELSE 1 END) DESC, work_id
         LIMIT %(limit)s OFFSET %(offset)s
     """
     with connection.cursor() as cursor:
-        cursor.execute(sql, {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit, "offset": offset})
+        cursor.execute(sql, params)
         ids = [row[0] for row in cursor.fetchall()]
     if not ids:
         return []
@@ -178,15 +196,16 @@ def categories() -> list[str]:
     return sorted(seen)
 
 
-def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0):
+def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, languages: list[str] | None = None):
     queryset = works_queryset().order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
+    queryset = for_languages(queryset, languages)
     return queryset[offset : offset + limit]
 
 
-def author_books(*, author: Author):
-    return works_queryset().filter(authors=author).order_by("year", "slug")
+def author_books(*, author: Author, languages: list[str] | None = None):
+    return for_languages(works_queryset().filter(authors=author), languages).order_by("year", "slug")
 
 
 def edition_by_isbn(isbn: str) -> Edition | None:
