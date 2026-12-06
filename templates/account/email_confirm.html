@@ -8,7 +8,7 @@
       <p>Confirm <strong>{{ confirmation.email_address.email }}</strong> for {{ confirmation.email_address.user }}.</p>
       <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
         {% csrf_token %}
-        <button class="btn-solid theme-primary" type="submit">Confirm</button>
+        <button class="btn-solid w-100 py-2" type="submit">Confirm</button>
       </form>
     {% else %}
       <p class="mb-0">That address is already confirmed on a different account.</p>

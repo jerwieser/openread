@@ -1,0 +1,68 @@
+/* The account pages stand alone: the dark field and the spine pattern from the public site. */
+.auth-scene {
+  background-color: #212529;
+  background-image: url("../img/patterns/spines.svg");
+  background-repeat: repeat;
+  background-size: 560px 413px;
+  color: #fff;
+}
+
+.auth-scene a {
+  color: #fff;
+}
+
+.auth-scene a:hover,
+.auth-scene a:focus {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.auth-scene .form-control {
+  color: #fff;
+  background-color: transparent;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-scene .form-control:focus {
+  color: #fff;
+  background-color: transparent;
+  border-color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.16);
+}
+
+.auth-scene .form-floating > label {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.auth-scene .form-floating > label:has(~ .form-control:focus),
+.auth-scene .form-floating > label:has(~ .form-control:not(:placeholder-shown)) {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.auth-scene .stacked .form-floating:focus-within {
+  z-index: 2;
+}
+
+.auth-scene .stacked .form-floating:not(:last-child) .form-control {
+  margin-bottom: -1px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.auth-scene .stacked .form-floating:not(:first-child) .form-control {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.auth-scene .btn-solid {
+  --bs-btn-color: #212529;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: #212529;
+  --bs-btn-hover-bg: #f2f2f2;
+  --bs-btn-hover-border-color: #f2f2f2;
+}
+
+.auth-scene .invalid-feedback,
+.auth-scene .form-text {
+  color: rgba(255, 255, 255, 0.75);
+}

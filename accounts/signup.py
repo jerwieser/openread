@@ -8,7 +8,7 @@ from django import forms
 
 
 class SignupExtraForm(forms.Form):
-    name = forms.CharField(max_length=100, label="Name")
+    """No extra fields. A name is chosen later; signup only sends the welcome."""
 
     def signup(self, request, user) -> None:
         from messaging.services import welcome_reader

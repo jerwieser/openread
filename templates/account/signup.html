@@ -1,13 +1,18 @@
 {% extends "includes/auth.html" %}
-{% block title %}Sign up · OpenRead{% endblock %}
-{% block heading %}Sign up{% endblock %}
+{% block title %}Create your account · OpenRead{% endblock %}
+{% block heading %}Create your account{% endblock %}
 {% block auth %}
-  <p>Already reading with us? <a href="{% url 'account_login' %}">Log in</a>.</p>
   <form method="post" action="{% url 'account_signup' %}">
     {% csrf_token %}
     {{ redirect_field }}
-    {% include "includes/fields.html" %}
-    <button class="btn-solid theme-primary" type="submit">Create account</button>
+    {% include "includes/auth_fields.html" %}
+    <p class="form-text">Your password needs at least 8 characters.</p>
+    <button class="btn-solid w-100 py-2 mt-3" type="submit">Create account</button>
+    <p class="small mt-3 mb-0" style="color: rgba(255, 255, 255, 0.75);">
+      By creating an account, you agree to the <a href="{% url 'terms' %}">terms and conditions</a> and the <a href="{% url 'privacy' %}">privacy statement</a>.
+    </p>
   </form>
-  <p class="small fg-3 mt-3 mb-0">You need to be at least 16, or have a parent or guardian's permission.</p>
+{% endblock %}
+{% block switch %}
+  <p class="mt-4 mb-0">Have an account? <a href="{% url 'account_login' %}">Log in</a></p>
 {% endblock %}

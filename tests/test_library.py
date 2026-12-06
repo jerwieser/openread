@@ -23,7 +23,6 @@ def test_signup_creates_a_reader_and_a_welcome(client):
         reverse("account_signup"),
         {
             "email": "new@example.com",
-            "name": "New Reader",
             "password1": "OpenRead-test-pass-91",
             "password2": "OpenRead-test-pass-91",
         },
@@ -32,6 +31,7 @@ def test_signup_creates_a_reader_and_a_welcome(client):
     from accounts.models import User
 
     user = User.objects.get(email="new@example.com")
+    assert user.name == "new"
     assert user.handle
     assert Message.objects.filter(recipient=user, sender__isnull=True).exists()
 

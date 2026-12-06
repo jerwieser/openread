@@ -1,13 +1,25 @@
-{% extends "base.html" %}
-{% block content %}
-  <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="md:col-6 lg:col-5">
-        <div class="card card-body">
-          <h1 class="h3 mb-3">{% block heading %}Account{% endblock %}</h1>
-          {% block auth %}{% endblock %}
-        </div>
-      </div>
-    </div>
-  </div>
-{% endblock %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Account · OpenRead{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+  </head>
+  <body class="auth-scene d-flex align-items-center py-4 min-vh-100">
+    <main class="w-100 mx-auto p-3" style="max-width: {% block width %}330px{% endblock %}">
+      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 fs-4 fw-bold text-decoration-none mb-4">
+        <img src="{% static 'img/logo.png' %}" alt="" width="30" height="30" class="rounded">
+        <span>OpenRead</span>
+      </a>
+      <h1 class="h3 mb-3 fw-normal">{% block heading %}Account{% endblock %}</h1>
+      {% block lead %}{% endblock %}
+      {% block auth %}{% endblock %}
+      {% block switch %}{% endblock %}
+      <p class="mt-5 mb-3 small" style="color: rgba(255, 255, 255, 0.75);">© 2026 OpenRead</p>
+    </main>
+  </body>
+</html>

@@ -2,11 +2,16 @@
 {% block title %}Log in · OpenRead{% endblock %}
 {% block heading %}Log in{% endblock %}
 {% block auth %}
-  <p>New here? <a href="{% url 'account_signup' %}">Sign up</a>.</p>
   <form method="post" action="{% url 'account_login' %}">
     {% csrf_token %}
     {{ redirect_field }}
-    {% include "includes/fields.html" %}
-    <button class="btn-solid theme-primary" type="submit">Log in</button>
+    {% include "includes/auth_fields.html" %}
+    <div class="d-flex justify-content-end align-items-center my-3">
+      <a class="small" href="{% url 'account_reset_password' %}">Forgot password?</a>
+    </div>
+    <button class="btn-solid w-100 py-2" type="submit">Log in</button>
   </form>
+{% endblock %}
+{% block switch %}
+  <p class="mt-4 mb-0">New here? <a href="{% url 'account_signup' %}">Create an account</a></p>
 {% endblock %}

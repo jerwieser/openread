@@ -15,24 +15,42 @@ def style_fields(form) -> None:
         widget = field.widget
         css = "check" if isinstance(widget, forms.CheckboxInput) else "form-control"
         widget.attrs["class"] = css
+        if not isinstance(widget, forms.CheckboxInput):
+            widget.attrs.setdefault("placeholder", field.label or " ")
 
 
 class OpenReadSignupForm(SignupForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["name"].widget.attrs["autofocus"] = True
+        email = self.fields["email"]
+        email.label = "Email address"
+        email.widget.attrs["placeholder"] = "name@example.com"
+        email.widget.attrs["autofocus"] = True
+        self.fields["password1"].help_text = ""
+        self.fields["password1"].widget.attrs["placeholder"] = "Password"
+        self.fields["password2"].label = "Repeat password"
+        self.fields["password2"].widget.attrs["placeholder"] = "Repeat password"
         style_fields(self)
 
 
 class OpenReadLoginForm(LoginForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        login = self.fields["login"]
+        login.label = "Email address"
+        login.widget.attrs["placeholder"] = "name@example.com"
+        self.fields["password"].help_text = ""
+        self.fields["password"].widget.attrs["placeholder"] = "Password"
         style_fields(self)
 
 
 class OpenReadResetPasswordForm(ResetPasswordForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        email = self.fields.get("email")
+        if email:
+            email.label = "Email address"
+            email.widget.attrs["placeholder"] = "name@example.com"
         style_fields(self)
 
 

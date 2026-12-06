@@ -6,7 +6,7 @@
   <form method="post" action="{% url 'account_logout' %}">
     {% csrf_token %}
     {{ redirect_field }}
-    <button class="btn-solid theme-primary" type="submit">Log out</button>
+    <button class="btn-solid w-100 py-2" type="submit">Log out</button>
     <a class="ms-3" href="{% url 'discover' %}">Stay</a>
   </form>
 {% endblock %}

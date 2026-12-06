@@ -1,0 +1,23 @@
+{% load openread %}
+{% if form.non_field_errors %}
+  <div class="alert theme-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+<div class="stacked">
+  {% for field in form %}
+    {% if field.field.widget.input_type == "hidden" %}
+      {{ field }}
+    {% elif field.field.widget.input_type == "checkbox" %}
+      <div class="my-3 form-field">
+        {{ field|bootstrap }}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+    {% else %}
+      <div class="form-floating">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field|bootstrap }}
+        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
