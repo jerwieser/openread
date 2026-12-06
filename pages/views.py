@@ -82,12 +82,12 @@ def _tracks_matching(request):
     words = request.GET.get("q", "").split()
     if not words:
         return found
-    found = found.prefetch_related("stops__work__authors")
+    found = found.prefetch_related("stops__work__authors", "stops__work__expressions")
     matched = []
     for track in found:
         parts = [track.title, track.tagline, track.description, *track.tags]
         for stop in track.stops.all():
-            parts.append(stop.work.title)
+            parts.extend(expression.title for expression in stop.work.expressions.all())
             parts.extend(author.name for author in stop.work.authors.all())
         haystack = " ".join(part for part in parts if part).casefold()
         if all(word.casefold() in haystack for word in words):
@@ -134,7 +134,9 @@ def _book_page(request, page: int):
     languages = reading_languages(request)
     start = (page - 1) * PAGE
     if query:
-        found = search_works(query=query, limit=PAGE + 1, offset=start, languages=languages, covers=True)
+        found = search_works(
+            query=query, category=category, limit=PAGE + 1, offset=start, languages=languages, covers=True
+        )
     else:
         found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start, languages=languages))
     more = len(found) > PAGE
@@ -146,8 +148,11 @@ def _track_count(request) -> int:
 
 
 def _book_count(request) -> int:
+    query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     languages = reading_languages(request)
+    if query:
+        return len(search_works(query=query, category=category, limit=None, languages=languages, covers=True))
     queryset = works_queryset()
     if category:
         queryset = queryset.filter(categories__contains=[category])

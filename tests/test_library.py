@@ -133,10 +133,20 @@ def test_search_finds_a_title(client, book):
     assert b"Pride and Prejudice" not in page.content
 
     found = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert found.status_code == 200
     assert b"Pride and Prejudice" in found.content
     assert b"cover-fallback" in found.content
     assert b"AUSTEN" not in found.content
     assert b"Austen" in found.content
+
+    other = client.get(
+        reverse("discover"),
+        {"view": "books", "q": "pride", "category": "history"},
+        HTTP_HX_REQUEST="true",
+    )
+    assert other.status_code == 200
+    assert b"Pride and Prejudice" not in other.content
+    assert b"No books match that." in other.content
 
 
 def test_a_track_page_is_a_shelf_and_a_path(client, book):
@@ -255,6 +265,11 @@ def test_track_search_keeps_every_chosen_tag(client, book):
     assert both.title in page
     assert only.title not in page
     assert "sport" in page
+
+    by_book = client.get(reverse("discover"), {"q": "Pride"}, HTTP_HX_REQUEST="true")
+    assert by_book.status_code == 200
+    assert both.title in by_book.content.decode()
+    assert only.title not in by_book.content.decode()
 
 
 def test_reflection_is_private_until_published(reader_client, reader, book):

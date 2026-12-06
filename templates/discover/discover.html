@@ -37,8 +37,8 @@
                href="{% url 'discover' %}?view=tracks{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if tags_value %}&amp;tags={{ tags_value|urlencode }}{% endif %}"
                hx-get="{% url 'discover' %}?view=tracks{% if tags_value %}&amp;tags={{ tags_value|urlencode }}{% endif %}"
                hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M3 2.5h7.5a2 2 0 0 1 2 2V13.5L8.5 11 4.5 13.5V4.5a2 2 0 0 1-1.5-2Z" stroke-linejoin="round"></path>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M7 7V1.414a1 1 0 0 1 2 0V2h5a1 1 0 0 1 .8.4l.975 1.3a.5.5 0 0 1 0 .6L14.8 5.6a1 1 0 0 1-.8.4H9v10H7v-5H2a1 1 0 0 1-.8-.4L.225 9.3a.5.5 0 0 1 0-.6L1.2 7.4A1 1 0 0 1 2 7zm1 3V8H2l-.75 1L2 10zm0-5h6l.75-1L14 3H8z"/>
               </svg>
               Tracks
               <span class="count" id="track-total">{{ track_count }}</span>
@@ -47,9 +47,9 @@
                href="{% url 'discover' %}?view=books{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if category %}&amp;category={{ category|urlencode }}{% endif %}"
                hx-get="{% url 'discover' %}?view=books{% if category %}&amp;category={{ category|urlencode }}{% endif %}"
                hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M3.5 2.5h6.2L12.5 5v8.5h-9Z" stroke-linejoin="round"></path>
-                <path d="M9.5 2.5V5H12" stroke-linejoin="round"></path>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M2 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v11.5a.5.5 0 0 1-.777.416L7 13.101l-4.223 2.815A.5.5 0 0 1 2 15.5zm2-1a1 1 0 0 0-1 1v10.566l3.723-2.482a.5.5 0 0 1 .554 0L11 14.566V4a1 1 0 0 0-1-1z"/>
+                <path d="M4.268 1H12a1 1 0 0 1 1 1v11.768l.223.148A.5.5 0 0 0 14 13.5V2a2 2 0 0 0-2-2H6a2 2 0 0 0-1.732 1"/>
               </svg>
               Books
               <span class="count" id="book-total">{{ book_count }}</span>

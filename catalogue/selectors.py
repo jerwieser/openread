@@ -157,7 +157,13 @@ def with_editions(queryset):
 
 
 def search_works(
-    *, query: str, limit: int = 24, offset: int = 0, languages: list[str] | None = None, covers: bool = False
+    *,
+    query: str,
+    category: str = "",
+    limit: int | None = 24,
+    offset: int = 0,
+    languages: list[str] | None = None,
+    covers: bool = False,
 ):
     """Title or author, in any language. A match at the start ranks first."""
     words = query.strip()
@@ -166,7 +172,16 @@ def search_works(
     escaped = escape_like(words)
     language_sql = ""
     cover_sql = ""
-    params = {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit, "offset": offset}
+    category_sql = ""
+    params: dict = {"start": f"{escaped}%", "within": f"%{escaped}%"}
+    limit_sql = ""
+    if limit is not None:
+        params["limit"] = limit
+        params["offset"] = offset
+        limit_sql = "LIMIT %(limit)s OFFSET %(offset)s"
+    if category:
+        category_sql = "AND work_id IN (SELECT id FROM works WHERE %(category)s = ANY(categories))"
+        params["category"] = category
     if covers:
         cover_sql = """
             AND work_id IN (
@@ -213,9 +228,10 @@ def search_works(
         WHERE TRUE
         {language_sql}
         {cover_sql}
+        {category_sql}
         GROUP BY work_id
         ORDER BY max(CASE WHEN words ILIKE %(start)s ESCAPE '\\' THEN 2 ELSE 1 END) DESC, work_id
-        LIMIT %(limit)s OFFSET %(offset)s
+        {limit_sql}
     """
     with connection.cursor() as cursor:
         cursor.execute(sql, params)
