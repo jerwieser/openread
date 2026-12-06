@@ -8,6 +8,12 @@ import re
 
 LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}(-[a-z0-9]{2,8})*$")
 
+
+def main_language(code: str) -> str:
+    """Return a tag's main language: "nl" for "nl-be", "ru" for "ru-petr1708"."""
+    return code.strip().lower().split("-", 1)[0]
+
+
 NAMES = {
     "ar": "Arabic",
     "cs": "Czech",

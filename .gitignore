@@ -1,6 +1,7 @@
 envs/.env.local
 envs/.env.prod
 media/
+data/
 staticfiles/
 .venv
 __pycache__

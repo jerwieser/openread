@@ -1,6 +1,6 @@
 LOCAL = docker compose -f docker/docker-compose.yml
 
-.PHONY: up down logs shell psql migrate makemigrations seed covers lint test reset-db help
+.PHONY: up down logs shell psql migrate makemigrations seed covers author-books lint test reset-db help
 
 envs/.env.local:
 	cp envs/.env.local.example $@
@@ -32,6 +32,9 @@ seed: ## Load the small demo catalogue
 
 covers: ## Download a cover for each book that does not have one (saved under media/)
 	$(LOCAL) exec web python manage.py fetch_covers
+
+author-books: ## List an author's books on Open Library (author="Jane Austen"; save=1 writes data/openlibrary/)
+	uv run python -m catalogue.author_books "$(author)" $(if $(save),--save)
 
 lint: ## Ruff
 	uv run ruff check .
