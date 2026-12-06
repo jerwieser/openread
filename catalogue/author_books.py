@@ -13,6 +13,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -53,6 +54,7 @@ def works_by(author_key: str) -> list[dict]:
         works += docs
         if not docs or len(works) >= page.get("numFound", 0):
             return works
+        time.sleep(0.3)
 
 
 def ol_id(doc: dict) -> str:

@@ -1,29 +1,29 @@
 """Wikidata titles for works, looked up in batches. The data is CC0."""
 
-import http.client
 import json
 import re
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
 
-from catalogue.clients.openlibrary import USER_AGENT, Unavailable
+from catalogue.clients.openlibrary import USER_AGENT, Unavailable, fetch
 from common.languages import LANGUAGE_CODE, main_language
 
 SPARQL = "https://query.wikidata.org/sparql"
 NOT_LANGUAGES = {"mul", "und", "zxx"}
 
 
-def query(text: str, timeout: float = 8) -> list[dict]:
+def query(text: str, timeout: float = 60) -> list[dict]:
     """Run a SPARQL query, sent as a form so a long list of works fits."""
     data = urllib.parse.urlencode({"query": text, "format": "json"}).encode()
     request = urllib.request.Request(
-        SPARQL, data=data, headers={"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json"}
+        SPARQL,
+        data=data,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/sparql-results+json", "Connection": "close"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.load(response)["results"]["bindings"]
-    except (OSError, http.client.HTTPException, json.JSONDecodeError, KeyError) as error:
+        return json.loads(fetch(request, timeout))["results"]["bindings"]
+    except (json.JSONDecodeError, KeyError) as error:
         raise Unavailable(str(error)) from error
 
 
