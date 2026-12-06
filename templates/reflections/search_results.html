@@ -2,11 +2,11 @@
   <ul class="list-unstyled mb-0">
     {% for card in books %}
       <li class="d-flex justify-content-between align-items-center gap-2 py-1">
-        <span>{{ card.title }} <span class="text-secondary small">{{ card.authors }}</span></span>
-        <button class="btn btn-sm btn-outline-primary" type="button" data-slug="{{ card.slug }}" onclick="document.getElementById('id_work').value=this.dataset.slug">Use</button>
+        <span>{{ card.title }} <span class="fg-3 small">{{ card.authors }}</span></span>
+        <button class="btn-outline theme-secondary btn-sm" type="button" data-slug="{{ card.slug }}" onclick="document.getElementById('id_work').value=this.dataset.slug">Use</button>
       </li>
     {% endfor %}
   </ul>
 {% else %}
-  <p class="text-secondary small mb-0">No books match that.</p>
+  <p class="fg-3 small mb-0">No books match that.</p>
 {% endif %}

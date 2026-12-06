@@ -13,12 +13,7 @@ from common.languages import clean_language_list
 def style_fields(form) -> None:
     for field in form.fields.values():
         widget = field.widget
-        if isinstance(widget, forms.CheckboxInput):
-            css = "form-check-input"
-        elif isinstance(widget, forms.Select):
-            css = "form-select"
-        else:
-            css = "form-control"
+        css = "check" if isinstance(widget, forms.CheckboxInput) else "form-control"
         widget.attrs["class"] = css
 
 

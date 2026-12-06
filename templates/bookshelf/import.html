@@ -3,8 +3,8 @@
 {% block content %}
   <div class="container py-4">
     <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <div class="sheet p-4">
+      <div class="lg:col-8">
+        <div class="card card-body">
           <h1 class="h3">Import books</h1>
           <p>Bring a Goodreads or StoryGraph export. We only keep the books that are already on OpenRead.</p>
           <ol>
@@ -15,7 +15,7 @@
             {% csrf_token %}
             <label class="form-label" for="export">CSV file</label>
             <input class="form-control" id="export" type="file" name="export" accept=".csv,text/csv" required>
-            <button class="btn btn-primary mt-3" type="submit">Read the file</button>
+            <button class="btn-solid theme-primary mt-3" type="submit">Read the file</button>
           </form>
           {% if matched is not None %}
             <hr>
@@ -23,17 +23,17 @@
             {% if matched %}
               <ul>
                 {% for row in matched %}
-                  <li>{{ row.title }} <span class="text-secondary">· {{ row.status }}</span></li>
+                  <li>{{ row.title }} <span class="fg-3">· {{ row.status }}</span></li>
                 {% endfor %}
               </ul>
               <form method="post">
                 {% csrf_token %}
                 <input type="hidden" name="confirm" value="1">
-                <div class="form-check mb-3">
-                  <input class="form-check-input" type="checkbox" name="replace" value="1" id="replace">
-                  <label class="form-check-label" for="replace">Replace statuses you already set</label>
+                <div class="form-field mb-3">
+                  <input class="check" type="checkbox" name="replace" value="1" id="replace">
+                  <label for="replace">Replace statuses you already set</label>
                 </div>
-                <button class="btn btn-primary" type="submit">Import</button>
+                <button class="btn-solid theme-primary" type="submit">Import</button>
               </form>
             {% else %}
               <p>None of those books are in the catalogue yet. You can <a href="{% url 'suggestions:suggest' %}">suggest one</a>.</p>

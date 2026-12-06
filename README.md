@@ -15,7 +15,7 @@ Live at [openread.cloud](https://www.openread.cloud).
 
 ## Built with
 
-Django 6.1, HTML, HTMX, Bootstrap, django-allauth, and PostgreSQL. The app is one Django project:
+Django 6.1, HTML, HTMX, Bootstrap 6, django-allauth, and PostgreSQL. The app is one Django project:
 
 - `config/` settings, split into base, local, production, and test
 - one app per part of the site (`accounts`, `catalogue`, `tracks`, `bookshelf`, `reflections`, `messaging`, `suggestions`)

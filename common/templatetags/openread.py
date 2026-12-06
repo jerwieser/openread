@@ -14,10 +14,5 @@ def language(code: str) -> str:
 def bootstrap(field):
     """Render a bound field with Bootstrap's form classes."""
     widget = field.field.widget
-    if isinstance(widget, forms.CheckboxInput):
-        css = "form-check-input"
-    elif isinstance(widget, forms.Select):
-        css = "form-select"
-    else:
-        css = "form-control"
+    css = "check" if isinstance(widget, forms.CheckboxInput) else "form-control"
     return field.as_widget(attrs={**widget.attrs, "class": css})

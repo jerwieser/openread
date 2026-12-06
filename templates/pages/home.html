@@ -1,42 +1,56 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}OpenRead · The right books, in the right order{% endblock %}
 {% block content %}
-  <section class="hero">
-    <div class="container">
-      <div class="row align-items-center">
-        <div class="col-lg-7">
-          <p class="text-uppercase small mb-2" style="letter-spacing: .12em;">A reading site without the noise</p>
-          <h1 class="display-5 fw-semibold">The right books, in the right order.</h1>
-          <p class="lead">Pick a subject, follow a track of books through it one at a time, and talk to readers who have already read them.</p>
-          <div class="d-flex gap-2">
-            <a class="btn btn-light" href="{% url 'discover' %}">Browse tracks</a>
-            <a class="btn btn-outline-light" href="{% url 'account_signup' %}">Sign up</a>
-          </div>
+  <div class="container py-4">
+    <div class="px-4 py-5 mb-5 text-center border-bottom">
+      <img src="{% static 'img/logo.png' %}" alt="" width="72" height="72" class="rounded-3 mb-4">
+      <h1 class="fs-4xl fw-bold">The right books, in the right order.</h1>
+      <div class="mx-auto" style="max-width: 40rem;">
+        <p class="fs-lg fg-2 mb-4">Pick a subject, follow a track of books through it one at a time, and talk to readers who have already read them.</p>
+        <div class="d-grid gap-2 sm:d-flex justify-content-center">
+          <a class="btn-solid theme-primary btn-lg px-4" href="{% url 'discover' %}">Browse tracks</a>
+          <a class="btn-outline theme-secondary btn-lg px-4" href="{% url 'account_signup' %}">Sign up</a>
         </div>
       </div>
     </div>
-  </section>
-  <section class="pb-5">
-    <div class="container">
+
+    <div class="row g-3 mb-5">
+      <div class="md:col-4">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6">Tracks</h2>
+          <p class="fg-2 mb-0">A handful of books, in order, that take you into one subject.</p>
+        </div></div>
+      </div>
+      <div class="md:col-4">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6">Your bookshelf</h2>
+          <p class="fg-2 mb-0">What you want to read, are reading, and have finished.</p>
+        </div></div>
+      </div>
+      <div class="md:col-4">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6">Readers</h2>
+          <p class="fg-2 mb-0">See who has read a book, ask them about it, and write a reflection.</p>
+        </div></div>
+      </div>
+    </div>
+
+    {% if tracks %}
+      <h2 class="h4 mb-3">Start here</h2>
       <div class="row g-3">
-        <div class="col-md-4"><div class="sheet p-4 h-100"><h2 class="h5">Tracks</h2><p class="mb-0">A handful of books, in order, that take you into one subject.</p></div></div>
-        <div class="col-md-4"><div class="sheet p-4 h-100"><h2 class="h5">Your bookshelf</h2><p class="mb-0">What you want to read, are reading, and have finished.</p></div></div>
-        <div class="col-md-4"><div class="sheet p-4 h-100"><h2 class="h5">Readers</h2><p class="mb-0">See who has read a book, ask them about it, and write a reflection.</p></div></div>
+        {% for track in tracks %}
+          <div class="md:col-6">
+            <a class="card h-100 text-decoration-none fg-body" href="{{ track.get_absolute_url }}">
+              <div class="card-body">
+                <div class="small fg-3 text-uppercase">Track</div>
+                <h3 class="h5">{{ track.title }}</h3>
+                <p class="fg-2 mb-0">{{ track.tagline|default:track.description|truncatewords:24 }}</p>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
       </div>
-      {% if tracks %}
-        <h2 class="h4 mt-5 mb-3">Start here</h2>
-        <div class="row g-3">
-          {% for track in tracks %}
-            <div class="col-md-4">
-              <a class="track-card sheet p-4 h-100" href="{{ track.get_absolute_url }}">
-                <div class="text-uppercase small text-secondary">Track</div>
-                <h3 class="h5 mt-1">{{ track.title }}</h3>
-                <p class="mb-0">{{ track.tagline|default:track.description|truncatewords:24 }}</p>
-              </a>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-  </section>
+    {% endif %}
+  </div>
 {% endblock %}

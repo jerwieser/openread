@@ -3,14 +3,14 @@
 {% block content %}
   <div class="container py-4">
     <div class="row justify-content-center">
-      <div class="col-lg-7">
-        <div class="sheet p-4">
+      <div class="lg:col-7">
+        <div class="card card-body">
           <h1 class="h3">Suggest a book</h1>
           <p>Tell us about a book that should be in the catalogue. An admin reads every suggestion.</p>
           <form method="post">
             {% csrf_token %}
             {% include "includes/fields.html" %}
-            <button class="btn btn-primary" type="submit">Send suggestion</button>
+            <button class="btn-solid theme-primary" type="submit">Send suggestion</button>
           </form>
         </div>
       </div>

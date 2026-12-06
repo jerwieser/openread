@@ -2,12 +2,12 @@
 {% block title %}{{ track.title }} · OpenRead{% endblock %}
 {% block content %}
   <div class="container py-4">
-    <p class="text-uppercase small text-white-50 mb-1">{% if track.owner %}A reader's track{% else %}Track{% endif %}</p>
+    <p class="text-uppercase small fg-2 mb-1">{% if track.owner %}A reader's track{% else %}Track{% endif %}</p>
     <h1 class="h2">{{ track.title }}</h1>
-    {% if track.tagline %}<p class="lead">{{ track.tagline }}</p>{% endif %}
-    {% if track.description %}<div class="prose">{{ track.description|linebreaks }}</div>{% endif %}
+    {% if track.tagline %}<p class="fs-lg fg-2">{{ track.tagline }}</p>{% endif %}
+    {% if track.description %}<div class="mb-4">{{ track.description|linebreaks }}</div>{% endif %}
     {% if track.source_label %}
-      <p class="small text-white-50">Source: {% if track.source_url %}<a class="link-light" href="{{ track.source_url }}">{{ track.source_label }}</a>{% else %}{{ track.source_label }}{% endif %}</p>
+      <p class="small fg-2">Source: {% if track.source_url %}<a href="{{ track.source_url }}">{{ track.source_label }}</a>{% else %}{{ track.source_label }}{% endif %}</p>
     {% endif %}
 
     {% if request.user.is_authenticated %}
@@ -16,32 +16,32 @@
           <form method="post" action="{% url 'tracks:follow' track.slug %}">
             {% csrf_token %}
             <input type="hidden" name="state" value="{{ value }}">
-            <button class="btn btn-sm {% if follow and follow.state == value %}btn-light{% else %}btn-outline-light{% endif %}" type="submit">{{ label }}</button>
+            <button class="btn-sm {% if follow and follow.state == value %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" type="submit">{{ label }}</button>
           </form>
         {% endfor %}
         {% if follow %}
           <form method="post" action="{% url 'tracks:follow' track.slug %}">
             {% csrf_token %}
             <input type="hidden" name="state" value="">
-            <button class="btn btn-sm btn-link text-white-50" type="submit">Remove</button>
+            <button class="btn-text theme-secondary btn-sm" type="submit">Remove</button>
           </form>
         {% endif %}
         {% if track.owner_id == request.user.id %}
-          <a class="btn btn-sm btn-outline-light" href="{% url 'tracks:edit' track.slug %}">Edit</a>
+          <a class="btn-outline theme-secondary btn-sm" href="{% url 'tracks:edit' track.slug %}">Edit</a>
         {% endif %}
       </div>
       {% if total %}
-        <p class="text-white-50">{{ done }} of {{ total }} done.</p>
+        <p class="fg-2">{{ done }} of {{ total }} done.</p>
       {% endif %}
     {% endif %}
 
     <ol class="list-unstyled mt-4">
       {% for card in books %}
-        <li class="sheet p-3 mb-2 d-flex gap-3 align-items-start">
-          <span class="stop-number">{{ forloop.counter }}</span>
+        <li class="card card-body mb-2 d-flex gap-3 align-items-start">
+          <span class="badge theme-secondary">{{ forloop.counter }}</span>
           <div class="flex-grow-1">
             <a href="{{ card.work.get_absolute_url }}">{{ card.title }}</a>
-            <div class="small text-secondary">{{ card.authors }}</div>
+            <div class="small fg-3">{{ card.authors }}</div>
             {% if card.work.id in skipped %}<div class="small">Skipped on this track</div>{% endif %}
           </div>
           {% if request.user.is_authenticated and follow and follow.state == "following" %}
@@ -49,10 +49,10 @@
               {% csrf_token %}
               {% if card.work.id in skipped %}
                 <input type="hidden" name="reason" value="">
-                <button class="btn btn-sm btn-outline-primary" type="submit">Put back</button>
+                <button class="btn-outline theme-secondary btn-sm" type="submit">Put back</button>
               {% else %}
                 <input type="hidden" name="reason" value="know-it">
-                <button class="btn btn-sm btn-outline-primary" type="submit">Skip</button>
+                <button class="btn-outline theme-secondary btn-sm" type="submit">Skip</button>
               {% endif %}
             </form>
           {% endif %}

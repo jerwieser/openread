@@ -1,71 +1,73 @@
 {% load static %}
-<nav class="navbar navbar-expand-md">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
-      <img src="{% static 'img/logo.png' %}" alt="" width="32" height="32">
-      <span class="fw-semibold">OpenRead</span>
+<nav class="navbar md:navbar-expand bg-black bg-90 border-bottom border-black sticky-top" data-bs-theme="dark">
+  <div class="container-fluid">
+    <a class="navbar-brand fs-xl d-flex align-items-center gap-3" href="{% url 'home' %}">
+      <img src="{% static 'img/logo.png' %}" alt="" width="30" height="30" class="rounded">
+      <span>Open<span class="fg-primary">Read</span></span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
-      <span class="navbar-toggler-icon"></span>
+    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
     </button>
-    <div class="collapse navbar-collapse" id="site-nav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link {% if request.path == '/discover/' and request.GET.view != 'books' %}active{% endif %}" href="{% url 'discover' %}">Tracks</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.GET.view == 'books' or '/books/' in request.path and '/books/suggest' not in request.path and '/books/review' not in request.path %}active{% endif %}" href="{% url 'discover' %}?view=books">Books</a>
-        </li>
-        {% if request.user.is_authenticated %}
+    <dialog class="drawer drawer-end" tabindex="-1" id="site-nav" aria-labelledby="site-nav-label">
+      <div class="drawer-header">
+        <h5 class="drawer-title" id="site-nav-label">OpenRead</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+      </div>
+      <div class="drawer-body md:gap-0">
+        <ul class="navbar-nav">
           <li class="nav-item">
-            <a class="nav-link {% if request.path == '/bookshelf/' %}active{% endif %}" href="{% url 'bookshelf:index' %}">Bookshelf</a>
+            <a class="nav-link {% if request.path == '/discover/' and request.GET.view != 'books' %}active{% endif %}" href="{% url 'discover' %}">Tracks</a>
           </li>
-        {% endif %}
-      </ul>
-      {% if request.user.is_authenticated %}
-        <div class="dropdown">
-          <button class="btn btn-link text-decoration-none dropdown-toggle p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span class="avatar position-relative">
-              {% if request.user.photo %}
-                <img src="{{ request.user.photo.url }}" alt="">
-              {% else %}
-                {{ request.user.initials }}
-              {% endif %}
-            </span>
-            <span class="visually-hidden">Account menu</span>
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" href="{% url 'messaging:inbox' %}">Messages{% if unread_messages %} <span class="badge text-bg-danger">{{ unread_messages }}</span>{% endif %}</a></li>
-            <li><a class="dropdown-item" href="{{ request.user.get_absolute_url }}">Profile</a></li>
-            <li><a class="dropdown-item" href="{% url 'accounts:settings' %}">Settings</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.GET.view == 'books' or '/books/' in request.path and '/books/suggest' not in request.path and '/books/review' not in request.path %}active{% endif %}" href="{% url 'discover' %}?view=books">Books</a>
+          </li>
+          {% if request.user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.path == '/bookshelf/' %}active{% endif %}" href="{% url 'bookshelf:index' %}">Bookshelf</a>
+            </li>
+          {% endif %}
+        </ul>
+        {% if request.user.is_authenticated %}
+          <div class="md:ms-auto">
+            <button class="btn-icon" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">
+              <span class="avatar theme-primary">
+                {% if request.user.photo %}
+                  <img class="avatar-img" src="{{ request.user.photo.url }}" alt="">
+                {% else %}
+                  {{ request.user.initials }}
+                {% endif %}
+              </span>
+              <span class="visually-hidden">Account menu</span>
+            </button>
+            <div class="menu" data-bs-theme="light">
+              <a class="menu-item" href="{% url 'messaging:inbox' %}">Messages{% if unread_messages %} <span class="badge theme-danger">{{ unread_messages }}</span>{% endif %}</a>
+              <a class="menu-item" href="{{ request.user.get_absolute_url }}">Profile</a>
+              <a class="menu-item" href="{% url 'accounts:settings' %}">Settings</a>
+              <hr class="menu-divider">
               <form method="post" action="{% url 'tracks:create' %}">
                 {% csrf_token %}
-                <button class="dropdown-item" type="submit">Create a track</button>
+                <button class="menu-item" type="submit">Create a track</button>
               </form>
-            </li>
-            <li><a class="dropdown-item" href="{% url 'suggestions:suggest' %}">Suggest a book</a></li>
-            <li><a class="dropdown-item" href="{% url 'bookshelf:import' %}">Import books</a></li>
-            <li><a class="dropdown-item" href="{% url 'reflections:create' %}">Write a reflection</a></li>
-            {% if request.user.is_admin %}
-              <li><a class="dropdown-item" href="{% url 'suggestions:review' %}">Review suggestions{% if pending_suggestions %} <span class="badge text-bg-secondary">{{ pending_suggestions }}</span>{% endif %}</a></li>
-            {% endif %}
-            <li><hr class="dropdown-divider"></li>
-            <li>
+              <a class="menu-item" href="{% url 'suggestions:suggest' %}">Suggest a book</a>
+              <a class="menu-item" href="{% url 'bookshelf:import' %}">Import books</a>
+              <a class="menu-item" href="{% url 'reflections:create' %}">Write a reflection</a>
+              {% if request.user.is_admin %}
+                <a class="menu-item" href="{% url 'suggestions:review' %}">Review suggestions{% if pending_suggestions %} <span class="badge theme-secondary">{{ pending_suggestions }}</span>{% endif %}</a>
+              {% endif %}
+              <hr class="menu-divider">
               <form method="post" action="{% url 'account_logout' %}">
                 {% csrf_token %}
-                <button class="dropdown-item" type="submit">Log out</button>
+                <button class="menu-item" type="submit">Log out</button>
               </form>
-            </li>
-          </ul>
-        </div>
-      {% else %}
-        <div class="d-flex gap-2">
-          <a class="btn btn-outline-primary btn-sm" href="{% url 'account_login' %}">Log in</a>
-          <a class="btn btn-primary btn-sm" href="{% url 'account_signup' %}">Sign up</a>
-        </div>
-      {% endif %}
-    </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="hstack gap-2 flex-grow-0 md:ms-auto">
+            <a class="btn-outline theme-secondary btn-sm" href="{% url 'account_login' %}">Log in</a>
+            <a class="btn-solid theme-primary btn-sm" href="{% url 'account_signup' %}">Sign up</a>
+          </div>
+        {% endif %}
+      </div>
+    </dialog>
   </div>
 </nav>

@@ -3,20 +3,20 @@
 {% block content %}
   <div class="container py-4">
     <div class="row justify-content-center">
-      <article class="col-lg-8 sheet p-4 p-md-5">
-        <p class="small text-secondary mb-1">
+      <article class="lg:col-8 card card-body">
+        <p class="small fg-3 mb-1">
           <a href="{{ book.work.get_absolute_url }}">{{ book.title }}</a>
           · {{ reflection.user.name }}
           {% if reflection.written_on %} · {{ reflection.written_on }}{% endif %}
           {% if reflection.status == "draft" %} · Draft{% endif %}
         </p>
         <h1 class="h2">{{ reflection.title }}</h1>
-        <div class="prose">{{ reflection.body|linebreaks }}</div>
+        <div class="mb-4">{{ reflection.body|linebreaks }}</div>
         {% if request.user.id == reflection.user_id %}
           <a href="{% url 'reflections:edit' reflection.slug %}">Edit</a>
           <form class="d-inline" method="post" action="{% url 'reflections:delete' reflection.slug %}" onsubmit="return confirm('Delete this reflection?');">
             {% csrf_token %}
-            <button class="btn btn-link text-danger" type="submit">Delete</button>
+            <button class="btn-text theme-danger" type="submit">Delete</button>
           </form>
         {% endif %}
       </article>

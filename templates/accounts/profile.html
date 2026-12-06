@@ -10,36 +10,36 @@
       <div>
         <h1 class="h3 mb-0">{{ reader.name }}</h1>
         {% if reader.tagline %}<div>{{ reader.tagline }}</div>{% endif %}
-        {% if reader.location %}<div class="text-white-50">{{ reader.location }}</div>{% endif %}
+        {% if reader.location %}<div class="fg-2">{{ reader.location }}</div>{% endif %}
       </div>
     </div>
-    {% if reader.bio %}<p class="prose">{{ reader.bio|linebreaksbr }}</p>{% endif %}
+    {% if reader.bio %}<p class="mb-4">{{ reader.bio|linebreaksbr }}</p>{% endif %}
     {% if reader.study_fields or reader.languages %}
-      <p class="text-white-50">
+      <p class="fg-2">
         {% if reader.study_fields %}{{ reader.study_fields|join:", " }}{% endif %}
         {% if reader.languages %} · {% for code in reader.languages %}{{ code|language }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
       </p>
     {% endif %}
     {% if request.user.is_authenticated and request.user.id != reader.id %}
-      <p><a class="btn btn-light btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
+      <p><a class="btn-solid theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
     {% endif %}
 
     <h2 class="h5 mt-4">Reading</h2>
     {% if reading %}
-      <div class="book-grid">{% for card in reading %}{% include "includes/book_card.html" %}{% endfor %}</div>
-    {% else %}<p class="text-white-50">Nothing in progress.</p>{% endif %}
+      <div class="row g-3">{% for card in reading %}{% include "includes/book_card.html" %}{% endfor %}</div>
+    {% else %}<p class="fg-2">Nothing in progress.</p>{% endif %}
 
     <h2 class="h5 mt-4">Finished</h2>
     {% if finished %}
-      <div class="book-grid">{% for card in finished %}{% include "includes/book_card.html" %}{% endfor %}</div>
-    {% else %}<p class="text-white-50">No finished books yet.</p>{% endif %}
+      <div class="row g-3">{% for card in finished %}{% include "includes/book_card.html" %}{% endfor %}</div>
+    {% else %}<p class="fg-2">No finished books yet.</p>{% endif %}
 
     {% if tracks.following or tracks.completed or tracks.own %}
       <h2 class="h5 mt-4">Tracks</h2>
       <ul>
-        {% for track in tracks.following %}<li>Following <a class="link-light" href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
-        {% for track in tracks.completed %}<li>Finished <a class="link-light" href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
-        {% for track in tracks.own %}<li>Made <a class="link-light" href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
+        {% for track in tracks.following %}<li>Following <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
+        {% for track in tracks.completed %}<li>Finished <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
+        {% for track in tracks.own %}<li>Made <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
       </ul>
     {% endif %}
 
@@ -47,7 +47,7 @@
       <h2 class="h5 mt-4">Reflections</h2>
       <ul>
         {% for reflection in reflections %}
-          <li><a class="link-light" href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></li>
+          <li><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></li>
         {% endfor %}
       </ul>
     {% endif %}
