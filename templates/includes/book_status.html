@@ -9,7 +9,7 @@
           {% elif reading.status == "finished" %}{% include "includes/icon.html" with name="check-circle-fill" %}
           {% else %}{% include "includes/icon.html" with name="stop-circle" %}{% endif %}
           {{ reading.get_status_display }}
-          {% include "includes/icon.html" with name="chevron" class="ms-1" %}
+          {% include "includes/icon.html" with name="caret" class="status-caret ms-1" %}
         </button>
       {% else %}
         <form class="d-contents" method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
@@ -18,7 +18,7 @@
           <button class="btn-solid theme-primary" type="submit">{% include "includes/icon.html" with name="bookmark" %}Want to read</button>
         </form>
         <button class="btn-solid theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false">
-          {% include "includes/icon.html" with name="chevron" class="" %}
+          {% include "includes/icon.html" with name="caret" class="status-caret" %}
           <span class="visually-hidden">More ways to put it on your shelf</span>
         </button>
       {% endif %}
