@@ -12,9 +12,9 @@ from tracks.models import Track
 from tracks.selectors import public_tracks
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
-PAGE = 36
-# Local only. Long enough to see the cover spinners, short enough to stay out of the way.
-LAZY_DELAY = 0.7 if settings.DEBUG else 0
+PAGE = 108
+# Local only. A short pause so the cover spinners are visible while testing.
+LAZY_DELAY = 0.25 if settings.DEBUG else 0
 
 
 def _pause_for_placeholders():
