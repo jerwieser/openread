@@ -29,6 +29,18 @@
   line-height: 1.2;
 }
 
+@media (width < 768px) {
+  .navbar-brand {
+    margin-inline-end: 0;
+  }
+
+  .navbar-toggler {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: 0.15rem;
+  }
+}
+
 .navbar-nav {
   --bs-nav-gap: 0;
   --bs-nav-link-padding-y: .125rem;
