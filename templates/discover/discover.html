@@ -23,9 +23,9 @@
             <path d="M10.5 10.5 14 14" stroke-linecap="round"></path>
           </svg>
         </span>
-        <input class="form-control" id="q" type="search" name="q" value="{{ query }}" placeholder="A subject, a book or an author"
+        <input class="form-control" id="q" type="search" name="q" value="{{ query }}" placeholder="{% if view == 'books' %}A title or an author{% else %}A subject, a book or an author{% endif %}"
                hx-get="{% url 'discover' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#results" hx-push-url="true" hx-include="closest form">
-        <kbd class="discover-search-key" aria-hidden="true">/</kbd>
+        <kbd class="discover-search-key" title="Press / to search">/</kbd>
       </form>
       <div class="discover-switch" role="tablist" aria-label="Tracks or books">
         <a role="tab" aria-selected="{% if view != 'books' %}true{% else %}false{% endif %}" class="{% if view != 'books' %}is-active{% endif %}" href="{% url 'discover' %}?view=tracks{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if tag %}&amp;tag={{ tag|urlencode }}{% endif %}">
@@ -96,5 +96,13 @@
       event.preventDefault();
       search.focus();
     });
+    const search = document.getElementById("q");
+    if (search) {
+      search.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !search.value) return;
+        search.value = "";
+        search.dispatchEvent(new Event("search", { bubbles: true }));
+      });
+    }
   </script>
 {% endblock %}

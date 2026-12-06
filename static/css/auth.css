@@ -1,11 +1,12 @@
-/* A plain account screen: a light field, a narrow column, the mark, then the form. */
+/* Bootstrap's sign-in column: the secondary surface, then the default controls. */
 .auth-scene {
-  background-color: #f5f5f5;
-  color: #212529;
+  background-color: var(--bs-bg-2);
+  color: var(--bs-fg-body);
 }
 
 .auth-scene .form-control {
-  background-color: #fff;
+  background-color: var(--bs-bg-body);
+  border-color: var(--bs-border-color);
 }
 
 .auth-scene .stacked .form-floating:focus-within {
@@ -21,13 +22,4 @@
 .auth-scene .stacked .form-floating:not(:first-child) .form-control {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
-}
-
-.auth-scene .btn-solid {
-  --bs-btn-color: var(--bs-primary-contrast);
-  --bs-btn-bg: var(--bs-primary-bg);
-  --bs-btn-border-color: var(--bs-primary-bg);
-  --bs-btn-hover-color: var(--bs-primary-contrast);
-  --bs-btn-hover-bg: var(--bs-blue-600);
-  --bs-btn-hover-border-color: var(--bs-blue-600);
 }

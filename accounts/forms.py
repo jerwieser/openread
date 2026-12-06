@@ -41,7 +41,7 @@ def style_fields(form) -> None:
         css = "check" if isinstance(widget, forms.CheckboxInput) else "form-control"
         widget.attrs["class"] = css
         if not isinstance(widget, forms.CheckboxInput):
-            widget.attrs.setdefault("placeholder", field.label or " ")
+            widget.attrs["placeholder"] = " "
 
 
 class OpenReadSignupForm(SignupForm):
@@ -66,6 +66,8 @@ class OpenReadLoginForm(LoginForm):
         login.widget.attrs["placeholder"] = "name@example.com"
         self.fields["password"].help_text = ""
         self.fields["password"].widget.attrs["placeholder"] = "Password"
+        if "remember" in self.fields:
+            self.fields["remember"].label = "Remember me"
         style_fields(self)
 
 

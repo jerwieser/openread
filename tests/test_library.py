@@ -200,6 +200,28 @@ def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     assert "Pride and Prejudice" in quick
 
 
+def test_the_quick_look_suggests_other_books(client):
+    from catalogue.services import work_create
+
+    pride = work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813, categories=["classics"])
+    emma = work_create(title="Emma", author_name="Jane Austen", year=1815, categories=["classics"])
+    dickens = work_create(title="Great Expectations", author_name="Charles Dickens", year=1861, categories=["classics"])
+    for work, isbn in ((pride, "9780141439518"), (emma, "9780141439587"), (dickens, "9780141439563")):
+        _with_cover(work)
+        _with_edition(work, isbn)
+
+    page = client.get(reverse("catalogue:quick", args=[pride.slug])).content.decode()
+    assert "More by Jane Austen" in page
+    assert "Emma" in page
+    assert "Popular in Classics" in page
+    assert "Great Expectations" in page
+
+    books = client.get(reverse("discover"), {"view": "books"}).content.decode()
+    assert "A title or an author" in books
+    tracks = client.get(reverse("discover")).content.decode()
+    assert "A subject, a book or an author" in tracks
+
+
 def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     page = reader_client.get(reverse("bookshelf:index")).content.decode()
     assert "Reading now" in page

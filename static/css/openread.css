@@ -105,6 +105,31 @@ footer .footer-brand:hover {
   display: none;
 }
 
+@media (max-width: 767.98px) {
+  .discover-search-key {
+    display: none;
+  }
+}
+
+.quick-cover {
+  width: 9.5rem;
+  flex: 0 0 auto;
+}
+
+.quick-strip {
+  scrollbar-width: thin;
+}
+
+.quick-strip-book {
+  width: 5.5rem;
+  flex: 0 0 auto;
+  color: var(--bs-fg-body);
+}
+
+.quick-strip-book:hover {
+  color: var(--bs-fg-body);
+}
+
 .discover-switch {
   display: inline-flex;
   gap: 0.15rem;
