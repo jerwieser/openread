@@ -1,6 +1,6 @@
 LOCAL = docker compose -f docker/docker-compose.yml
 
-.PHONY: up down logs shell psql migrate makemigrations seed covers author-books upload-works lint test reset-db help
+.PHONY: up down logs shell psql migrate makemigrations seed covers author-books upload-works complete lint test reset-db help
 
 envs/.env.local:
 	cp envs/.env.local.example $@
@@ -38,6 +38,9 @@ author-books: ## List an author's books on Open Library (author="Jane Austen"; s
 
 upload-works: ## Add saved works to the database (files="data/openlibrary/*.json", dry=1 to preview)
 	uv run python manage.py upload_works $(or $(files),data/openlibrary/*.json) $(if $(dry),--dry-run)
+
+complete: ## Fill in languages and editions of works already stored (limit=5 for a short run)
+	uv run python manage.py complete $(if $(limit),--limit $(limit))
 
 lint: ## Ruff
 	uv run ruff check .

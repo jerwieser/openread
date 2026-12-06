@@ -6,6 +6,7 @@ an SSL EOF, is tried again.
 
 import http.client
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -33,6 +34,18 @@ def fetch(request: urllib.request.Request, timeout: float) -> bytes:
                 break
             time.sleep(0.4 * (2**attempt))
     raise Unavailable(str(last)) from last
+
+
+def isbn13(value: str) -> str | None:
+    """Convert an ISBN-10 or ISBN-13 to ISBN-13."""
+    digits = value.replace("-", "").upper()
+    if re.fullmatch(r"97[89]\d{10}", digits):
+        return digits
+    if re.fullmatch(r"\d{9}[\dX]", digits):
+        core = "978" + digits[:9]
+        check = (10 - sum(int(digit) * (1 if index % 2 == 0 else 3) for index, digit in enumerate(core)) % 10) % 10
+        return core + str(check)
+    return None
 
 
 def get_json(url: str, params: dict | None = None, timeout: float = 20) -> dict:

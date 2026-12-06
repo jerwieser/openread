@@ -8,6 +8,99 @@ import re
 
 LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}(-[a-z0-9]{2,8})*$")
 
+# Open Library's MARC codes (ISO 639-2/B, and the matching /T codes) as the tags we store.
+MARC = {
+    "afr": "af",
+    "alb": "sq",
+    "ara": "ar",
+    "arm": "hy",
+    "baq": "eu",
+    "ben": "bn",
+    "bul": "bg",
+    "cat": "ca",
+    "chi": "zh",
+    "cze": "cs",
+    "dan": "da",
+    "dut": "nl",
+    "eng": "en",
+    "epo": "eo",
+    "est": "et",
+    "fin": "fi",
+    "fre": "fr",
+    "geo": "ka",
+    "ger": "de",
+    "gla": "gd",
+    "gle": "ga",
+    "glg": "gl",
+    "gre": "el",
+    "heb": "he",
+    "hin": "hi",
+    "hrv": "hr",
+    "hun": "hu",
+    "ice": "is",
+    "ind": "id",
+    "ita": "it",
+    "jpn": "ja",
+    "kor": "ko",
+    "lat": "la",
+    "lav": "lv",
+    "lit": "lt",
+    "mac": "mk",
+    "may": "ms",
+    "nor": "no",
+    "per": "fa",
+    "pol": "pl",
+    "por": "pt",
+    "rum": "ro",
+    "rus": "ru",
+    "slo": "sk",
+    "slv": "sl",
+    "spa": "es",
+    "srp": "sr",
+    "swa": "sw",
+    "swe": "sv",
+    "tam": "ta",
+    "tel": "te",
+    "tha": "th",
+    "tur": "tr",
+    "ukr": "uk",
+    "urd": "ur",
+    "vie": "vi",
+    "wel": "cy",
+    "yid": "yi",
+    "yor": "yo",
+    "zho": "zh",
+    "fra": "fr",
+    "deu": "de",
+    "nld": "nl",
+    "ces": "cs",
+    "ron": "ro",
+    "ell": "el",
+    "eus": "eu",
+    "fas": "fa",
+    "kat": "ka",
+    "hye": "hy",
+    "isl": "is",
+    "mkd": "mk",
+    "msa": "ms",
+    "sqi": "sq",
+    "slk": "sk",
+    "cym": "cy",
+    "nob": "nb",
+}
+
+
+def from_marc(code: str) -> str | None:
+    """Turn an Open Library language code into one we store: "fre" becomes "fr"."""
+    code = code.strip().lower()
+    if code in {"und", "mul", "zxx", "mis"}:
+        return None
+    if code in MARC:
+        return MARC[code]
+    if LANGUAGE_CODE.fullmatch(code) and "-" not in code and len(code) == 2:
+        return code
+    return None
+
 
 def main_language(code: str) -> str:
     """Return a tag's main language: "nl" for "nl-be", "ru" for "ru-petr1708"."""
