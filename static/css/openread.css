@@ -57,9 +57,92 @@ footer .footer-brand:hover {
 }
 
 .discover-search {
+  position: relative;
+  max-width: 36rem;
+}
+
+.discover-search .form-control {
+  height: 3rem;
   border-radius: 50rem;
-  padding-inline: 1.25rem;
+  padding-left: 2.75rem;
+  padding-right: 2.75rem;
+  border-color: #dee2e6;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(33, 37, 41, 0.06);
+}
+
+.discover-search .form-control:focus {
   border-color: #212529;
+  box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.12);
+}
+
+.discover-search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  pointer-events: none;
+}
+
+.discover-search-key {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  background: #f8f9fa;
+  color: #6c757d;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.discover-search:focus-within .discover-search-key,
+.discover-search:has(input:not(:placeholder-shown)) .discover-search-key {
+  display: none;
+}
+
+.discover-switch {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid #dee2e6;
+  border-radius: 50rem;
+  background: #fff;
+}
+
+.discover-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 50rem;
+  color: #212529;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.discover-switch a.is-active {
+  background: #212529;
+  color: #fff;
+}
+
+.discover-switch .count {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 50rem;
+  background: #e9ecef;
+  color: #212529;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.discover-switch a.is-active .count {
+  background: #fff;
 }
 
 .book-page {

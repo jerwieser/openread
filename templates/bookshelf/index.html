@@ -30,7 +30,7 @@
         {% include "bookshelf/_books.html" with cards=picks empty="" %}
       {% endif %}
       {% if not up_next and not picks %}
-        <p class="text-center fg-2">No books waiting. <a href="{% url 'discover' %}#books">Find one</a>.</p>
+        <p class="text-center fg-2">No books waiting. <a href="{% url 'discover' %}?view=books">Find one</a>.</p>
       {% endif %}
     {% elif shelf == "finished" %}
       {% include "bookshelf/_books.html" with cards=finished empty="You haven't finished a book here yet." %}
@@ -60,7 +60,7 @@
         </div>
       {% endif %}
       {% if not following and not saved and not completed and not own_tracks %}
-        <p class="text-center fg-2">You aren't keeping a track yet. <a href="{% url 'discover' %}#tracks">Find one</a>, or <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-text p-0" type="submit">create your own</button></form>.</p>
+        <p class="text-center fg-2">You aren't keeping a track yet. <a href="{% url 'discover' %}?view=tracks">Find one</a>, or <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-text p-0" type="submit">create your own</button></form>.</p>
       {% else %}
         <p class="text-center mt-4 mb-0">
           <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-outline theme-secondary btn-sm" type="submit">Create a track</button></form>

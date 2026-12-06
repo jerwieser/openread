@@ -5,55 +5,96 @@
   <div class="container py-5">
     <header class="text-center mx-auto mb-4" style="max-width: 40rem;">
       <h1 class="fs-2xl fw-bold mb-2">Discover</h1>
-      <p class="fg-2 mb-4">Tracks and books together. Search a subject, a title, or an author, then narrow it with a topic.</p>
-      <form method="get" action="{% url 'discover' %}">
+      <p class="fg-2 mb-4">
+        {% if view == "books" %}
+          Every book with a cover and an edition, in a language you read.
+        {% else %}
+          Pick a subject. Each track is a short list of books, already in the order to read them.
+        {% endif %}
+      </p>
+      <form class="discover-search mx-auto mb-3" method="get" action="{% url 'discover' %}">
+        <input type="hidden" name="view" value="{{ view }}">
         {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
         {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
         <label class="visually-hidden" for="q">Search</label>
-        <input class="form-control form-control-lg discover-search" id="q" type="search" name="q" value="{{ query }}" placeholder="A subject, a book, or an author"
+        <span class="discover-search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="7" cy="7" r="4.5"></circle>
+            <path d="M10.5 10.5 14 14" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <input class="form-control" id="q" type="search" name="q" value="{{ query }}" placeholder="A subject, a book or an author"
                hx-get="{% url 'discover' %}" hx-trigger="keyup changed delay:300ms, search" hx-target="#results" hx-push-url="true" hx-include="closest form">
+        <kbd class="discover-search-key" aria-hidden="true">/</kbd>
       </form>
+      <div class="discover-switch" role="tablist" aria-label="Tracks or books">
+        <a role="tab" aria-selected="{% if view != 'books' %}true{% else %}false{% endif %}" class="{% if view != 'books' %}is-active{% endif %}" href="{% url 'discover' %}?view=tracks{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if tag %}&amp;tag={{ tag|urlencode }}{% endif %}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 2.5h7.5a2 2 0 0 1 2 2V13.5L8.5 11 4.5 13.5V4.5a2 2 0 0 1-1.5-2Z" stroke-linejoin="round"></path>
+          </svg>
+          Tracks
+          <span class="count" id="track-total">{{ track_count }}</span>
+        </a>
+        <a role="tab" aria-selected="{% if view == 'books' %}true{% else %}false{% endif %}" class="{% if view == 'books' %}is-active{% endif %}" href="{% url 'discover' %}?view=books{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if category %}&amp;category={{ category|urlencode }}{% endif %}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3.5 2.5h6.2L12.5 5v8.5h-9Z" stroke-linejoin="round"></path>
+            <path d="M9.5 2.5V5H12" stroke-linejoin="round"></path>
+          </svg>
+          Books
+          <span class="count" id="book-total">{{ book_count }}</span>
+        </a>
+      </div>
     </header>
 
-    <div class="card card-body mb-4">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <span class="small fw-semibold fg-3 me-1">Topics</span>
-        <a class="btn-sm rounded-pill {% if not tag %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All</a>
-        {% for item in tags %}
-          <a class="btn-sm rounded-pill {% if item == tag %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?tag={{ item|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ item }}</a>
-        {% endfor %}
-      </div>
+    {% if view == "books" %}
       {% if categories %}
-        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-          <span class="small fw-semibold fg-3 me-1">Books</span>
-          <a class="btn-sm rounded-pill {% if not category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}{% if query %}?q={{ query|urlencode }}{% endif %}{% if tag %}{% if query %}&amp;{% else %}?{% endif %}tag={{ tag|urlencode }}{% endif %}">All categories</a>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+          <a class="btn-sm rounded-pill {% if not category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?view=books{% if query %}&amp;q={{ query|urlencode }}{% endif %}">All</a>
           {% for item in categories %}
-            <a class="btn-sm rounded-pill {% if item == category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?category={{ item|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if tag %}&amp;tag={{ tag|urlencode }}{% endif %}">{{ item }}</a>
+            <a class="btn-sm rounded-pill {% if item == category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?view=books&amp;category={{ item|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ item }}</a>
           {% endfor %}
         </div>
       {% endif %}
-    </div>
+    {% elif tags %}
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <a class="btn-sm rounded-pill {% if not tag %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?view=tracks{% if query %}&amp;q={{ query|urlencode }}{% endif %}">All</a>
+        {% for item in tags %}
+          <a class="btn-sm rounded-pill {% if item == tag %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" href="{% url 'discover' %}?view=tracks&amp;tag={{ item|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">{{ item }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
 
     <div id="results"{% if lazy %} hx-get="{{ request.get_full_path }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}>
     {% partialdef results inline %}
+      {% if request.htmx %}
+        <span id="track-total" hx-swap-oob="outerHTML" class="count">{{ track_count }}</span>
+        <span id="book-total" hx-swap-oob="outerHTML" class="count">{{ book_count }}</span>
+      {% endif %}
       {% if lazy %}
-        {% include "includes/track_placeholders.html" %}
-        <div class="mt-4">{% include "includes/book_placeholders.html" %}</div>
+        {% if view == "books" %}
+          {% include "includes/book_placeholders.html" %}
+        {% else %}
+          {% include "includes/track_placeholders.html" %}
+        {% endif %}
       {% elif view == "books" %}
         <section id="books" aria-label="Books">{% include "discover/book_page.html" %}</section>
-      {% elif view == "tracks" %}
-        <section id="tracks" aria-label="Reading tracks">{% include "discover/track_page.html" %}</section>
       {% else %}
-        <section class="mb-5" id="tracks" aria-label="Reading tracks">
-          <h2 class="h4 mb-3">Reading tracks</h2>
-          {% include "discover/track_page.html" with more=more_tracks next_page=track_next %}
-        </section>
-        <section id="books" aria-label="Books">
-          <h2 class="h4 mb-3">Books</h2>
-          {% include "discover/book_page.html" with more=more_books next_page=book_next %}
-        </section>
+        <section id="tracks" aria-label="Reading tracks">{% include "discover/track_page.html" %}</section>
       {% endif %}
     {% endpartialdef %}
     </div>
   </div>
+{% endblock %}
+{% block extra_body %}
+  <script>
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const field = event.target;
+      if (field && field.closest && field.closest("input, textarea, select, [contenteditable]")) return;
+      const search = document.getElementById("q");
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+    });
+  </script>
 {% endblock %}

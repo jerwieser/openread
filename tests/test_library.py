@@ -186,8 +186,9 @@ def test_tracks_load_after_the_page(client):
 def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     page = client.get(reverse("discover")).content.decode()
     assert "Discover" in page
-    assert "Topics" in page
-    assert "Loading books" in page
+    assert "Tracks" in page
+    assert "Books" in page
+    assert "Loading tracks" in page
 
     detail = client.get(reverse("catalogue:book", args=[book.slug])).content.decode()
     assert "First published 1813" in detail

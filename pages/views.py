@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from catalogue.selectors import (
     books_for_discover,
     categories,
+    for_languages,
     present_works,
     search_works,
     with_covers,
@@ -87,10 +88,30 @@ def _book_page(request, page: int):
     return present_works(works=found[:PAGE], languages=languages), more
 
 
+def _track_count(request) -> int:
+    query = request.GET.get("q", "").strip()
+    tag = request.GET.get("tag", "").strip()
+    found = public_tracks()
+    if tag:
+        found = found.filter(tags__contains=[tag])
+    if query:
+        found = found.filter(title__icontains=query)
+    return found.count()
+
+
+def _book_count(request) -> int:
+    category = request.GET.get("category", "").strip()
+    languages = reading_languages(request)
+    queryset = works_queryset()
+    if category:
+        queryset = queryset.filter(categories__contains=[category])
+    return with_editions(with_covers(for_languages(queryset, languages))).count()
+
+
 def discover(request):
-    view = request.GET.get("view", "all")
-    if view not in {"all", "tracks", "books"}:
-        view = "all"
+    view = request.GET.get("view", "tracks")
+    if view not in {"tracks", "books"}:
+        view = "tracks"
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     tag = request.GET.get("tag", "").strip()
@@ -102,20 +123,11 @@ def discover(request):
     books = []
     more_tracks = False
     more_books = False
-    if request.htmx and page > 1:
-        if view == "books":
-            books, more_books = _book_page(request, page)
-        else:
-            tracks, more_tracks = _track_page(request, page)
-    elif request.htmx and view == "books":
+    if request.htmx and view == "books":
         books, more_books = _book_page(request, page)
-    elif request.htmx and view == "tracks":
-        tracks, more_tracks = _track_page(request, page)
     elif request.htmx:
-        tracks, more_tracks = _track_page(request, 1)
-        books, more_books = _book_page(request, 1)
+        tracks, more_tracks = _track_page(request, page)
     tags = sorted({tag_name for row in Track.objects.filter(owner__isnull=True) for tag_name in row.tags})
-    showing_books = view == "books" or (view == "all" and page == 1)
     context = {
         "view": view,
         "query": query,
@@ -133,7 +145,8 @@ def discover(request):
         "categories": categories(),
         "tags": tags,
         "lazy": not request.htmx,
-        "showing_books": showing_books,
+        "track_count": _track_count(request),
+        "book_count": _book_count(request),
     }
     if request.htmx and page > 1:
         template = "discover/book_page.html" if view == "books" else "discover/track_page.html"

@@ -20,11 +20,11 @@
     <div class="container text-center">
       <h2 class="h3">Reading tracks</h2>
       <p class="fg-2">Start here. Each track is one subject, a handful of books, in order.</p>
-      <p><a href="{% url 'discover' %}#tracks">All {{ track_count }} tracks</a></p>
+      <p><a href="{% url 'discover' %}?view=tracks">All {{ track_count }} tracks</a></p>
       {% if tags %}
         <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
           {% for tag in tags %}
-            <a class="btn-outline theme-secondary btn-sm rounded-pill px-3" href="{% url 'discover' %}?tag={{ tag|urlencode }}">{{ tag }}</a>
+            <a class="btn-outline theme-secondary btn-sm rounded-pill px-3" href="{% url 'discover' %}?view=tracks&amp;tag={{ tag|urlencode }}">{{ tag }}</a>
           {% endfor %}
         </div>
       {% endif %}
@@ -96,7 +96,7 @@
     <div class="container text-center">
       <h2 class="h3">Or start with one book</h2>
       <p class="fg-2 lg:col-8 mx-auto">A track is the way in. A single book still belongs on your bookshelf. It reads quickly and the story pulls you along. A good first book on a track.</p>
-      <p><a href="{% url 'discover' %}#books">All books</a></p>
+      <p><a href="{% url 'discover' %}?view=books">All books</a></p>
       <div id="home-books" hx-get="{% url 'home' %}" hx-trigger="revealed" hx-swap="innerHTML">
         <div class="row g-3 justify-content-center" aria-busy="true" aria-label="Loading books">
           {% for _ in "123456789" %}
