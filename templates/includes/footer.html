@@ -1,14 +1,20 @@
 {% load static %}
-<footer class="bg-body border-top small fg-3 text-center">
-  <div class="container d-flex flex-column align-items-center gap-5 py-12">
-    <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 fw-semibold fg-body text-decoration-none">
-      <img src="{% static 'img/logo.png' %}" alt="" width="24" height="24" class="rounded">
-      <span>Open<span class="fg-primary">Read</span></span>
-    </a>
-    <ul class="list-unstyled d-flex flex-wrap justify-content-center column-gap-7 row-gap-3 mb-0">
-      <li><a href="{% url 'terms' %}" class="fg-3">Terms</a></li>
-      <li><a href="{% url 'privacy' %}" class="fg-3">Privacy</a></li>
-    </ul>
-    <p class="mb-0">No ads. The right books, in the right order.</p>
+<footer class="bg-body border-top small fg-3">
+  <div class="container py-12">
+    <div class="lg:col-8 mx-auto text-center vstack gap-3">
+      <a href="{% url 'home' %}" class="d-inline-flex align-items-center justify-content-center gap-2 fw-semibold fg-body text-decoration-none">
+        <img src="{% static 'img/logo.png' %}" alt="" width="24" height="24" class="rounded">
+        <span>Open<span class="fg-primary">Read</span></span>
+      </a>
+      <p class="mb-0">Reading tracks through a subject, and a bookshelf for what you want to read, are reading and have finished.</p>
+      <ul class="list-unstyled d-flex flex-column align-items-center gap-2 mb-0">
+        <li><a href="{% url 'terms' %}">Terms and conditions</a></li>
+        <li><a href="{% url 'privacy' %}">Privacy</a></li>
+        <li><a href="https://github.com/jerwieser/openread">Source code</a></li>
+      </ul>
+      <p class="mb-0">© 2026 OpenRead and its contributors</p>
+      <p class="mb-0">Open source: the code under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL</a>, the books and tracks under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a></p>
+      <p class="mb-0">Covers from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> and <a href="https://openlibrary.org/">Open Library</a></p>
+    </div>
   </div>
 </footer>
