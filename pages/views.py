@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import connection
-from django.db.models import Count, Max, Min
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
@@ -15,7 +14,7 @@ from catalogue.selectors import (
 )
 from common.languages import reading_languages
 from tracks.models import Track
-from tracks.selectors import public_tracks
+from tracks.selectors import public_tracks, tracks_for_cards
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
 PAGE = 108
@@ -38,13 +37,7 @@ def home(request):
         return render(request, "pages/home_books.html", {"books": _shelf_books(request)})
     if request.user.is_authenticated:
         return redirect("discover")
-    catalogue = list(
-        public_tracks().annotate(
-            book_count=Count("stops"),
-            year_from=Min("stops__work__year"),
-            year_to=Max("stops__work__year"),
-        )
-    )
+    catalogue = list(tracks_for_cards(public_tracks()))
     by_slug = {track.slug: track for track in catalogue}
     featured = [by_slug[slug] for slug in FEATURED_TRACKS if slug in by_slug] or catalogue[:3]
     tags = []
@@ -84,6 +77,8 @@ def discover(request):
         tracks = tracks.filter(tags__contains=[tag])
     if query and view == "tracks":
         tracks = tracks.filter(title__icontains=query)
+    if view == "tracks":
+        tracks = tracks_for_cards(tracks)
     books = []
     more = False
     if view == "books" and request.htmx:

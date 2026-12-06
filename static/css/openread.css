@@ -175,3 +175,149 @@ footer .footer-brand:hover {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* A track card: covers fanned on a shelf, the track's picture behind them. */
+.track-card {
+  border: 1px solid #212529 !important;
+  border-radius: 1rem;
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.track-card:hover,
+.track-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.track-card-image {
+  background-size: cover;
+  background-position: center bottom;
+}
+
+.track-card-image .track-card-body {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.92));
+}
+
+.track-card-band {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8.5rem 1.25rem 8px;
+  min-height: 16rem;
+}
+
+.track-card-band-scene {
+  background: #212529;
+}
+
+.track-card-band::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 20;
+  height: 6px;
+  background: #212529;
+}
+
+.track-card-band-scene::after {
+  background: #fff;
+}
+
+.track-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.track-scene-count {
+  fill: #fff;
+  fill-opacity: 0.28;
+  font-size: 148px;
+  font-weight: 650;
+  font-family: var(--bs-body-font-family);
+}
+
+.track-card-cover {
+  position: relative;
+  z-index: 2;
+  width: var(--cover-width, 26%);
+  margin: 0 calc(var(--cover-width, 26%) * var(--cover-overlap, 0.05) * -1);
+  transform-origin: bottom center;
+  transition: margin 0.2s ease-in-out;
+}
+
+.track-card:hover .track-card-cover,
+.track-card:focus-within .track-card-cover {
+  margin: 0 calc(var(--cover-width, 26%) * var(--cover-spread, 0.02) * -1);
+}
+
+.track-shelf-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #fff;
+  border-radius: 0.375rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.track-card-more {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 21;
+}
+
+.track-card-kicker {
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.track-card-title {
+  font-size: 1.35rem;
+}
+
+.track-card-title a,
+.track-card-title a:hover,
+.track-card-details,
+.track-card-details:hover {
+  color: #212529;
+}
+
+.track-card-tag {
+  background: #fff;
+  color: #212529;
+  border: 1px solid #212529;
+  font-weight: 500;
+}
+
+.track-card-text {
+  font-size: 0.9375rem;
+}
+
+.track-card-why {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.track-card .stretched-link::after {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-card,
+  .track-card-cover {
+    transition: none;
+  }
+
+  .track-card:hover,
+  .track-card:focus-within {
+    transform: none;
+  }
+}
