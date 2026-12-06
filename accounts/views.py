@@ -5,7 +5,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.forms import ProfileForm
-from accounts.selectors import profile_for, public_reflections, public_shelves, public_tracks
+from accounts.selectors import profile_for, public_shelves, public_tracks
 from accounts.services import profile_update
 from catalogue.selectors import present_works
 from common.http import login_required
@@ -26,7 +26,6 @@ def profile(request, handle: str):
             "reading": present_works(works=shelves["reading"], languages=languages),
             "finished": present_works(works=shelves["finished"], languages=languages),
             "tracks": public_tracks(user=reader),
-            "reflections": public_reflections(user=reader),
         },
     )
 

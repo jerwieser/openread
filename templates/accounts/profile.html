@@ -43,13 +43,5 @@
       </ul>
     {% endif %}
 
-    {% if reflections %}
-      <h2 class="h5 mt-4">Reflections</h2>
-      <ul>
-        {% for reflection in reflections %}
-          <li><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
   </div>
 {% endblock %}

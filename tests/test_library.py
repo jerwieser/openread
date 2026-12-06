@@ -3,7 +3,6 @@ from django.urls import reverse
 
 from bookshelf.models import Reading
 from messaging.models import Message
-from reflections.models import Reflection
 from suggestions.models import Suggestion
 from tracks.models import TrackFollow
 from tracks.services import track_create
@@ -239,6 +238,8 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     assert "Want to read" in page
     assert "Nothing in progress" in page
     assert ">Import<" not in page
+    assert ">Shelf<" in page
+    assert "Bookshelf" not in page
 
     finished = reader_client.get(
         reverse("bookshelf:index"),
@@ -272,23 +273,12 @@ def test_track_search_keeps_every_chosen_tag(client, book):
     assert only.title not in by_book.content.decode()
 
 
-def test_reflection_is_private_until_published(reader_client, reader, book):
-    from django.test import Client
-
-    reader_client.post(
-        reverse("reflections:create"),
-        {"work": book.slug, "title": "On pride", "body": "It begins with a truth.", "status": "draft"},
-    )
-    reflection = Reflection.objects.get(user=reader)
-    visitor = Client()
-    hidden = visitor.get(reverse("reflections:detail", args=[reflection.slug]))
-    assert hidden.status_code == 404
-    reader_client.post(
-        reverse("reflections:edit", args=[reflection.slug]),
-        {"work": book.slug, "title": "On pride", "body": "It begins with a truth.", "status": "published"},
-    )
-    shown = visitor.get(reverse("reflections:detail", args=[reflection.slug]))
-    assert shown.status_code == 200
+def test_reflections_are_not_on_the_site(reader_client, book):
+    missing = reader_client.get("/reflections/")
+    assert missing.status_code == 404
+    page = reader_client.get(reverse("catalogue:book", args=[book.slug]))
+    assert b"Write a reflection" not in page.content
+    assert b"Reflections" not in page.content
 
 
 def test_message_between_readers(reader_client, reader, other):
@@ -334,6 +324,53 @@ def test_import_matches_a_title(reader_client, reader, book):
     assert b"Pride and Prejudice" in response.content
     reader_client.post(reverse("bookshelf:import"), {"confirm": "1"})
     assert Reading.objects.get(user=reader, work=book).status == Reading.Status.FINISHED
+
+
+def test_open_library_offers_books_that_are_not_stored(client, book, monkeypatch):
+    book.ol_work = "OL1W"
+    book.other_ol_works = ["OL9W"]
+    book.save(update_fields=["ol_work", "other_ol_works"])
+
+    def fake(url, params=None, timeout=20):
+        return {
+            "docs": [
+                {"key": "/works/OL1W", "title": "Already here", "author_name": ["Ann"]},
+                {"key": "/works/OL9W", "title": "Also here", "author_name": ["Ann"]},
+                {
+                    "key": "/works/OL2W",
+                    "title": "Not here yet",
+                    "author_name": ["Bea"],
+                    "first_publish_year": 1999,
+                    "cover_i": 5,
+                    "edition_count": 2,
+                },
+            ]
+        }
+
+    monkeypatch.setattr("catalogue.elsewhere.get_json", fake)
+    page = client.get(reverse("catalogue:open_library"), {"q": "pride"})
+    assert b"Not here yet" in page.content
+    assert b"Already here" not in page.content
+    assert b"Also here" not in page.content
+    discover = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert b"Not on OpenRead yet? Add it from Open Library" in discover.content
+    assert b"the open catalogue of the world's books." in discover.content
+
+
+def test_adding_from_open_library_puts_it_on_the_shelf(reader_client, reader, monkeypatch):
+    from catalogue.models import Work
+
+    monkeypatch.setattr("catalogue.elsewhere.get_json", lambda url, params=None, timeout=20: {"docs": []})
+    response = reader_client.post(
+        reverse("catalogue:open_library_add"),
+        {"ol": "OL2W", "title": "Not here yet", "author": "Bea", "year": "1999", "cover": "5", "q": "pride"},
+    )
+    work = Work.objects.get(ol_work="OL2W")
+    assert work.source == Work.Source.OPENLIBRARY
+    assert work.expressions.get(is_original=True).editions.get().cover_source.endswith("/5-L.jpg")
+    assert Reading.objects.get(user=reader, work=work).status == Reading.Status.WANT
+    assert b"is on OpenRead now" in response.content
+    assert b"Not here yet" in response.content
 
 
 def _file(text: str):

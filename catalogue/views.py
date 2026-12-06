@@ -1,11 +1,15 @@
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from bookshelf.models import OwnedWork, Reading
+from bookshelf.services import reading_set
+from catalogue.elsewhere import adopt, search_elsewhere
 from catalogue.models import Author
 from catalogue.selectors import author_books, books_for_discover, present_work, present_works, works_queryset
+from common.http import login_required
 from common.languages import reading_languages
-from reflections.models import Reflection
 from tracks.models import Track
 from tracks.selectors import tracks_for_cards
 
@@ -50,11 +54,6 @@ def book(request, slug: str):
         .select_related("user")
         .order_by("status", "user__name")
     )
-    reflections = (
-        Reflection.objects.filter(work=work, status=Reflection.Status.PUBLISHED)
-        .select_related("user")
-        .order_by("-written_on", "-created_at")
-    )
     context = _book_context(request, work)
     languages = sorted(
         context["book"].expressions,
@@ -63,7 +62,6 @@ def book(request, slug: str):
     context["languages"] = languages
     context["language_preview"] = languages[:5]
     context["readers"] = readers
-    context["reflections"] = reflections
     return render(request, "catalogue/book.html", context)
 
 
@@ -109,6 +107,43 @@ def quick(request, slug: str):
     context["category_label"] = category
     context["original_title"] = original
     return render(request, "catalogue/quick.html", context)
+
+
+def _elsewhere_context(request, query: str, added=None):
+    works = search_elsewhere(query)
+    return {
+        "query": query,
+        "works": [] if works is None else works,
+        "unavailable": works is None,
+        "added": added,
+        "next": f"{reverse('discover')}?view=books&q={query}",
+    }
+
+
+def open_library(request):
+    query = request.GET.get("q", "").strip()
+    return render(request, "catalogue/open_library.html", _elsewhere_context(request, query))
+
+
+@require_POST
+@login_required
+def open_library_add(request):
+    ol = request.POST.get("ol", "")
+    title = request.POST.get("title", "")[:500]
+    author = request.POST.get("author", "")[:300]
+    year_raw = request.POST.get("year", "")
+    year = int(year_raw) if year_raw.isdigit() and 0 < int(year_raw) < 3000 else None
+    cover_raw = request.POST.get("cover", "")
+    cover_id = int(cover_raw) if cover_raw.isdigit() else None
+    try:
+        work = adopt(ol=ol, title=title, author=author, year=year, cover_id=cover_id)
+    except ValueError as error:
+        raise Http404("No Open Library work with that id.") from error
+    reading_set(user=request.user, work=work, status=Reading.Status.WANT)
+    original = work.expressions.filter(is_original=True).first()
+    added = {"title": original.title if original else title, "url": work.get_absolute_url()}
+    query = request.POST.get("q", "").strip()
+    return render(request, "catalogue/open_library.html", _elsewhere_context(request, query, added))
 
 
 def author(request, slug: str):

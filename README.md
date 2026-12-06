@@ -9,8 +9,8 @@ Live at [openread.cloud](https://www.openread.cloud).
 ## Features
 
 - **Reading tracks**: a handful of books, in order, that take you into one subject.
-- **Your bookshelf**: what you want to read, are reading, and have finished.
-- **Readers**: see who has read a book, ask them about it, and write reflections.
+- **Your shelf**: what you want to read, are reading, and have finished, and the tracks you keep.
+- **Readers**: see who has read a book and ask them about it.
 - **Your own tracks**: put books in your own order and share them with a link.
 
 ## Built with

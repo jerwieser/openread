@@ -126,11 +126,25 @@
           {% else %}
             <section id="tracks" aria-label="Reading tracks">{% include "discover/track_page.html" %}</section>
           {% endif %}
+          {% if request.htmx and page == 1 %}
+            <div id="elsewhere" hx-swap-oob="outerHTML">
+              {% if view == "books" and query|length >= 3 %}
+                <section class="discover-elsewhere mt-5" aria-labelledby="open-library-heading">
+                  <h2 class="h6 fg-2" id="open-library-heading">Not on OpenRead yet? Add it from Open Library</h2>
+                  <div id="open-library-results" hx-get="{% url 'catalogue:open_library' %}?q={{ query|urlencode }}" hx-trigger="load" hx-target="this" hx-swap="innerHTML">
+                    <p class="small fg-3 mb-0"><span class="spinner-border spinner-sm me-2" aria-hidden="true"></span>Searching Open Library</p>
+                  </div>
+                  <p class="small fg-2 mt-2 mb-0">From Open Library, the open catalogue of the world's books.</p>
+                </section>
+              {% endif %}
+            </div>
+          {% endif %}
         {% endpartialdef %}
         </div>
       </div>
       {% endpartialdef %}
     </form>
+    <div id="elsewhere"></div>
   </div>
 {% endblock %}
 {% block extra_body %}

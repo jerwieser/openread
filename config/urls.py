@@ -23,7 +23,6 @@ urlpatterns = [
     path("", include("catalogue.urls")),
     path("bookshelf/", include("bookshelf.urls")),
     path("tracks/", include("tracks.urls")),
-    path("reflections/", include("reflections.urls")),
     path("messages/", include("messaging.urls")),
     path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),

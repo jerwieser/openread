@@ -85,20 +85,5 @@
       {% endif %}
     </section>
 
-    <section class="mt-5">
-      <h2 class="h4">Reflections</h2>
-      {% if reflections %}
-        {% for reflection in reflections %}
-          <article class="card card-body mb-3">
-            <h3 class="h5"><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></h3>
-            <p class="small fg-3 mb-2">{{ reflection.user.name }}{% if reflection.written_on %} · {{ reflection.written_on }}{% endif %}</p>
-            <p class="mb-0">{{ reflection.body|truncatewords:40 }}</p>
-          </article>
-        {% endfor %}
-      {% else %}
-        <p class="fg-2">No published reflections yet.</p>
-      {% endif %}
-      <p class="mb-0"><a href="{% url 'reflections:create' %}?book={{ book.slug }}">Write a reflection</a></p>
-    </section>
   </div>
 {% endblock %}

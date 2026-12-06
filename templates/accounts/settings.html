@@ -17,7 +17,7 @@
       <div class="lg:col-4">
         <div class="card card-body">
           <h2 class="h5">Delete account</h2>
-          <p class="small">This removes your profile, bookshelf, tracks, reflections and messages.</p>
+          <p class="small">This removes your profile, shelf, tracks and messages.</p>
           <form method="post" action="{% url 'accounts:delete' %}">
             {% csrf_token %}
             <label class="form-label" for="confirm">Type {{ request.user.email }} to confirm</label>

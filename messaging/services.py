@@ -9,7 +9,7 @@ from messaging.models import Message
 
 OPENREAD = "openread"
 WELCOME = (
-    "Welcome to OpenRead. Follow a track, keep a bookshelf, and ask someone who has "
+    "Welcome to OpenRead. Follow a track, keep a shelf, and ask someone who has "
     "read a book what they made of it. This note is from OpenRead, so it can't be answered."
 )
 

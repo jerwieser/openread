@@ -1,25 +1,55 @@
 <div id="book-status">
   {% if request.user.is_authenticated %}
-    <button class="btn-solid theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Reading status">
-      {% if reading %}{{ reading.get_status_display }}{% else %}Want to read{% endif %}
-    </button>
-    <div class="menu" data-bs-theme="light">
-      {% for value, label in statuses.choices %}
-        <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
-          {% csrf_token %}
-          <input type="hidden" name="status" value="{{ value }}">
-          <button class="menu-item" type="submit">{{ label }}</button>
-        </form>
-      {% endfor %}
+    <div class="btn-group">
       {% if reading %}
-        <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+        <button class="btn-solid theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false">
+          {% if reading.status == "want" %}{% include "includes/icon.html" with name="bookmark-fill" %}
+          {% elif reading.status == "reading" %}{% include "includes/icon.html" with name="eyeglasses" %}
+          {% elif reading.status == "paused" %}{% include "includes/icon.html" with name="pause-circle" %}
+          {% elif reading.status == "finished" %}{% include "includes/icon.html" with name="check-circle-fill" %}
+          {% else %}{% include "includes/icon.html" with name="stop-circle" %}{% endif %}
+          {{ reading.get_status_display }}
+          {% include "includes/icon.html" with name="chevron" class="ms-1" %}
+        </button>
+      {% else %}
+        <form class="d-contents" method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
           {% csrf_token %}
-          <input type="hidden" name="status" value="">
-          <button class="menu-item" type="submit">Remove from shelf</button>
+          <input type="hidden" name="status" value="want">
+          <button class="btn-solid theme-primary" type="submit">{% include "includes/icon.html" with name="bookmark" %}Want to read</button>
         </form>
+        <button class="btn-solid theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false">
+          {% include "includes/icon.html" with name="chevron" class="" %}
+          <span class="visually-hidden">More ways to put it on your shelf</span>
+        </button>
       {% endif %}
+      <div class="menu" data-bs-theme="light">
+        {% for value, label in statuses.choices %}
+          {% if reading and value != reading.status or not reading and value != "want" %}
+            <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="{{ value }}">
+              <button class="menu-item" type="submit">
+                {% if value == "want" %}{% include "includes/icon.html" with name="bookmark" %}
+                {% elif value == "reading" %}{% include "includes/icon.html" with name="eyeglasses" %}
+                {% elif value == "paused" %}{% include "includes/icon.html" with name="pause-circle" %}
+                {% elif value == "finished" %}{% include "includes/icon.html" with name="check-circle" %}
+                {% else %}{% include "includes/icon.html" with name="stop-circle" %}{% endif %}
+                {{ label }}
+              </button>
+            </form>
+          {% endif %}
+        {% endfor %}
+        {% if reading %}
+          <hr class="menu-divider">
+          <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="">
+            <button class="menu-item" type="submit">Remove from shelf</button>
+          </form>
+        {% endif %}
+      </div>
     </div>
   {% else %}
-    <a class="btn-solid theme-primary" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">Want to read</a>
+    <a class="btn-solid theme-primary" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">{% include "includes/icon.html" with name="bookmark" %}Want to read</a>
   {% endif %}
 </div>

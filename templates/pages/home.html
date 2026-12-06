@@ -9,7 +9,7 @@
         <p class="fs-lg mb-4" style="color: rgba(255, 255, 255, 0.75);">Follow a reading track through a subject, one book after another. Mark each book Want to read, Reading now, or Finished.</p>
         <div class="d-grid gap-2 sm:d-flex justify-content-center mb-3">
           <a class="btn-solid btn-lg px-4" href="{% url 'discover' %}">Discover</a>
-          <a class="btn-outline btn-lg px-4" href="{% url 'bookshelf:index' %}">Your bookshelf</a>
+          <a class="btn-outline btn-lg px-4" href="{% url 'bookshelf:index' %}">Your shelf</a>
         </div>
         <p class="small mb-0" style="color: rgba(255, 255, 255, 0.75);">{{ track_count }} reading tracks · {{ tag_count }} tags</p>
       </div>
@@ -56,7 +56,7 @@
         <div class="md:col-4">
           <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-white fw-bold" style="width: 3rem; height: 3rem; color: #212529;">3</div>
           <h3 class="h5 mt-3">Mark your place</h3>
-          <p class="mb-0" style="color: rgba(255, 255, 255, 0.75);">On every book, choose Want to read, Reading now, or Finished. Your bookshelf keeps the three apart.</p>
+          <p class="mb-0" style="color: rgba(255, 255, 255, 0.75);">On every book, choose Want to read, Reading now, or Finished. Your shelf keeps the three apart.</p>
         </div>
       </div>
     </div>
@@ -66,8 +66,8 @@
     <div class="container">
       <div class="text-center">
         <h2 class="h3">Track your reading</h2>
-        <p class="fg-2">Every book is one of three. The bookshelf is where you see them.</p>
-        <p><a href="{% url 'bookshelf:index' %}">Open your bookshelf</a></p>
+        <p class="fg-2">Every book is one of three. The shelf is where you see them.</p>
+        <p><a href="{% url 'bookshelf:index' %}">Open your shelf</a></p>
       </div>
       <div class="row g-3">
         <div class="md:col-4">
@@ -95,7 +95,7 @@
   <section class="bg-body py-12 border-top" aria-label="A single book">
     <div class="container text-center">
       <h2 class="h3">Or start with one book</h2>
-      <p class="fg-2 lg:col-8 mx-auto">A track is the way in. A single book still belongs on your bookshelf. It reads quickly and the story pulls you along. A good first book on a track.</p>
+      <p class="fg-2 lg:col-8 mx-auto">A track is the way in. A single book still belongs on your shelf. It reads quickly and the story pulls you along. A good first book on a track.</p>
       <p><a href="{% url 'discover' %}?view=books">All books</a></p>
       <div id="home-books" hx-get="{% url 'home' %}" hx-trigger="revealed" hx-swap="innerHTML">
         <div class="row g-3 justify-content-center" aria-busy="true" aria-label="Loading books">
