@@ -45,12 +45,81 @@ footer .footer-brand:hover {
 }
 
 .band-dark .btn-solid {
-  --bs-btn-color: #212529;
-  --bs-btn-bg: #fff;
-  --bs-btn-border-color: #fff;
-  --bs-btn-hover-color: #212529;
-  --bs-btn-hover-bg: #f2f2f2;
-  --bs-btn-hover-border-color: #f2f2f2;
+  color: #212529;
+  background-color: #fff;
+  border-color: #fff;
+}
+
+.band-dark .btn-solid:hover {
+  color: #212529;
+  background-color: #f2f2f2;
+  border-color: #f2f2f2;
+}
+
+.discover-search {
+  border-radius: 50rem;
+  padding-inline: 1.25rem;
+  border-color: #212529;
+}
+
+.book-hero {
+  max-width: 52rem;
+}
+
+.book-hero-cover {
+  width: 11rem;
+}
+
+.book-title {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.book-year-pill {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50rem;
+  font-size: 0.85rem;
+}
+
+.book-hero a {
+  color: #fff;
+}
+
+.book-rule {
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.book-editions {
+  max-width: 40rem;
+  color: #212529;
+}
+
+.book-editions a {
+  color: #212529;
+}
+
+.nav-pills .nav-link {
+  color: #212529;
+  border: 1px solid #dee2e6;
+  background: #fff;
+}
+
+.nav-pills .nav-link.active {
+  color: #fff;
+  background: #212529;
+  border-color: #212529;
+}
+
+.nav-pills .nav-link .badge {
+  background: #e9ecef;
+  color: #212529;
+}
+
+.nav-pills .nav-link.active .badge {
+  background: #fff;
+  color: #212529;
 }
 
 .band-dark .btn-outline {
@@ -396,12 +465,15 @@ footer .footer-brand:hover {
 }
 
 .track-place .btn-solid {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: #212529;
-  --bs-btn-border-color: #212529;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #424649;
-  --bs-btn-hover-border-color: #373b3e;
+  color: #fff;
+  background-color: #212529;
+  border-color: #212529;
+}
+
+.track-place .btn-solid:hover {
+  color: #fff;
+  background-color: #424649;
+  border-color: #373b3e;
 }
 
 .track-stop-block {

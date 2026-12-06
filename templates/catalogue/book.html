@@ -1,94 +1,82 @@
 {% extends "base.html" %}
+{% load openread %}
 {% block title %}{{ book.title }} · OpenRead{% endblock %}
+{% block main_class %}band-dark{% endblock %}
 {% block content %}
-  <div class="container py-4">
-    <div class="row g-4">
-      <div class="md:col-3">
-        {% include "includes/cover.html" with src=book.cover title=book.title author=book.authors %}
-      </div>
-      <div class="md:col-9">
-        <h1 class="h2">{{ book.title }}</h1>
-        <p class="fs-lg fg-2">
-          {% for slug, name in book.author_links %}
-            <a href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
-          {% empty %}Unknown author{% endfor %}
-          {% if book.year %}<span class="fg-2"> · {% if book.approximate %}c. {% endif %}{{ book.year }}</span>{% endif %}
-        </p>
-        <p class="fg-2">
-          {% if book.language_name %}{{ book.language_name }}{% endif %}
-          {% if book.difficulty %} · {{ book.difficulty }}{% endif %}
-          {% if book.categories %} · {{ book.categories|join:", " }}{% endif %}
-        </p>
-        {% if request.user.is_authenticated %}
-          {% partialdef status inline %}
-            <div id="book-status" class="d-flex flex-wrap gap-2 mb-3">
-              {% for value, label in statuses.choices %}
-                <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
-                  {% csrf_token %}
-                  <input type="hidden" name="status" value="{{ value }}">
-                  <button class="btn-sm {% if reading and reading.status == value %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}" type="submit">{{ label }}</button>
-                </form>
-              {% endfor %}
-              {% if reading %}
-                <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
-                  {% csrf_token %}
-                  <input type="hidden" name="status" value="">
-                  <button class="btn-text theme-secondary btn-sm" type="submit">Remove</button>
-                </form>
-              {% endif %}
-            </div>
-          {% endpartialdef %}
-          {% partialdef owned inline %}
-            <form id="owned" class="mb-4" method="post" action="{% url 'bookshelf:owned' book.slug %}" hx-post="{% url 'bookshelf:owned' book.slug %}" hx-target="#owned" hx-swap="outerHTML">
-              {% csrf_token %}
-              <input type="hidden" name="owned" value="{% if owned %}0{% else %}1{% endif %}">
-              <button class="btn-outline theme-secondary btn-sm" type="submit">{% if owned %}You own a copy{% else %}I own a copy{% endif %}</button>
-            </form>
-          {% endpartialdef %}
-        {% else %}
-          <p><a class="btn-solid theme-primary btn-sm" href="{% url 'account_login' %}?next={{ request.path }}">Log in</a> to keep this book on your shelf.</p>
-        {% endif %}
-        {% if book.url %}
-          <p><a href="{{ book.url }}">More about this book</a></p>
-        {% endif %}
-        <p><a href="{% url 'reflections:create' %}?book={{ book.slug }}">Write a reflection</a></p>
-      </div>
+  <div class="container py-5 book-hero text-center">
+    <div class="book-hero-cover mx-auto mb-4">
+      {% include "includes/cover.html" with src=book.cover title=book.title author=book.authors %}
     </div>
+    {% if span %}
+      <p class="mb-3"><span class="book-year-pill">{{ span }}</span></p>
+    {% endif %}
+    <h1 class="book-title fw-bold mb-2">{{ book.title }}</h1>
+    <p class="fs-lg mb-1">
+      {% for slug, name in book.author_links %}
+        <a href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
+      {% empty %}Unknown author{% endfor %}
+    </p>
+    {% if book.year %}
+      <p class="mb-4">First published {% if book.approximate %}c. {% endif %}{{ book.year }}</p>
+    {% endif %}
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-2">
+      {% include "includes/book_status.html" %}
+      {% include "includes/book_owned.html" %}
+    </div>
+    {% if book.categories or book.difficulty %}
+      <p class="small mt-3 mb-0">
+        {% if book.difficulty %}{{ book.difficulty|title }}{% endif %}
+        {% if book.categories %}{% if book.difficulty %} · {% endif %}{{ book.categories|join:" · " }}{% endif %}
+      </p>
+    {% endif %}
 
     {% if book.expressions %}
-      <h2 class="h4 mt-5">Languages and editions</h2>
-      <div class="card card-body">
-        {% for expression in book.expressions %}
-          <div class="{% if not forloop.last %}mb-3{% endif %}">
-            <div class="fw-semibold">{{ expression.language_name }}{% if expression.original %} · original{% endif %}{% if expression.title %}: {{ expression.title }}{% endif %}</div>
-            {% if expression.editions %}
-              <ul class="mb-0">
-                {% for edition in expression.editions %}
-                  <li>{{ edition.publisher|default:"Publisher unknown" }}{% if edition.year %}, {{ edition.year }}{% endif %}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</li>
-                {% endfor %}
-              </ul>
-            {% endif %}
-          </div>
-        {% endfor %}
+      <div class="book-rule my-5"></div>
+      <h2 class="h3 fw-bold mb-4">Languages and editions</h2>
+      <div class="card text-start mx-auto book-editions">
+        <ul class="list-group list-group-flush">
+          {% for expression in book.expressions %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between gap-3">
+                <div>
+                  <div class="fw-semibold">{{ expression.language_name }}{% if expression.original %} <span class="fw-normal fg-3">· original</span>{% endif %}</div>
+                  {% if expression.title %}<div class="fst-italic fg-2">{{ expression.title }}</div>{% endif %}
+                </div>
+                <div class="small fg-3 text-nowrap">
+                  {% if expression.editions %}{{ expression.editions|length }} edition{{ expression.editions|length|pluralize }}{% else %}No editions known{% endif %}
+                </div>
+              </div>
+              {% if expression.editions %}
+                <ul class="small fg-2 mb-0 mt-2">
+                  {% for edition in expression.editions %}
+                    <li>{{ edition.publisher|default:"Publisher unknown" }}{% if edition.year %}, {{ edition.year }}{% endif %}{% if edition.isbn %} · ISBN {{ edition.isbn }}{% endif %}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
       </div>
     {% endif %}
 
     {% if tracks %}
-      <h2 class="h4 mt-5">On these tracks</h2>
-      <ul>
+      <div class="book-rule my-5"></div>
+      <h2 class="h3 fw-bold mb-4">On these tracks</h2>
+      <div class="row g-4 text-start">
         {% for track in tracks %}
-          <li><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>
+          <div class="md:col-6">{% track_card track %}</div>
         {% endfor %}
-      </ul>
+      </div>
     {% endif %}
 
-    <h2 class="h4 mt-5">Readers</h2>
+    <div class="book-rule my-5"></div>
+    <h2 class="h4">Readers</h2>
     {% if readers %}
       <ul class="list-unstyled">
         {% for row in readers %}
           <li class="mb-1">
             <a href="{{ row.user.get_absolute_url }}">{{ row.user.name }}</a>
-            <span class="fg-2">· {{ row.get_status_display }}</span>
+            <span>· {{ row.get_status_display }}</span>
             {% if request.user.is_authenticated and request.user.id != row.user_id %}
               · <a href="{% url 'messaging:thread' row.user.handle %}">Ask</a>
             {% endif %}
@@ -96,20 +84,23 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="fg-2">No one has marked this book yet.</p>
+      <p>No one has marked this book yet.</p>
     {% endif %}
 
-    <h2 class="h4 mt-5">Reflections</h2>
+    <h2 class="h4 mt-4">Reflections</h2>
     {% if reflections %}
-      {% for reflection in reflections %}
-        <article class="card card-body mb-3">
-          <h3 class="h5"><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></h3>
-          <p class="small fg-3 mb-2">{{ reflection.user.name }}{% if reflection.written_on %} · {{ reflection.written_on }}{% endif %}</p>
-          <p class="mb-0">{{ reflection.body|truncatewords:40 }}</p>
-        </article>
-      {% endfor %}
+      <div class="text-start mx-auto book-editions">
+        {% for reflection in reflections %}
+          <article class="card card-body mb-3">
+            <h3 class="h5"><a href="{{ reflection.get_absolute_url }}">{{ reflection.title }}</a></h3>
+            <p class="small fg-3 mb-2">{{ reflection.user.name }}{% if reflection.written_on %} · {{ reflection.written_on }}{% endif %}</p>
+            <p class="mb-0">{{ reflection.body|truncatewords:40 }}</p>
+          </article>
+        {% endfor %}
+      </div>
     {% else %}
-      <p class="fg-2">No published reflections yet.</p>
+      <p>No published reflections yet.</p>
     {% endif %}
+    <p class="mt-4"><a href="{% url 'reflections:create' %}?book={{ book.slug }}">Write a reflection</a></p>
   </div>
 {% endblock %}

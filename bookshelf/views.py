@@ -7,11 +7,20 @@ from bookshelf.forms import OwnedForm, StatusForm
 from bookshelf.imports import parse_export
 from bookshelf.models import OwnedWork, Reading
 from bookshelf.services import import_statuses, owned_set, reading_set
-from catalogue.selectors import present_work, works_queryset
+from catalogue.selectors import present_work, present_works, works_queryset
 from common.http import login_required
 from common.languages import reading_languages
 from tracks.models import Track, TrackFollow
-from tracks.selectors import progress_for
+from tracks.selectors import progress_for, tracks_for_cards
+
+SHELVES = (
+    ("reading", "Reading now"),
+    ("want", "Want to read"),
+    ("finished", "Finished"),
+    ("stopped", "Stopped"),
+    ("owned", "Owned"),
+    ("tracks", "Tracks"),
+)
 
 
 @login_required
@@ -26,21 +35,60 @@ def index(request):
         if work is None:
             continue
         grouped[row.status].append(present_work(work, languages=languages))
-    shelves = [(status.value, status.label, grouped[status.value]) for status in Reading.Status]
-    follows = TrackFollow.objects.filter(user=request.user).select_related("track").order_by("track__title")
+    reading_now = grouped[Reading.Status.READING] + grouped[Reading.Status.PAUSED]
+    owned_ids = list(OwnedWork.objects.filter(user=request.user).values_list("work_id", flat=True))
+    owned = present_works(works=works_queryset().filter(id__in=owned_ids), languages=languages)
+    follows = list(TrackFollow.objects.filter(user=request.user).select_related("track").order_by("track__title"))
+    up_next_ids = set()
     followed = []
     for follow in follows:
         done, total, nxt = progress_for(user=request.user, track=follow.track)
-        followed.append({"follow": follow, "done": done, "total": total, "nxt": nxt})
-    own = Track.objects.filter(owner=request.user).order_by("-updated_at")
+        if follow.state == TrackFollow.State.FOLLOWING and nxt is not None:
+            up_next_ids.add(nxt.id)
+        followed.append({"follow": follow, "done": done, "total": total})
+    want = grouped[Reading.Status.WANT]
+    up_next = [card for card in want if card.work.id in up_next_ids]
+    picks = [card for card in want if card.work.id not in up_next_ids]
+    track_ids = [item["follow"].track_id for item in followed]
+    own = list(Track.objects.filter(owner=request.user).order_by("-updated_at"))
+    prepared = {
+        track.id: track
+        for track in tracks_for_cards(Track.objects.filter(id__in=[*track_ids, *(row.id for row in own)]))
+    }
+    groups = {"following": [], "saved": [], "paused": [], "completed": []}
+    for item in followed:
+        track = prepared.get(item["follow"].track_id)
+        if track is None or item["follow"].state not in groups:
+            continue
+        groups[item["follow"].state].append({"track": track, "done": item["done"], "total": item["total"]})
+    groups["following"].extend(groups["paused"])
+    counts = {
+        "reading": len(reading_now),
+        "want": len(want),
+        "finished": len(grouped[Reading.Status.FINISHED]),
+        "stopped": len(grouped[Reading.Status.STOPPED]),
+        "owned": len(owned),
+        "tracks": len(follows) + len(own),
+    }
+    shelf = request.GET.get("shelf", "")
+    if shelf not in counts:
+        shelf = next((key for key, _label in SHELVES if counts[key]), "reading")
     return render(
         request,
         "bookshelf/index.html",
         {
-            "shelves": shelves,
-            "status_labels": Reading.Status,
-            "followed": followed,
-            "own_tracks": own,
+            "shelf": shelf,
+            "pills": [(key, label, counts[key]) for key, label in SHELVES],
+            "reading_now": reading_now,
+            "up_next": up_next,
+            "picks": picks,
+            "finished": grouped[Reading.Status.FINISHED],
+            "stopped": grouped[Reading.Status.STOPPED],
+            "owned": owned,
+            "following": groups["following"],
+            "saved": groups["saved"],
+            "completed": groups["completed"],
+            "own_tracks": [prepared[row.id] for row in own if row.id in prepared],
         },
     )
 
@@ -51,10 +99,10 @@ def set_status(request, slug: str):
     work = get_object_or_404(works_queryset(), slug=slug)
     form = StatusForm(request.POST)
     if not form.is_valid():
-        return render(request, "catalogue/book.html#status", _status_context(request, work), status=422)
+        return render(request, "includes/book_status.html", _status_context(request, work), status=422)
     reading_set(user=request.user, work=work, status=form.cleaned_data["status"])
     if request.htmx:
-        return render(request, "catalogue/book.html#status", _status_context(request, work))
+        return render(request, "includes/book_status.html", _status_context(request, work))
     return redirect(work)
 
 
@@ -69,7 +117,7 @@ def set_owned(request, slug: str):
         owned = OwnedWork.objects.filter(user=request.user, work=work).exists()
         return render(
             request,
-            "catalogue/book.html#owned",
+            "includes/book_owned.html",
             {"book": present_work(work, languages=reading_languages(request)), "owned": owned},
         )
     return redirect(work)

@@ -20,7 +20,15 @@
       {% block content %}{% endblock %}
     </main>
     {% include "includes/footer.html" %}
+    <dialog class="dialog dialog-lg dialog-scrollable" id="book-dialog" aria-labelledby="book-dialog-title">
+      <div class="dialog-header">
+        <h2 class="dialog-title h5 mb-0" id="book-dialog-title">Book</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body" id="book-dialog-body"></div>
+    </dialog>
     <script type="module" src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+    <script type="module" src="{% static 'js/book-dialog.js' %}"></script>
     <script src="{% static 'vendor/htmx.min.js' %}"></script>
     <script src="{% static 'js/covers.js' %}"></script>
     {% block extra_body %}{% endblock %}

@@ -6,7 +6,7 @@
   {% endfor %}
 </div>
 {% if more %}
-  <div class="d-flex justify-content-center py-4" hx-get="{% querystring page=next_page %}" hx-trigger="revealed" hx-swap="outerHTML">
+  <div class="d-flex justify-content-center py-4" hx-get="{% querystring view='books' page=next_page %}" hx-trigger="revealed" hx-swap="outerHTML">
     <span class="spinner-border spinner-sm" role="status" aria-hidden="true"></span>
     <span class="visually-hidden">Loading more books</span>
   </div>

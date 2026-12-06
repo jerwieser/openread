@@ -1,10 +1,10 @@
 {% if bare %}
-  <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}">
+  <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
     {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
   </a>
 {% else %}
   <div class="col-6 sm:col-4 lg:col-3">
-    <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}">
+    <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
       {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
     </a>
   </div>

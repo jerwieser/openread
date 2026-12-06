@@ -99,7 +99,7 @@ def present_work(work: Work, *, languages: list[str]) -> BookCard:
         editions = tuple(
             EditionView(publisher=edition.publisher, year=edition.year, isbn=edition.isbn or "")
             for edition in row.editions.all()
-            if edition.isbn or edition.publisher
+            if edition.isbn or edition.publisher or edition.year or edition.ol_edition
         )
         expressions.append(
             ExpressionView(

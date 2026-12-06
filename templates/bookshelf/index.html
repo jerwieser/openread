@@ -1,54 +1,71 @@
 {% extends "base.html" %}
+{% load openread %}
 {% block title %}Bookshelf · OpenRead{% endblock %}
 {% block content %}
-  <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
-      <h1 class="h3 mb-0">Bookshelf</h1>
+  <div class="container py-5">
+    <header class="text-center mx-auto mb-4" style="max-width: 36rem;">
+      <h1 class="fs-2xl fw-bold mb-2">Bookshelf</h1>
+      <p class="fg-2 mb-0">What you're reading, what you want next, and the tracks you keep.</p>
+    </header>
+    <div class="d-flex justify-content-center mb-4">
       <a class="btn-outline theme-secondary btn-sm" href="{% url 'bookshelf:import' %}">Import</a>
     </div>
+    <ul class="nav nav-pills justify-content-center flex-wrap gap-2 mb-5">
+      {% for key, label, count in pills %}
+        <li class="nav-item">
+          <a class="nav-link rounded-pill {% if shelf == key %}active{% endif %}" href="?shelf={{ key }}">{{ label }} <span class="badge rounded-pill {% if shelf == key %}text-bg-light{% else %}theme-secondary{% endif %}">{{ count }}</span></a>
+        </li>
+      {% endfor %}
+    </ul>
 
-    <h2 class="h5">Tracks you keep</h2>
-    {% if followed %}
-      <div class="row g-3 mb-4">
-        {% for item in followed %}
-          <div class="md:col-6">
-            <a class="card card-body d-block text-decoration-none fg-body" href="{{ item.follow.track.get_absolute_url }}">
-              <div class="d-flex justify-content-between">
-                <strong>{{ item.follow.track.title }}</strong>
-                <span class="small fg-3">{{ item.follow.get_state_display }}</span>
-              </div>
-              <div class="small fg-3 mt-1">{{ item.done }} of {{ item.total }}</div>
-            </a>
-          </div>
-        {% endfor %}
-      </div>
+    {% if shelf == "reading" %}
+      {% include "bookshelf/_books.html" with cards=reading_now empty="Nothing in progress. Open a book from Discover and mark it as reading." %}
+    {% elif shelf == "want" %}
+      {% if up_next %}
+        <h2 class="h5">Up next on your tracks</h2>
+        {% include "bookshelf/_books.html" with cards=up_next empty="" %}
+      {% endif %}
+      {% if picks %}
+        <h2 class="h5 {% if up_next %}mt-4{% endif %}">Your picks</h2>
+        {% include "bookshelf/_books.html" with cards=picks empty="" %}
+      {% endif %}
+      {% if not up_next and not picks %}
+        <p class="text-center fg-2">No books waiting. <a href="{% url 'discover' %}#books">Find one</a>.</p>
+      {% endif %}
+    {% elif shelf == "finished" %}
+      {% include "bookshelf/_books.html" with cards=finished empty="You haven't finished a book here yet." %}
+    {% elif shelf == "stopped" %}
+      {% include "bookshelf/_books.html" with cards=stopped empty="No books you've set aside." %}
+    {% elif shelf == "owned" %}
+      {% include "bookshelf/_books.html" with cards=owned empty="You haven't marked a copy as yours." %}
     {% else %}
-      <p class="fg-2">You aren't following a track yet. <a href="{% url 'discover' %}">Find one</a>.</p>
-    {% endif %}
-
-    {% if own_tracks %}
-      <h2 class="h5">Tracks you made</h2>
-      <ul>
-        {% for track in own_tracks %}
-          <li>
-            <a href="{{ track.get_absolute_url }}">{{ track.title }}</a>
-            · <a href="{% url 'tracks:edit' track.slug %}">Edit</a>
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-
-    {% for value, label, cards in shelves %}
-      <h2 class="h5 mt-4">{{ label }}</h2>
-      {% if cards %}
-        <div class="row g-3">
-          {% for card in cards %}
-            {% include "includes/book_card.html" %}
+      {% if following %}
+        <h2 class="h5">Following</h2>
+        {% include "bookshelf/_tracks.html" with rows=following %}
+      {% endif %}
+      {% if saved %}
+        <h2 class="h5 {% if following %}mt-4{% endif %}">Saved for later</h2>
+        {% include "bookshelf/_tracks.html" with rows=saved %}
+      {% endif %}
+      {% if completed %}
+        <h2 class="h5 mt-4">Completed</h2>
+        {% include "bookshelf/_tracks.html" with rows=completed %}
+      {% endif %}
+      {% if own_tracks %}
+        <h2 class="h5 mt-4">Made by you</h2>
+        <div class="row g-4">
+          {% for track in own_tracks %}
+            <div class="md:col-6">{% track_card track %}</div>
           {% endfor %}
         </div>
-      {% else %}
-        <p class="fg-2 mb-0">Nothing here.</p>
       {% endif %}
-    {% endfor %}
+      {% if not following and not saved and not completed and not own_tracks %}
+        <p class="text-center fg-2">You aren't keeping a track yet. <a href="{% url 'discover' %}#tracks">Find one</a>, or <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-text p-0" type="submit">create your own</button></form>.</p>
+      {% else %}
+        <p class="text-center mt-4 mb-0">
+          <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-outline theme-secondary btn-sm" type="submit">Create a track</button></form>
+        </p>
+      {% endif %}
+    {% endif %}
   </div>
 {% endblock %}

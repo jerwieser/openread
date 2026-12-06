@@ -183,6 +183,29 @@ def test_tracks_load_after_the_page(client):
     assert "Loading more tracks" not in later
 
 
+def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
+    page = client.get(reverse("discover")).content.decode()
+    assert "Discover" in page
+    assert "Topics" in page
+    assert "Loading books" in page
+
+    detail = client.get(reverse("catalogue:book", args=[book.slug])).content.decode()
+    assert "First published 1813" in detail
+    assert "Languages and editions" in detail
+    assert "Want to read" in detail
+
+    quick = client.get(reverse("catalogue:quick", args=[book.slug])).content.decode()
+    assert "Open its page" in quick
+    assert "Pride and Prejudice" in quick
+
+
+def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
+    page = reader_client.get(reverse("bookshelf:index")).content.decode()
+    assert "Reading now" in page
+    assert "Want to read" in page
+    assert "Nothing in progress" in page
+
+
 def test_reflection_is_private_until_published(reader_client, reader, book):
     from django.test import Client
 

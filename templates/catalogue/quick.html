@@ -1,0 +1,32 @@
+<div class="row g-4 align-items-start">
+  <div class="col-4">
+    {% include "includes/cover.html" with src=book.cover title=book.title author=book.authors %}
+  </div>
+  <div class="col-8">
+    <h2 class="h3 fw-bold mb-1">{{ book.title }}</h2>
+    <p class="mb-2">
+      {% for slug, name in book.author_links %}
+        <a href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
+      {% empty %}Unknown author{% endfor %}
+    </p>
+    <p class="small fg-3 mb-3">
+      {% if book.year %}{% if book.approximate %}c. {% endif %}{{ book.year }}{% endif %}
+      {% if span %} · {{ span }}{% endif %}
+      {% if book.difficulty %} · {{ book.difficulty|title }}{% endif %}
+      {% if book.categories %} · {{ book.categories|join:", " }}{% endif %}
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {% include "includes/book_status.html" %}
+      {% include "includes/book_owned.html" %}
+    </div>
+    <a href="{{ book.work.get_absolute_url }}">Open its page</a>
+  </div>
+</div>
+{% if tracks %}
+  <h3 class="h6 text-uppercase fg-3 mt-4">On these tracks</h3>
+  <ul class="mb-0">
+    {% for track in tracks %}
+      <li><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}

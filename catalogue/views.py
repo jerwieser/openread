@@ -7,10 +7,10 @@ from catalogue.selectors import author_books, present_work, present_works, works
 from common.languages import reading_languages
 from reflections.models import Reflection
 from tracks.models import Track
+from tracks.selectors import tracks_for_cards
 
 
-def book(request, slug: str):
-    work = get_object_or_404(works_queryset(), slug=slug)
+def _book_context(request, work):
     languages = reading_languages(request)
     card = present_work(work, languages=languages)
     reading = None
@@ -18,6 +18,34 @@ def book(request, slug: str):
     if request.user.is_authenticated:
         reading = Reading.objects.filter(user=request.user, work=work).first()
         owned = OwnedWork.objects.filter(user=request.user, work=work).exists()
+    on_tracks = tracks_for_cards(
+        Track.objects.filter(stops__work=work, owner__isnull=True, retired_at__isnull=True)
+        .distinct()
+        .order_by("position", "title")
+    )
+    return {
+        "book": card,
+        "reading": reading,
+        "owned": owned,
+        "tracks": on_tracks,
+        "statuses": Reading.Status,
+        "span": _edition_span(card),
+        "light_nav": True,
+    }
+
+
+def _edition_span(card) -> str:
+    years = [edition.year for expression in card.expressions for edition in expression.editions if edition.year]
+    if not years:
+        return ""
+    oldest, newest = min(years), max(years)
+    if oldest == newest:
+        return str(oldest)
+    return f"{oldest} to {newest}"
+
+
+def book(request, slug: str):
+    work = get_object_or_404(works_queryset(), slug=slug)
     readers = (
         Reading.objects.filter(work=work, status__in=[Reading.Status.READING, Reading.Status.FINISHED])
         .select_related("user")
@@ -28,24 +56,15 @@ def book(request, slug: str):
         .select_related("user")
         .order_by("-written_on", "-created_at")
     )
-    on_tracks = (
-        Track.objects.filter(stops__work=work, owner__isnull=True, retired_at__isnull=True)
-        .distinct()
-        .order_by("position", "title")
-    )
-    return render(
-        request,
-        "catalogue/book.html",
-        {
-            "book": card,
-            "reading": reading,
-            "owned": owned,
-            "readers": readers,
-            "reflections": reflections,
-            "tracks": on_tracks,
-            "statuses": Reading.Status,
-        },
-    )
+    context = _book_context(request, work)
+    context["readers"] = readers
+    context["reflections"] = reflections
+    return render(request, "catalogue/book.html", context)
+
+
+def quick(request, slug: str):
+    work = get_object_or_404(works_queryset(), slug=slug)
+    return render(request, "catalogue/quick.html", _book_context(request, work))
 
 
 def author(request, slug: str):

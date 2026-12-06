@@ -53,7 +53,6 @@ def home(request):
         request,
         "pages/home.html",
         {
-            "light_nav": True,
             "tracks": featured,
             "track_count": len(catalogue),
             "tag_count": len(seen),
@@ -62,10 +61,36 @@ def home(request):
     )
 
 
+def _track_page(request, page: int):
+    query = request.GET.get("q", "").strip()
+    tag = request.GET.get("tag", "").strip()
+    found = public_tracks()
+    if tag:
+        found = found.filter(tags__contains=[tag])
+    if query:
+        found = found.filter(title__icontains=query)
+    start = (page - 1) * TRACK_PAGE
+    rows = list(tracks_for_cards(found)[start : start + TRACK_PAGE + 1])
+    return rows[:TRACK_PAGE], len(rows) > TRACK_PAGE
+
+
+def _book_page(request, page: int):
+    query = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "").strip()
+    languages = reading_languages(request)
+    start = (page - 1) * PAGE
+    if query:
+        found = search_works(query=query, limit=PAGE + 1, offset=start, languages=languages, covers=True)
+    else:
+        found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start, languages=languages))
+    more = len(found) > PAGE
+    return present_works(works=found[:PAGE], languages=languages), more
+
+
 def discover(request):
-    view = request.GET.get("view", "tracks")
-    if view not in {"tracks", "books"}:
-        view = "tracks"
+    view = request.GET.get("view", "all")
+    if view not in {"all", "tracks", "books"}:
+        view = "all"
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     tag = request.GET.get("tag", "").strip()
@@ -75,27 +100,22 @@ def discover(request):
         page = 1
     tracks = []
     books = []
-    more = False
-    if view == "tracks" and request.htmx:
-        found = public_tracks()
-        if tag:
-            found = found.filter(tags__contains=[tag])
-        if query:
-            found = found.filter(title__icontains=query)
-        start = (page - 1) * TRACK_PAGE
-        rows = list(tracks_for_cards(found)[start : start + TRACK_PAGE + 1])
-        more = len(rows) > TRACK_PAGE
-        tracks = rows[:TRACK_PAGE]
-    elif view == "books" and request.htmx:
-        languages = reading_languages(request)
-        start = (page - 1) * PAGE
-        if query:
-            found = search_works(query=query, limit=PAGE + 1, offset=start, languages=languages, covers=True)
+    more_tracks = False
+    more_books = False
+    if request.htmx and page > 1:
+        if view == "books":
+            books, more_books = _book_page(request, page)
         else:
-            found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start, languages=languages))
-        more = len(found) > PAGE
-        books = present_works(works=found[:PAGE], languages=languages)
+            tracks, more_tracks = _track_page(request, page)
+    elif request.htmx and view == "books":
+        books, more_books = _book_page(request, page)
+    elif request.htmx and view == "tracks":
+        tracks, more_tracks = _track_page(request, page)
+    elif request.htmx:
+        tracks, more_tracks = _track_page(request, 1)
+        books, more_books = _book_page(request, 1)
     tags = sorted({tag_name for row in Track.objects.filter(owner__isnull=True) for tag_name in row.tags})
+    showing_books = view == "books" or (view == "all" and page == 1)
     context = {
         "view": view,
         "query": query,
@@ -103,13 +123,17 @@ def discover(request):
         "tag": tag,
         "page": page,
         "next_page": page + 1,
-        "more": more,
+        "more": more_books if view == "books" else more_tracks,
+        "more_tracks": more_tracks,
+        "more_books": more_books,
+        "track_next": 2,
+        "book_next": 2,
         "tracks": tracks,
         "books": books,
         "categories": categories(),
         "tags": tags,
-        "lazy_books": view == "books" and not request.htmx,
-        "lazy_tracks": view == "tracks" and not request.htmx,
+        "lazy": not request.htmx,
+        "showing_books": showing_books,
     }
     if request.htmx and page > 1:
         template = "discover/book_page.html" if view == "books" else "discover/track_page.html"

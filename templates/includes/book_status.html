@@ -1,0 +1,25 @@
+<div id="book-status">
+  {% if request.user.is_authenticated %}
+    <button class="btn-solid" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Reading status">
+      {% if reading %}{{ reading.get_status_display }}{% else %}Want to read{% endif %}
+    </button>
+    <div class="menu" data-bs-theme="light">
+      {% for value, label in statuses.choices %}
+        <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="{{ value }}">
+          <button class="menu-item" type="submit">{{ label }}</button>
+        </form>
+      {% endfor %}
+      {% if reading %}
+        <form method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
+          {% csrf_token %}
+          <input type="hidden" name="status" value="">
+          <button class="menu-item" type="submit">Remove from shelf</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <a class="btn-solid" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">Want to read</a>
+  {% endif %}
+</div>
