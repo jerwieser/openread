@@ -12,7 +12,7 @@ from tracks.models import Track
 from tracks.selectors import public_tracks
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
-PAGE = 24
+PAGE = 36
 # Local only. Long enough to see the cover spinners, short enough to stay out of the way.
 LAZY_DELAY = 0.7 if settings.DEBUG else 0
 

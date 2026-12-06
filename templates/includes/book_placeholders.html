@@ -1,12 +1,10 @@
-<div class="row g-3" aria-busy="true" aria-label="Loading books">
-  {% for _ in "xxxxxxxxxxxx" %}
-    <div class="col-6 sm:col-4 lg:col-3">
-      <div class="cover rounded is-pending">
-        <span class="cover-spinner" role="status">
-          <span class="spinner-border spinner-sm" aria-hidden="true"></span>
-          <span class="visually-hidden">Loading</span>
-        </span>
-      </div>
+<div class="books" aria-busy="true" aria-label="Loading books">
+  {% for _ in "123456789abcdefghi" %}
+    <div class="cover rounded is-pending">
+      <span class="cover-spinner" role="status">
+        <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+        <span class="visually-hidden">Loading</span>
+      </span>
     </div>
   {% endfor %}
 </div>
