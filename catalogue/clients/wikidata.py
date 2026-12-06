@@ -11,6 +11,11 @@ from common.languages import LANGUAGE_CODE, main_language
 
 SPARQL = "https://query.wikidata.org/sparql"
 NOT_LANGUAGES = {"mul", "und", "zxx"}
+# A file name that says the picture is a cover or a title page. A work's own picture is often a portrait.
+COVERISH = re.compile(
+    r"cover|title.?page|titelblad|titelseite|first.?edition|front|jacket|omslag|couverture|umschlag|portada|copertina",
+    re.IGNORECASE,
+)
 
 
 def query(text: str, timeout: float = 60) -> list[dict]:
@@ -40,6 +45,76 @@ def items_of_ol_works(ol_ids: list[str], run: Callable[[str], list[dict]] = quer
         for row in run(f"SELECT ?item ?ol WHERE {{ VALUES ?ol {{ {values} }} ?item wdt:P648 ?ol }}"):
             found.setdefault(row["ol"]["value"], _item(row))
     return found
+
+
+def _literal(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
+def cover_of(item: str, run: Callable[[str], list[dict]] = query) -> str | None:
+    """Return a Wikimedia Commons cover, 500 pixels wide.
+
+    An edition's picture (P18 of a P747 edition) comes first. The work's own picture counts only
+    when its file name says it is a cover: otherwise it is often a portrait or an illustration.
+    """
+    if not re.fullmatch(r"Q\d+", item):
+        return None
+    rows = run(
+        f"SELECT ?image ?of WHERE {{ {{ wd:{item} wdt:P747 ?edition . ?edition wdt:P18 ?image BIND(1 AS ?of) }}"
+        f" UNION {{ wd:{item} wdt:P18 ?image BIND(2 AS ?of) }} }}"
+    )
+    found = []
+    for row in rows:
+        filename = urllib.parse.unquote(row["image"]["value"].rsplit("/", 1)[-1])
+        found.append((int(row["of"]["value"]), filename))
+    editions = sorted(name for of, name in found if of == 1)
+    named = [name for name in editions if COVERISH.search(name)]
+    own = [name for of, name in found if of == 2 and COVERISH.search(name)]
+    name = next(iter([*named, *editions, *own]), None)
+    if name is None:
+        return None
+    return f"https://commons.wikimedia.org/wiki/Special:FilePath/{urllib.parse.quote(name)}?width=500"
+
+
+def item_by_title(
+    title: str, author: str, language: str = "en", run: Callable[[str], list[dict]] = query
+) -> str | None:
+    """Return the Wikidata item with this title whose author matches, if there is one."""
+    surname = author.split()[-1].casefold() if author.strip() else ""
+    if not title.strip() or not surname:
+        return None
+    languages = [language] if re.fullmatch(r"[a-z]{2,3}", language) else ["en"]
+    if "en" not in languages:
+        languages.append("en")
+    labels = " UNION ".join(f'{{ ?item rdfs:label "{_literal(title)}"@{code} }}' for code in languages)
+    rows = run(
+        "SELECT ?item ?author WHERE { "
+        f"{{ {labels} }} "
+        'OPTIONAL { ?item wdt:P50 ?person . ?person rdfs:label ?author FILTER(LANG(?author) = "en") } '
+        "} LIMIT 20"
+    )
+    for row in rows:
+        if surname in row.get("author", {}).get("value", "").casefold():
+            return _item(row)
+    return None
+
+
+def cover_url(
+    *,
+    item: str | None,
+    ol_id: str | None,
+    title: str,
+    author: str,
+    language: str = "en",
+    run: Callable[[str], list[dict]] = query,
+) -> str | None:
+    """A Commons cover for this work: its Wikidata item, else the Open Library id, else the title."""
+    found = item if item and re.fullmatch(r"Q\d+", item) else None
+    if found is None and ol_id:
+        found = items_of_ol_works([ol_id], run).get(ol_id)
+    if found is None:
+        found = item_by_title(title, author, language, run)
+    return cover_of(found, run) if found else None
 
 
 def labels(items: list[str], run: Callable[[str], list[dict]] = query) -> dict[str, dict[str, str]]:

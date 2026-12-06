@@ -30,7 +30,7 @@ makemigrations: ## Create migrations. Usage: make makemigrations args="accounts"
 seed: ## Load the small demo catalogue
 	$(LOCAL) exec web python manage.py seed_demo
 
-covers: ## Download a cover for each book that does not have one (saved under media/)
+covers: ## Download a cover for each book that does not have one (Open Library, then Wikidata)
 	$(LOCAL) exec web python manage.py fetch_covers
 
 author-books: ## List an author's books on Open Library (author="Jane Austen"; save=1 writes data/openlibrary/)
