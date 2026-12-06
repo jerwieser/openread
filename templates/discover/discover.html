@@ -55,13 +55,16 @@
             <div class="row g-3">
               {% for track in tracks %}
                 <div class="md:col-6 lg:col-4">
-                  <a class="card card-body h-100 text-decoration-none fg-body" href="{{ track.get_absolute_url }}">
+                  <a class="card h-100 text-decoration-none fg-body" href="{{ track.get_absolute_url }}">
+                    {% if track.image %}<img class="card-img-top" src="{{ track.image.url }}" alt="">{% endif %}
+                    <div class="card-body">
                     {% if track.tagline %}<div class="small fg-3">{{ track.tagline }}</div>{% endif %}
                     <h2 class="h4 mt-1">{{ track.title }}</h2>
                     <p class="mb-2">{{ track.description|truncatewords:28 }}</p>
                     {% if track.tags %}
                       <div class="small fg-3">{{ track.tags|join:" · " }}</div>
                     {% endif %}
+                    </div>
                   </a>
                 </div>
               {% endfor %}

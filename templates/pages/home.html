@@ -31,6 +31,7 @@
         {% for track in tracks %}
           <div class="md:col-6">
             <a class="card h-100 text-decoration-none fg-body" href="{{ track.get_absolute_url }}">
+              {% if track.image %}<img class="card-img-top" src="{{ track.image.url }}" alt="">{% endif %}
               <div class="card-body">
                 <div class="small fg-3 text-uppercase">Reading track</div>
                 <h3 class="h5">{{ track.title }}</h3>
