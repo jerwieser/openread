@@ -22,6 +22,8 @@ Django 6.1, HTML, HTMX, Bootstrap 6, django-allauth, and PostgreSQL. The app is 
 - writes go through service functions, reads through selectors, and views stay thin
 - `templates/` and `static/` are the pages
 
+The previous React client is in `archive/frontend`. It is kept for reference and is not built or served.
+
 Pictures go to disk locally and to Azure Blob Storage in production. Mail is printed in the logs locally and sent with Azure Communication Services in production.
 
 ## Getting started
