@@ -1,6 +1,6 @@
 LOCAL = docker compose -f docker/docker-compose.yml
 
-.PHONY: up down logs shell psql migrate makemigrations seed lint test reset-db help
+.PHONY: up down logs shell psql migrate makemigrations seed covers lint test reset-db help
 
 envs/.env.local:
 	cp envs/.env.local.example $@
@@ -29,6 +29,9 @@ makemigrations: ## Create migrations. Usage: make makemigrations args="accounts"
 
 seed: ## Load the small demo catalogue
 	$(LOCAL) exec web python manage.py seed_demo
+
+covers: ## Download a cover for each book that does not have one (saved under media/)
+	$(LOCAL) exec web python manage.py fetch_covers
 
 lint: ## Ruff
 	uv run ruff check .
