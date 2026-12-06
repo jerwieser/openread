@@ -9,16 +9,18 @@
     </header>
     {% partialdef bookshelf-body inline %}
     <div id="bookshelf-body">
-      <ul class="nav nav-pills justify-content-center flex-wrap gap-2 mb-5">
-        {% for key, label, count in pills %}
-          <li class="nav-item">
-            <a class="nav-link rounded-pill {% if shelf == key %}active{% endif %}"
-               href="?shelf={{ key }}"
-               hx-get="{% url 'bookshelf:index' %}?shelf={{ key }}"
-               hx-target="#bookshelf-body" hx-swap="outerHTML" hx-push-url="true">{{ label }} <span class="badge rounded-pill {% if shelf == key %}text-bg-light{% else %}theme-secondary{% endif %}">{{ count }}</span></a>
-          </li>
-        {% endfor %}
-      </ul>
+      <div class="text-center mb-5">
+        <ul class="nav nav-pills justify-content-center flex-wrap gap-2">
+          {% for key, label, count in pills %}
+            <li class="nav-item">
+              <a class="nav-link rounded-pill {% if shelf == key %}active{% endif %}"
+                 href="?shelf={{ key }}"
+                 hx-get="{% url 'bookshelf:index' %}?shelf={{ key }}"
+                 hx-target="#bookshelf-body" hx-swap="outerHTML" hx-push-url="true">{{ label }} <span class="badge rounded-pill {% if shelf == key %}text-bg-light{% else %}theme-secondary{% endif %}">{{ count }}</span></a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
 
       {% if shelf == "reading" %}
         {% include "bookshelf/_books.html" with cards=reading_now empty="Nothing in progress. Open a book from Discover and mark it as reading." %}
