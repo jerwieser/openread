@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from django.db import connection
-from django.db.models import Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 
 from catalogue.models import Author, Edition, Expression, Work, WorkAuthor
 from common.languages import language_name
@@ -148,6 +148,13 @@ def with_covers(queryset):
     ).distinct()
 
 
+def with_language_or_edition(queryset):
+    """Works that have a language, or an edition. Either one is enough."""
+    languages = Expression.objects.filter(work_id=OuterRef("pk"), language__gt="")
+    editions = Edition.objects.filter(expression__work_id=OuterRef("pk"))
+    return queryset.filter(Exists(languages) | Exists(editions))
+
+
 def search_works(
     *, query: str, limit: int = 24, offset: int = 0, languages: list[str] | None = None, covers: bool = False
 ):
@@ -166,6 +173,14 @@ def search_works(
                 FROM expressions expression
                 JOIN editions edition ON edition.expression_id = expression.id
                 WHERE edition.cover <> '' OR edition.cover_source <> ''
+            )
+            AND (
+                work_id IN (SELECT expression.work_id FROM expressions expression WHERE expression.language <> '')
+                OR work_id IN (
+                    SELECT expression.work_id
+                    FROM expressions expression
+                    JOIN editions edition ON edition.expression_id = expression.id
+                )
             )
         """
     if languages:
@@ -220,13 +235,13 @@ def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, 
     queryset = works_queryset().order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
-    queryset = with_covers(for_languages(queryset, languages))
+    queryset = with_language_or_edition(with_covers(for_languages(queryset, languages)))
     return queryset[offset : offset + limit]
 
 
 def author_books(*, author: Author, languages: list[str] | None = None):
     found = for_languages(works_queryset().filter(authors=author), languages)
-    return with_covers(found).order_by("year", "slug")
+    return with_language_or_edition(with_covers(found)).order_by("year", "slug")
 
 
 def edition_by_isbn(isbn: str) -> Edition | None:

@@ -4,7 +4,15 @@ from django.db.models import Count, Max, Min
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
-from catalogue.selectors import books_for_discover, categories, present_works, search_works, with_covers, works_queryset
+from catalogue.selectors import (
+    books_for_discover,
+    categories,
+    present_works,
+    search_works,
+    with_covers,
+    with_language_or_edition,
+    works_queryset,
+)
 from common.languages import reading_languages
 from tracks.models import Track
 from tracks.selectors import public_tracks
@@ -16,9 +24,9 @@ PAGE = 108
 def _shelf_books(request, limit: int = 9):
     languages = reading_languages(request)
     works = list(
-        with_covers(works_queryset().filter(difficulty="approachable", expressions__language__in=languages)).order_by(
-            "slug"
-        )[:limit]
+        with_language_or_edition(
+            with_covers(works_queryset().filter(difficulty="approachable", expressions__language__in=languages))
+        ).order_by("slug")[:limit]
     )
     if not works:
         works = list(books_for_discover(limit=limit, languages=languages))

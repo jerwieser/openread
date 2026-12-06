@@ -68,6 +68,30 @@ def _with_cover(work, url="https://covers.example/book.jpg"):
     Edition.objects.create(expression=work.expressions.get(is_original=True), cover_source=url)
 
 
+def test_a_book_needs_a_language_or_an_edition(client):
+    from catalogue.models import Edition, Work
+    from catalogue.selectors import with_language_or_edition
+    from catalogue.services import work_create
+
+    by_language = work_create(title="Persuasion", author_name="Jane Austen", year=1817)
+    by_edition = work_create(title="Emma", author_name="Jane Austen", year=1815)
+    by_edition.expressions.update(language="")
+    Edition.objects.create(expression=by_edition.expressions.get(), isbn="9780141439587", publisher="Penguin")
+    neither = work_create(title="Sanditon", author_name="Jane Austen", year=1817)
+    neither.expressions.all().delete()
+
+    slugs = set(with_language_or_edition(Work.objects.all()).values_list("slug", flat=True))
+    assert by_language.slug in slugs
+    assert by_edition.slug in slugs
+    assert neither.slug not in slugs
+
+    _with_cover(by_language)
+    page = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true").content.decode()
+    assert "Persuasion" in page
+    assert "Sanditon" not in page
+    assert "Emma" not in page
+
+
 def test_books_follow_the_reading_language(client, reader):
     from catalogue.services import work_create
 
