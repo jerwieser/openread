@@ -151,6 +151,8 @@ def discover(request):
     if request.htmx and page > 1:
         template = "discover/book_page.html" if view == "books" else "discover/track_page.html"
         return render(request, template, context)
+    if request.htmx and request.headers.get("HX-Target") == "discover-body":
+        return render(request, "discover/discover.html#discover-body", context)
     if request.htmx:
         return render(request, "discover/discover.html#results", context)
     return render(request, "discover/discover.html", context)

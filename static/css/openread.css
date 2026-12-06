@@ -192,6 +192,41 @@ footer .footer-brand:hover {
   text-decoration: underline;
 }
 
+.edition-list .list-group-item {
+  padding-block: 0.5rem;
+}
+
+.edition-original {
+  background: #e7f1ff;
+  color: #0a58ca;
+  font-weight: 500;
+}
+
+.edition-count summary,
+.edition-more summary {
+  cursor: pointer;
+  color: var(--bs-link-color);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.edition-count summary::-webkit-details-marker,
+.edition-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.edition-more-open {
+  display: none;
+}
+
+.edition-more[open] .edition-more-closed {
+  display: none;
+}
+
+.edition-more[open] .edition-more-open {
+  display: inline;
+}
+
 .navbar.sticky-top {
   z-index: 1090;
 }
@@ -419,12 +454,12 @@ nav.navbar ~ .flash {
 .track-card-band-lg {
   padding: 6rem 1.25rem 8px;
   min-height: 18rem;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid #dee2e6;
   border-radius: 1rem;
 }
 
 .track-shelf-on-field::after {
-  background: #fff;
+  background: #212529;
 }
 
 .track-card-band-scene {
@@ -552,7 +587,7 @@ nav.navbar ~ .flash {
 }
 
 .track-page-kicker {
-  color: rgba(255, 255, 255, 0.75);
+  color: #6c757d;
 }
 
 .track-page-title {
@@ -569,10 +604,6 @@ nav.navbar ~ .flash {
   max-width: 40rem;
 }
 
-.track-page-lead a {
-  color: #fff;
-}
-
 .track-page-lead a.track-tag,
 .track-page-lead a.track-tag:hover {
   color: #212529;
@@ -581,6 +612,7 @@ nav.navbar ~ .flash {
 .track-tag {
   display: inline-block;
   padding: 0.35em 0.8em;
+  border: 1px solid #dee2e6;
   border-radius: 50rem;
   background: #fff;
   color: #212529;
@@ -667,20 +699,20 @@ nav.navbar ~ .flash {
 
 .track-stop-number,
 .track-stop-title {
-  color: #fff;
+  color: #212529;
   font-weight: 650;
 }
 
 .track-stop-title,
 .track-stop-title:hover {
-  color: #fff;
+  color: #212529;
   text-decoration: none;
 }
 
 .track-stop-byline,
 .track-stop-note,
 .track-skip {
-  color: rgba(255, 255, 255, 0.75);
+  color: #6c757d;
   font-size: 0.875rem;
 }
 
@@ -704,7 +736,7 @@ nav.navbar ~ .flash {
 
 .track-path:not(.is-wound) .track-path-stops {
   margin-left: 0.5rem;
-  border-left: 6px solid #fff;
+  border-left: 6px solid #212529;
 }
 
 .track-path:not(.is-wound) .track-stop {
@@ -720,7 +752,7 @@ nav.navbar ~ .flash {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: #212529;
   left: -10px;
   top: 8px;
 }

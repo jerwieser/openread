@@ -1,0 +1,28 @@
+<div class="list-group-item">
+  <div class="d-flex align-items-center column-gap-3 row-gap-1">
+    <div class="me-auto">
+      <span class="fw-semibold">{{ expression.language_name }}</span>
+      {% if expression.original %}<span class="badge rounded-pill edition-original ms-1">Original</span>{% endif %}
+      {% if expression.title %}
+        <span class="d-block fst-italic small fg-3 lh-sm">{{ expression.title }}{% if expression.year %}, {{ expression.year }}{% endif %}</span>
+      {% endif %}
+    </div>
+    {% if expression.editions %}
+      <details class="edition-count">
+        <summary>{{ expression.editions|length }} edition{{ expression.editions|length|pluralize }}</summary>
+        <ul class="list-unstyled mb-0 mt-2">
+          {% for edition in expression.editions %}
+            <li class="small border-top py-1">
+              {% if edition.publisher or edition.year %}
+                <span class="d-block">{% if edition.publisher %}{{ edition.publisher }}{% endif %}{% if edition.publisher and edition.year %}, {% endif %}{% if edition.year %}{{ edition.year }}{% endif %}</span>
+              {% endif %}
+              {% if edition.isbn %}<span class="d-block fg-3">ISBN {{ edition.isbn }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% else %}
+      <span class="small fg-3">No editions known</span>
+    {% endif %}
+  </div>
+</div>

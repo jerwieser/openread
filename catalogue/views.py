@@ -56,6 +56,12 @@ def book(request, slug: str):
         .order_by("-written_on", "-created_at")
     )
     context = _book_context(request, work)
+    languages = sorted(
+        context["book"].expressions,
+        key=lambda expression: (not expression.original, -len(expression.editions), expression.language_name),
+    )
+    context["languages"] = languages
+    context["language_preview"] = languages[:5]
     context["readers"] = readers
     context["reflections"] = reflections
     return render(request, "catalogue/book.html", context)

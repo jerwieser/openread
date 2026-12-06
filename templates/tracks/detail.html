@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% load static openread %}
 {% block title %}{{ track.title }} · OpenRead{% endblock %}
-{% block main_class %}band-dark{% endblock %}
 {% block content %}
   <div class="container py-5 track-page">
     {% track_shelf track large=True %}
@@ -19,7 +18,7 @@
         {% if track.tags %}
           <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
             {% for tag in track.tags %}
-              <a class="track-tag" href="{% url 'discover' %}?tag={{ tag|urlencode }}">{{ tag }}</a>
+              <a class="track-tag" href="{% url 'discover' %}?view=tracks&amp;tag={{ tag|urlencode }}">{{ tag }}</a>
             {% endfor %}
           </div>
         {% endif %}
@@ -65,7 +64,7 @@
                     {% if follow.state == "following" %}
                       <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value="paused"><button class="btn-text theme-secondary btn-sm" type="submit">Pause track</button></form>
                     {% else %}
-                      <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value="following"><button class="btn-solid btn-sm" type="submit">Resume</button></form>
+                      <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value="following"><button class="btn-solid theme-primary btn-sm" type="submit">Resume</button></form>
                     {% endif %}
                     <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value=""><button class="btn-text theme-danger btn-sm" type="submit">Leave track</button></form>
                   </div>
@@ -85,15 +84,15 @@
           </p>
           <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
             {% if request.user.is_authenticated %}
-              <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value="following"><button class="btn-solid" type="submit">Start this track</button></form>
+              <form method="post" action="{% url 'tracks:follow' track.slug %}">{% csrf_token %}<input type="hidden" name="state" value="following"><button class="btn-solid theme-primary" type="submit">Start this track</button></form>
               <form method="post" action="{% url 'tracks:follow' track.slug %}">
                 {% csrf_token %}
                 <input type="hidden" name="state" value="{% if follow %}{% else %}saved{% endif %}">
-                <button class="btn-outline" type="submit">{% include "includes/bookmark.html" with filled=follow %}{% if follow %}Saved for later{% else %}Save for later{% endif %}</button>
+                <button class="btn-outline theme-secondary" type="submit">{% include "includes/bookmark.html" with filled=follow %}{% if follow %}Saved for later{% else %}Save for later{% endif %}</button>
               </form>
             {% else %}
-              <a class="btn-solid" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Start this track</a>
-              <a class="btn-outline" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">{% include "includes/bookmark.html" %}Save for later</a>
+              <a class="btn-solid theme-primary" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">Start this track</a>
+              <a class="btn-outline theme-secondary" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">{% include "includes/bookmark.html" %}Save for later</a>
             {% endif %}
           </div>
         {% endif %}

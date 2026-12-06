@@ -3,7 +3,7 @@
 const SIDE = 20;
 const TURN = 36;
 const STROKE = 6;
-const LINE = "#fff";
+const LINE = "#212529";
 const GAP = 36;
 const COLS = 3;
 
@@ -62,7 +62,7 @@ function draw(root) {
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(rows * rowHeight));
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="${left + TURN}" cy="${lineY}" r="9" fill="${LINE}"></circle><line x1="${end}" y1="${last.y}" x2="${end}" y2="${last.y - 44}" stroke="${LINE}" stroke-width="3" stroke-linecap="round"></line><path d="M${end} ${last.y - 44}l${flag} 8l${-flag} 8Z" fill="#fff"></path>`;
+  svg.innerHTML = `<path d="${path}" fill="none" stroke="${LINE}" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="${left + TURN}" cy="${lineY}" r="9" fill="${LINE}"></circle><line x1="${end}" y1="${last.y}" x2="${end}" y2="${last.y - 44}" stroke="${LINE}" stroke-width="3" stroke-linecap="round"></line><path d="M${end} ${last.y - 44}l${flag} 8l${-flag} 8Z" fill="${LINE}"></path>`;
   root.prepend(svg);
   root.style.height = `${rows * rowHeight}px`;
   root.classList.add("is-wound");
