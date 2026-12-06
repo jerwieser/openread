@@ -1,20 +1,53 @@
 from django.conf import settings
 from django.db import connection
+from django.db.models import Count, Max, Min
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
-from catalogue.selectors import books_for_discover, categories, present_works, search_works
+from catalogue.selectors import books_for_discover, categories, present_works, search_works, works_queryset
 from common.languages import reading_languages
 from tracks.models import Track
 from tracks.selectors import public_tracks
+
+FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
 
 
 def home(request):
     if request.user.is_authenticated:
         return redirect("discover")
     languages = reading_languages(request)
-    tracks = public_tracks()[:3]
-    return render(request, "pages/home.html", {"tracks": tracks, "languages": languages})
+    catalogue = list(
+        public_tracks().annotate(
+            book_count=Count("stops"),
+            year_from=Min("stops__work__year"),
+            year_to=Max("stops__work__year"),
+        )
+    )
+    by_slug = {track.slug: track for track in catalogue}
+    featured = [by_slug[slug] for slug in FEATURED_TRACKS if slug in by_slug] or catalogue[:3]
+    tags = []
+    seen = set()
+    for track in catalogue:
+        for tag in track.tags:
+            key = tag.casefold()
+            if key not in seen:
+                seen.add(key)
+                tags.append(tag)
+    works = works_queryset().filter(difficulty="approachable").order_by("slug")[:9]
+    if not works:
+        works = books_for_discover(limit=9)
+    return render(
+        request,
+        "pages/home.html",
+        {
+            "light_nav": True,
+            "tracks": featured,
+            "track_count": len(catalogue),
+            "tag_count": len(seen),
+            "tags": tags[:8],
+            "books": present_works(works=works, languages=languages),
+        },
+    )
 
 
 def discover(request):

@@ -1,5 +1,5 @@
 {% load static %}
-<nav class="navbar md:navbar-expand bg-black bg-90 border-bottom border-black sticky-top" data-bs-theme="dark">
+<nav class="navbar md:navbar-expand sticky-top border-bottom {% if light_nav %}bg-body{% else %}bg-black bg-90 border-black{% endif %}" {% if not light_nav %}data-bs-theme="dark"{% endif %}>
   <div class="container-fluid">
     <a class="navbar-brand fs-xl d-flex align-items-center gap-3" href="{% url 'home' %}">
       <img src="{% static 'img/logo.png' %}" alt="" width="30" height="30" class="rounded">
