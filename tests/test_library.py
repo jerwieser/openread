@@ -63,9 +63,16 @@ def test_only_the_owner_edits_a_track(reader_client, other, book):
 
 
 def test_search_finds_a_title(client, book):
-    response = client.get(reverse("discover"), {"view": "books", "q": "pride"})
-    assert response.status_code == 200
-    assert b"Pride and Prejudice" in response.content
+    page = client.get(reverse("discover"), {"view": "books", "q": "pride"})
+    assert page.status_code == 200
+    assert b"Loading books" in page.content
+    assert b"Pride and Prejudice" not in page.content
+
+    found = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert b"Pride and Prejudice" in found.content
+    assert b"cover-fallback" in found.content
+    assert b"AUSTEN" not in found.content
+    assert b"Austen" in found.content
 
 
 def test_reflection_is_private_until_published(reader_client, reader, book):

@@ -10,12 +10,22 @@ from tracks.models import Track
 from tracks.selectors import public_tracks
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
+PAGE = 24
+
+
+def _shelf_books(request, limit: int = 9):
+    languages = reading_languages(request)
+    works = list(works_queryset().filter(difficulty="approachable").order_by("slug")[:limit])
+    if not works:
+        works = list(books_for_discover(limit=limit))
+    return present_works(works=works, languages=languages)
 
 
 def home(request):
+    if request.htmx:
+        return render(request, "pages/home_books.html", {"books": _shelf_books(request)})
     if request.user.is_authenticated:
         return redirect("discover")
-    languages = reading_languages(request)
     catalogue = list(
         public_tracks().annotate(
             book_count=Count("stops"),
@@ -33,9 +43,6 @@ def home(request):
             if key not in seen:
                 seen.add(key)
                 tags.append(tag)
-    works = works_queryset().filter(difficulty="approachable").order_by("slug")[:9]
-    if not works:
-        works = books_for_discover(limit=9)
     return render(
         request,
         "pages/home.html",
@@ -45,39 +52,54 @@ def home(request):
             "track_count": len(catalogue),
             "tag_count": len(seen),
             "tags": tags[:8],
-            "books": present_works(works=works, languages=languages),
         },
     )
 
 
 def discover(request):
-    languages = reading_languages(request)
     view = request.GET.get("view", "tracks")
     if view not in {"tracks", "books"}:
         view = "tracks"
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     tag = request.GET.get("tag", "").strip()
+    try:
+        page = max(1, int(request.GET.get("page", "1")))
+    except ValueError:
+        page = 1
     tracks = public_tracks()
     if tag:
         tracks = tracks.filter(tags__contains=[tag])
     if query and view == "tracks":
         tracks = tracks.filter(title__icontains=query)
     books = []
-    if view == "books":
-        found = search_works(query=query, limit=24) if query else books_for_discover(category=category)
-        books = present_works(works=found, languages=languages)
+    more = False
+    if view == "books" and request.htmx:
+        languages = reading_languages(request)
+        start = (page - 1) * PAGE
+        if query:
+            found = search_works(query=query, limit=PAGE + 1, offset=start)
+        else:
+            found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start))
+        more = len(found) > PAGE
+        books = present_works(works=found[:PAGE], languages=languages)
     tags = sorted({tag_name for row in Track.objects.filter(owner__isnull=True) for tag_name in row.tags})
     context = {
         "view": view,
         "query": query,
         "category": category,
         "tag": tag,
+        "page": page,
+        "next_page": page + 1,
+        "more": more,
         "tracks": tracks,
         "books": books,
         "categories": categories(),
         "tags": tags,
+        "lazy_books": view == "books" and not request.htmx,
     }
+    if request.htmx and view == "books" and page > 1:
+        return render(request, "discover/book_page.html", context)
     if request.htmx:
         return render(request, "discover/discover.html#results", context)
     return render(request, "discover/discover.html", context)

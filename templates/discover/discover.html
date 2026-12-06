@@ -44,18 +44,12 @@
         {% endif %}
       </div>
     </form>
+    <div id="results"{% if lazy_books %} hx-get="{{ request.get_full_path }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}>
     {% partialdef results inline %}
-      <div id="results">
-        {% if view == "books" %}
-          {% if books %}
-            <div class="row g-3">
-              {% for card in books %}
-                {% include "includes/book_card.html" %}
-              {% endfor %}
-            </div>
-          {% else %}
-            <p>No books match that.</p>
-          {% endif %}
+        {% if lazy_books %}
+          {% include "includes/book_placeholders.html" %}
+        {% elif view == "books" %}
+          {% include "discover/book_page.html" %}
         {% else %}
           {% if tracks %}
             <div class="row g-3">
@@ -76,7 +70,7 @@
             <p>No tracks match that.</p>
           {% endif %}
         {% endif %}
-      </div>
     {% endpartialdef %}
+    </div>
   </div>
 {% endblock %}

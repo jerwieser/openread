@@ -1,0 +1,9 @@
+<div class="row g-3 justify-content-center">
+  {% for card in books %}
+    <div class="col-4 sm:col-3 lg:col-2">
+      <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}">
+        {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
+      </a>
+    </div>
+  {% endfor %}
+</div>

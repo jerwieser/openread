@@ -110,18 +110,19 @@
       <h2 class="h3">Or start with one book</h2>
       <p class="fg-2 lg:col-8 mx-auto">A track is the way in. A single book still belongs on your bookshelf. It reads quickly and the story pulls you along. A good first book on a track.</p>
       <p><a href="{% url 'discover' %}?view=books">All books</a></p>
-      <div class="row g-3 justify-content-center">
-        {% for card in books %}
-          <div class="col-4 sm:col-3 lg:col-2">
-            <a class="d-block cover rounded text-decoration-none" href="{{ card.work.get_absolute_url }}">
-              {% if card.cover %}
-                <img src="{{ card.cover }}" alt="{{ card.title }}">
-              {% else %}
-                <span>{{ card.title }}</span>
-              {% endif %}
-            </a>
-          </div>
-        {% endfor %}
+      <div id="home-books" hx-get="{% url 'home' %}" hx-trigger="revealed" hx-swap="innerHTML">
+        <div class="row g-3 justify-content-center" aria-busy="true" aria-label="Loading books">
+          {% for _ in "123456789" %}
+            <div class="col-4 sm:col-3 lg:col-2">
+              <div class="cover rounded is-pending">
+                <span class="cover-spinner" role="status">
+                  <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+                  <span class="visually-hidden">Loading</span>
+                </span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
       </div>
     </div>
   </section>

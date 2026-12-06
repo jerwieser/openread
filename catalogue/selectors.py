@@ -134,7 +134,7 @@ def present_works(*, works, languages: list[str]) -> list[BookCard]:
     return [present_work(work, languages=languages) for work in works]
 
 
-def search_works(*, query: str, limit: int = 24):
+def search_works(*, query: str, limit: int = 24, offset: int = 0):
     """Title or author, in any language. A match at the start ranks first."""
     words = query.strip()
     if not words:
@@ -160,10 +160,10 @@ def search_works(*, query: str, limit: int = 24):
         FROM found
         GROUP BY work_id
         ORDER BY max(CASE WHEN words ILIKE %(start)s ESCAPE '\\' THEN 2 ELSE 1 END) DESC, work_id
-        LIMIT %(limit)s
+        LIMIT %(limit)s OFFSET %(offset)s
     """
     with connection.cursor() as cursor:
-        cursor.execute(sql, {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit})
+        cursor.execute(sql, {"start": f"{escaped}%", "within": f"%{escaped}%", "limit": limit, "offset": offset})
         ids = [row[0] for row in cursor.fetchall()]
     if not ids:
         return []
@@ -178,11 +178,11 @@ def categories() -> list[str]:
     return sorted(seen)
 
 
-def books_for_discover(*, category: str = "", limit: int = 24):
+def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0):
     queryset = works_queryset().order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
-    return queryset[:limit]
+    return queryset[offset : offset + limit]
 
 
 def author_books(*, author: Author):

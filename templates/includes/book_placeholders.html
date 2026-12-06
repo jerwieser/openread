@@ -1,0 +1,18 @@
+<div class="row g-3" aria-busy="true" aria-label="Loading books">
+  {% for _ in "xxxxxxxxxxxx" %}
+    <div class="col-6 sm:col-4 lg:col-3">
+      <div class="card h-100">
+        <div class="cover is-pending">
+          <span class="cover-spinner" role="status">
+            <span class="spinner-border spinner-sm" aria-hidden="true"></span>
+            <span class="visually-hidden">Loading</span>
+          </span>
+        </div>
+        <div class="card-body placeholder-glow">
+          <span class="placeholder col-8 d-block mb-2"></span>
+          <span class="placeholder col-5"></span>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>

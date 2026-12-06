@@ -65,15 +65,10 @@ footer .footer-brand:hover {
 .cover {
   position: relative;
   aspect-ratio: 2 / 3;
-  display: flex;
-  align-items: flex-end;
   overflow: hidden;
   background: var(--bs-bg-3);
   color: var(--bs-fg-1);
-}
-
-.cover span {
-  padding: .75rem;
+  border: 1px solid var(--bs-border-color);
 }
 
 .cover img {
@@ -82,4 +77,82 @@ footer .footer-brand:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+}
+
+.cover.is-loaded img {
+  opacity: 1;
+  transition: opacity 0.2s ease-in;
+}
+
+.cover-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bs-fg-3);
+}
+
+.cover.is-loaded .cover-spinner,
+.cover.is-missing .cover-spinner {
+  display: none;
+}
+
+/* A book with no picture (or one that failed) is a white title page with a dark spine. */
+.cover-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  color: var(--bs-black);
+  container-type: inline-size;
+}
+
+.cover:not(:has(img)) .cover-fallback,
+.cover.is-missing .cover-fallback {
+  display: flex;
+}
+
+.cover-fallback-spine {
+  width: 7%;
+  min-width: 4px;
+  background: var(--bs-black);
+  flex-shrink: 0;
+}
+
+.cover-fallback-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.55rem;
+}
+
+.cover-fallback-rule {
+  width: clamp(0.8rem, 18cqi, 2rem);
+  height: 2px;
+  background: var(--bs-black);
+}
+
+.cover-fallback-title {
+  font-size: clamp(0.62rem, 9cqi, 1.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.cover-fallback-author {
+  font-size: clamp(0.5rem, 5.2cqi, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
