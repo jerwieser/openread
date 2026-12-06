@@ -2,7 +2,7 @@
   <form id="owned" method="post" action="{% url 'bookshelf:owned' book.slug %}" hx-post="{% url 'bookshelf:owned' book.slug %}" hx-target="#owned" hx-swap="outerHTML">
     {% csrf_token %}
     <input type="hidden" name="owned" value="{% if owned %}0{% else %}1{% endif %}">
-    <button class="{% if owned %}btn-solid theme-primary{% else %}btn-outline theme-primary{% endif %}" type="submit" aria-pressed="{% if owned %}true{% else %}false{% endif %}">
+    <button class="{% if owned %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-primary{% endif %}" type="submit" aria-pressed="{% if owned %}true{% else %}false{% endif %}">
       {% if owned %}{% include "includes/icon.html" with name="book-fill" %}{% else %}{% include "includes/icon.html" with name="book" %}{% endif %}
       {% if owned %}You own this{% else %}I own this{% endif %}
     </button>

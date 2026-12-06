@@ -8,7 +8,7 @@
       <div class="lg:col-8 mx-auto">
         <p class="fs-lg mb-4" style="color: rgba(255, 255, 255, 0.75);">Follow a reading track through a subject, one book after another. Mark each book Want to read, Reading now, or Finished.</p>
         <div class="d-grid gap-2 sm:d-flex justify-content-center mb-3">
-          <a class="btn-solid btn-lg px-4" href="{% url 'discover' %}">Discover</a>
+          <a class="btn-solid btn-styled theme-primary btn-lg px-4" href="{% url 'discover' %}">Discover</a>
           <a class="btn-outline btn-lg px-4" href="{% url 'bookshelf:index' %}">Your shelf</a>
         </div>
         <p class="small mb-0" style="color: rgba(255, 255, 255, 0.75);">{{ track_count }} reading tracks · {{ tag_count }} tags</p>
@@ -119,7 +119,7 @@
       <h2 class="h3">Know a subject well?</h2>
       <p class="fs-lg lg:col-6 mx-auto mb-4" style="color: rgba(255, 255, 255, 0.75);">Put the books that taught you the most in order. That track is how someone else starts the same subject.</p>
       <div class="d-grid gap-2 sm:d-flex justify-content-center">
-        <a class="btn-solid btn-lg px-4" href="{% url 'discover' %}">Explore tracks</a>
+        <a class="btn-solid btn-styled theme-primary btn-lg px-4" href="{% url 'discover' %}">Explore tracks</a>
         <a class="btn-outline btn-lg px-4" href="{% url 'account_signup' %}">Create a track</a>
       </div>
     </div>

@@ -20,7 +20,7 @@
       {% include "includes/book_status.html" %}
       {% include "includes/book_owned.html" %}
     </div>
-    <a class="icon-link icon-link-hover" href="{{ book.work.get_absolute_url }}">Open its page{% include "includes/icon.html" with name="arrow-right" class="ms-1" %}</a>
+    <a class="btn-text theme-primary" href="{{ book.work.get_absolute_url }}">Open its page{% include "includes/icon.html" with name="arrow-right" %}</a>
   </div>
 </div>
 {% if tracks %}

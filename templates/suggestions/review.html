@@ -16,7 +16,7 @@
         <form method="post" action="{% url 'suggestions:decide' item.suggestion.pk %}">
           {% csrf_token %}
           {% include "includes/fields.html" with form=item.form %}
-          <button class="btn-solid theme-primary" type="submit">Save decision</button>
+          <button class="btn-solid btn-styled theme-primary" type="submit">Save decision</button>
         </form>
       </article>
     {% empty %}

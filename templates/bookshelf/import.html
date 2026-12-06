@@ -15,7 +15,7 @@
             {% csrf_token %}
             <label class="form-label" for="export">CSV file</label>
             <input class="form-control" id="export" type="file" name="export" accept=".csv,text/csv" required>
-            <button class="btn-solid theme-primary mt-3" type="submit">Read the file</button>
+            <button class="btn-solid btn-styled theme-primary mt-3" type="submit">Read the file</button>
           </form>
           {% if matched is not None %}
             <hr>
@@ -33,7 +33,7 @@
                   <input class="check" type="checkbox" name="replace" value="1" id="replace">
                   <label for="replace">Replace statuses you already set</label>
                 </div>
-                <button class="btn-solid theme-primary" type="submit">Import</button>
+                <button class="btn-solid btn-styled theme-primary" type="submit">Import</button>
               </form>
             {% else %}
               <p>None of those books are in the catalogue yet. You can <a href="{% url 'suggestions:suggest' %}">suggest one</a>.</p>

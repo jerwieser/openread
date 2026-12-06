@@ -2,24 +2,25 @@
   {% if request.user.is_authenticated %}
     <div class="btn-group">
       {% if reading %}
-        <button class="btn-solid theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false">
+        <button class="btn-solid btn-styled theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false">
           {% if reading.status == "want" %}{% include "includes/icon.html" with name="bookmark-fill" %}
           {% elif reading.status == "reading" %}{% include "includes/icon.html" with name="eyeglasses" %}
           {% elif reading.status == "paused" %}{% include "includes/icon.html" with name="pause-circle" %}
           {% elif reading.status == "finished" %}{% include "includes/icon.html" with name="check-circle-fill" %}
           {% else %}{% include "includes/icon.html" with name="stop-circle" %}{% endif %}
           {{ reading.get_status_display }}
-          {% include "includes/icon.html" with name="caret" class="status-caret ms-1" %}
+          {% include "includes/icon.html" with name="chevron-expand" %}
         </button>
       {% else %}
-        <form class="d-contents" method="post" action="{% url 'bookshelf:status' book.slug %}" hx-post="{% url 'bookshelf:status' book.slug %}" hx-target="#book-status" hx-swap="outerHTML">
-          {% csrf_token %}
-          <input type="hidden" name="status" value="want">
-          <button class="btn-solid theme-primary" type="submit">{% include "includes/icon.html" with name="bookmark" %}Want to read</button>
-        </form>
-        <button class="btn-solid theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false">
-          {% include "includes/icon.html" with name="caret" class="status-caret" %}
-          <span class="visually-hidden">More ways to put it on your shelf</span>
+        <button class="btn-solid btn-styled theme-primary" type="button"
+                hx-post="{% url 'bookshelf:status' book.slug %}"
+                hx-vals='{"status": "want"}'
+                hx-target="#book-status" hx-swap="outerHTML">
+          {% include "includes/icon.html" with name="bookmark" %}Want to read
+        </button>
+        <button class="btn-solid btn-styled theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false">
+          {% include "includes/icon.html" with name="chevron-expand" %}
+          <span class="visually-hidden">Toggle menu</span>
         </button>
       {% endif %}
       <div class="menu" data-bs-theme="light">
@@ -50,6 +51,6 @@
       </div>
     </div>
   {% else %}
-    <a class="btn-solid theme-primary" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">{% include "includes/icon.html" with name="bookmark" %}Want to read</a>
+    <a class="btn-solid btn-styled theme-primary" href="{% url 'account_login' %}?next={{ book.work.get_absolute_url }}">{% include "includes/icon.html" with name="bookmark" %}Want to read</a>
   {% endif %}
 </div>

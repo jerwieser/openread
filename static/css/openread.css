@@ -162,20 +162,6 @@ footer .footer-brand:hover {
   color: var(--bs-fg-body);
 }
 
-.menu-toggle-split {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 0.7rem;
-}
-
-.status-caret {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  flex: 0 0 auto;
-}
-
 .discover-elsewhere {
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-xl, 1rem);

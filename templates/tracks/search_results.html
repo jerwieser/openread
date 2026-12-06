@@ -3,7 +3,7 @@
     {% for card in books %}
       <li class="d-flex justify-content-between align-items-center gap-2 py-1">
         <span>{{ card.title }} <span class="fg-3 small">{{ card.authors }}</span></span>
-        <button class="btn-outline theme-secondary btn-sm add-book" type="button" data-slug="{{ card.slug }}" data-title="{{ card.title }}" data-authors="{{ card.authors }}">Add</button>
+        <button class="btn-subtle theme-primary btn-sm add-book" type="button" data-slug="{{ card.slug }}" data-title="{{ card.title }}" data-authors="{{ card.authors }}">Add</button>
       </li>
     {% endfor %}
   </ul>

@@ -21,7 +21,7 @@
       </p>
     {% endif %}
     {% if request.user.is_authenticated and request.user.id != reader.id %}
-      <p><a class="btn-solid theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
+      <p><a class="btn-solid btn-styled theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
     {% endif %}
 
     <h2 class="h5 mt-4">Reading</h2>

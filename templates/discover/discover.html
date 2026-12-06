@@ -60,12 +60,12 @@
         {% if view == "books" %}
           {% if categories %}
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
-              <a class="btn-sm rounded-pill {% if not category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}"
+              <a class="btn-sm rounded-pill {% if not category %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-secondary{% endif %}"
                  href="{% url 'discover' %}?view=books{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
                  hx-get="{% url 'discover' %}?view=books"
                  hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q">All</a>
               {% for item in categories %}
-                <a class="btn-sm rounded-pill {% if item == category %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}"
+                <a class="btn-sm rounded-pill {% if item == category %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-secondary{% endif %}"
                    href="{% url 'discover' %}?view=books&amp;category={{ item|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
                    hx-get="{% url 'discover' %}?view=books&amp;category={{ item|urlencode }}"
                    hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q">{{ item }}</a>
@@ -74,12 +74,12 @@
           {% endif %}
         {% elif picked_tags or shown_tags or extra_tags %}
           <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
-            <a class="btn-sm rounded-pill {% if not picked_tags %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %}"
+            <a class="btn-sm rounded-pill {% if not picked_tags %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-secondary{% endif %}"
                href="{% url 'discover' %}?view=tracks{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
                hx-get="{% url 'discover' %}?view=tracks"
                hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q">All</a>
             {% for chip in picked_tags %}
-              <a class="btn-sm rounded-pill btn-solid theme-primary"
+              <a class="btn-sm rounded-pill btn-solid btn-styled theme-primary"
                  href="{% url 'discover' %}?view=tracks{% if chip.tags %}&amp;tags={{ chip.tags|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
                  hx-get="{% url 'discover' %}?view=tracks{% if chip.tags %}&amp;tags={{ chip.tags|urlencode }}{% endif %}"
                  hx-target="#discover-body" hx-swap="outerHTML" hx-push-url="true" hx-include="#q"

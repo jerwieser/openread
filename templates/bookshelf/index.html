@@ -67,7 +67,7 @@
           <p class="text-center fg-2">You aren't keeping a track yet. <a href="{% url 'discover' %}?view=tracks">Find one</a>, or <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-text p-0" type="submit">create your own</button></form>.</p>
         {% else %}
           <p class="text-center mt-4 mb-0">
-            <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-outline theme-secondary btn-sm" type="submit">Create a track</button></form>
+            <form class="d-inline" method="post" action="{% url 'tracks:create' %}">{% csrf_token %}<button class="btn-subtle theme-primary btn-sm" type="submit">Create a track</button></form>
           </p>
         {% endif %}
       {% endif %}
