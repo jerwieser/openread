@@ -91,6 +91,8 @@ jobs:
       - name: Model changes all have migrations
         run: uv run python manage.py makemigrations --check --dry-run
       - name: Tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
         run: uv run pytest
       - name: The site answers
         shell: bash
