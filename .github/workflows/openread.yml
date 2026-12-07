@@ -1,4 +1,4 @@
-name: test, build and deploy
+name: OpenRead — test, build and deploy
 
 on:
   push:
@@ -20,7 +20,7 @@ on:
       - "docker/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/backend.yml"
+      - ".github/workflows/openread.yml"
   pull_request:
     paths:
       - "accounts/**"
@@ -39,7 +39,7 @@ on:
       - "docker/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/backend.yml"
+      - ".github/workflows/openread.yml"
   workflow_dispatch:
 
 permissions:
@@ -140,7 +140,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     concurrency:
-      group: backend-deploy
+      group: openread-deploy
       cancel-in-progress: false
     env:
       IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
