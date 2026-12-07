@@ -1,0 +1,9 @@
+{% if cards %}
+  <div class="row g-3 justify-content-center">
+    {% for card in cards %}
+      {% include "includes/book_card.html" with compact=True %}
+    {% endfor %}
+  </div>
+{% elif empty %}
+  <p class="text-center fg-2">{{ empty }}</p>
+{% endif %}

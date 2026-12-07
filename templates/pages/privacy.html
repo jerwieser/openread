@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Privacy · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="lg:col-8 card card-body">
+        <h1 class="h3">Privacy</h1>
+        <p>What OpenRead knows about you, where it's kept, and what you can do about it.</p>
+        <div class="alert small">OpenRead is a prototype and this is a draft, not a final legal text. Last updated 5 December 2026.</div>
+        <h2 class="h5">What we keep</h2>
+        <ul>
+          <li>your name and email address, if you create an account;</li>
+          <li>the books on your shelf, where you are with each, and the tracks you make;</li>
+          <li>the messages you send.</li>
+        </ul>
+        <h2 class="h5">Where it's kept</h2>
+        <p>On OpenRead's own server, in PostgreSQL. Your password is stored only as a hash. Deleting your account removes your profile and what you added.</p>
+        <h2 class="h5">Cookies</h2>
+        <p>OpenRead uses a session cookie so you stay logged in, and a cookie that protects forms from forgery. There are no advertising or tracking cookies. Fonts are the ones already on your computer, so no third party is asked to load the page.</p>
+        <h2 class="h5">Your choices</h2>
+        <p class="mb-0">You can change your details or delete your account from <a href="{% url 'accounts:settings' %}">Settings</a>. See also the <a href="{% url 'terms' %}">terms</a>.</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

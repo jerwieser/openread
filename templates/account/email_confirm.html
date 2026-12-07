@@ -1,0 +1,19 @@
+{% extends "includes/auth.html" %}
+{% load account %}
+{% block title %}Confirm your email · OpenRead{% endblock %}
+{% block heading %}Confirm your email{% endblock %}
+{% block auth %}
+  {% if confirmation %}
+    {% if can_confirm %}
+      <p>Confirm <strong>{{ confirmation.email_address.email }}</strong> for {{ confirmation.email_address.user }}.</p>
+      <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+        {% csrf_token %}
+        <button class="btn-solid btn-styled theme-primary w-100 py-2" type="submit">Confirm</button>
+      </form>
+    {% else %}
+      <p class="mb-0">That address is already confirmed on a different account.</p>
+    {% endif %}
+  {% else %}
+    <p class="mb-0">This confirmation link expired or is invalid. Sign up again, or log in if you already confirmed it.</p>
+  {% endif %}
+{% endblock %}

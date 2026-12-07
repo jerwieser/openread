@@ -1,7 +1,5 @@
-# Local development: three containers (Postgres, the FastAPI backend and the Vite frontend), hot reload,
-# source mounted, Postgres exposed on localhost:5432. `make up` starts it (see the Makefile). Paths
-# are relative to this file, in docker/: the project is the folder above. The name keeps the
-# containers and the database's volume the same wherever this file is.
+# Local development: Postgres and Django, with the source mounted and the dev server.
+# `make up` starts it. Paths are relative to this file, in docker/.
 name: openread
 
 services:
@@ -18,44 +16,26 @@ services:
       timeout: 5s
       retries: 15
 
-  backend:
+  web:
     build:
       context: ..
-      dockerfile: docker/backend.Dockerfile
+      dockerfile: docker/Dockerfile
+    user: root
     env_file: ../envs/.env.local
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
-    # Migrate, then serve. --proxy-headers: see the browser's IP (forwarded by
-    # Vite) for rate limiting.
-    command: sh -c "alembic -c db/alembic.ini upgrade head && uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir backend --proxy-headers --forwarded-allow-ips '*'"
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      ENVIRONMENT: local
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     ports:
       - "8000:8000"
-    # the backend and the database's folder, db/ (its migrations), and readers' uploads
     volumes:
-      - ../backend:/app/backend
-      - ../db:/app/db
+      - ..:/app
       - ../media:/app/media
     depends_on:
       db:
         condition: service_healthy
-
-  frontend:
-    build:
-      context: ../frontend
-      dockerfile: ../docker/frontend.Dockerfile
-      target: dev
-    environment:
-      BACKEND_URL: http://backend:8000
-    # Install on start so dependency changes are picked up (node_modules lives in its own volume).
-    command: sh -c "npm install --no-audit --no-fund && npm run dev"
-    ports:
-      - "5173:5173"
-    volumes:
-      - ../frontend:/app
-      - /app/node_modules
-    depends_on:
-      - backend
 
 volumes:
   pgdata:

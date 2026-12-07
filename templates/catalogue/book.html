@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load openread %}
+{% block title %}{{ book.title }} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-5 book-page">
+    <header class="text-center">
+      <div class="book-hero-cover mx-auto mb-4">
+        {% include "includes/cover.html" with src=book.cover title=book.title author=book.authors %}
+      </div>
+      <h1 class="book-title fw-bold mb-2">{{ book.title }}</h1>
+      <p class="fs-lg mb-1">
+        {% for slug, name in book.author_links %}
+          <a class="book-author text-decoration-none" href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
+        {% empty %}Unknown author{% endfor %}
+      </p>
+      {% if book.year %}
+        <p class="small fg-3 mb-0">First published {% if book.approximate %}c. {% endif %}{{ book.year }}{% if span and span != book.year|stringformat:"s" %} · {{ span }}{% endif %}</p>
+      {% elif span %}
+        <p class="small fg-3 mb-0">{{ span }}</p>
+      {% endif %}
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4">
+        {% include "includes/book_status.html" %}
+        {% include "includes/book_owned.html" %}
+      </div>
+      {% if book.difficulty or book.categories %}
+        <p class="small fg-3 mt-3 mb-0">
+          {% if book.difficulty %}{{ book.difficulty }}{% endif %}
+          {% if book.categories %}{% if book.difficulty %} · {% endif %}{{ book.categories|join:" · " }}{% endif %}
+        </p>
+      {% endif %}
+    </header>
+
+    {% if languages %}
+      <section class="mt-5" id="editions">
+        <h2 class="h4 mb-1">Languages and editions</h2>
+        <p class="fg-2">{{ book.title }} in each language it's in, and the editions we know of.</p>
+        <div class="list-group edition-list shadow-sm">
+          {% for expression in language_preview %}
+            {% include "catalogue/expression.html" %}
+          {% endfor %}
+        </div>
+        {% if languages|length > 5 %}
+          <details class="edition-more text-center mt-2">
+            <summary class="btn-text btn-sm">
+              <span class="edition-more-closed">Show all {{ languages|length }} languages</span>
+              <span class="edition-more-open">Show fewer languages</span>
+            </summary>
+            <div class="list-group edition-list shadow-sm text-start mt-2">
+              {% for expression in languages|slice:"5:" %}
+                {% include "catalogue/expression.html" %}
+              {% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if tracks %}
+      <section class="mt-5" id="tracks">
+        <h2 class="h4 mb-3">On these tracks</h2>
+        <div class="row g-4">
+          {% for track in tracks %}
+            <div class="md:col-6">{% track_card track %}</div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="mt-5">
+      <h2 class="h4">Readers</h2>
+      {% if readers %}
+        <div class="avatar-stack">
+          {% for row in readers|slice:":5" %}
+            <a class="avatar text-decoration-none{% if not row.user.photo %} {% cycle 'theme-primary' 'theme-accent' 'theme-success' 'theme-info' 'theme-warning' %}{% endif %}" href="{{ row.user.get_absolute_url }}" title="{{ row.user.name }} · {{ row.get_status_display }}">
+              {% if row.user.photo %}
+                <img class="avatar-img" src="{{ row.user.photo.url }}" alt="{{ row.user.name }}, {{ row.get_status_display }}">
+              {% else %}
+                <span class="visually-hidden">{{ row.user.name }}, {{ row.get_status_display }}</span>
+                {{ row.user.initials }}
+              {% endif %}
+            </a>
+          {% endfor %}
+          {% if readers|length > 5 %}
+            <span class="avatar theme-secondary" title="{{ readers|length|add:'-5' }} more">+{{ readers|length|add:"-5" }}</span>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="fg-2 mb-0">No one has marked this book yet.</p>
+      {% endif %}
+    </section>
+
+  </div>
+{% endblock %}

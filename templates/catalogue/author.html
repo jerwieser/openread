@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ author.name }} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <h1 class="h2">{{ author.name }}</h1>
+    {% if books %}
+      <div class="row g-3 mt-4">
+        {% for card in books %}
+          {% include "includes/book_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No books by this author yet.</p>
+    {% endif %}
+  </div>
+{% endblock %}
