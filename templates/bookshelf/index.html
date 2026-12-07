@@ -9,17 +9,26 @@
     </header>
     {% partialdef bookshelf-body inline %}
     <div id="bookshelf-body">
-      <div class="text-center mb-5">
-        <ul class="nav nav-pills justify-content-center flex-wrap gap-2">
-          {% for key, label, count in pills %}
-            <li class="nav-item">
-              <a class="nav-link rounded-pill {% if shelf == key %}active{% endif %}"
-                 href="?shelf={{ key }}"
-                 hx-get="{% url 'bookshelf:index' %}?shelf={{ key }}"
-                 hx-target="#bookshelf-body" hx-swap="outerHTML" hx-push-url="true">{{ label }} <span class="badge rounded-pill {% if shelf == key %}text-bg-light{% else %}theme-secondary{% endif %}">{{ count }}</span></a>
-            </li>
-          {% endfor %}
-        </ul>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+        {% for key, label, count in pills %}
+          <a class="btn-sm rounded-pill {% if shelf == key %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-secondary{% endif %}"
+             href="?shelf={{ key }}"
+             hx-get="{% url 'bookshelf:index' %}?shelf={{ key }}"
+             hx-target="#bookshelf-body" hx-swap="outerHTML" hx-push-url="true">
+            {% if key == "reading" %}{% include "includes/icon.html" with name="eyeglasses" %}
+            {% elif key == "want" and shelf == key %}{% include "includes/icon.html" with name="bookmark-fill" %}
+            {% elif key == "want" %}{% include "includes/icon.html" with name="bookmark" %}
+            {% elif key == "finished" and shelf == key %}{% include "includes/icon.html" with name="check-circle-fill" %}
+            {% elif key == "finished" %}{% include "includes/icon.html" with name="check-circle" %}
+            {% elif key == "stopped" %}{% include "includes/icon.html" with name="stop-circle" %}
+            {% elif key == "owned" and shelf == key %}{% include "includes/icon.html" with name="book-fill" %}
+            {% elif key == "owned" %}{% include "includes/icon.html" with name="book" %}
+            {% elif key == "tracks" %}{% include "includes/icon.html" with name="signpost" %}
+            {% endif %}
+            {{ label }}
+            <span class="badge rounded-pill {% if shelf == key %}text-bg-light{% else %}theme-secondary{% endif %}">{{ count }}</span>
+          </a>
+        {% endfor %}
       </div>
 
       {% if shelf == "reading" %}

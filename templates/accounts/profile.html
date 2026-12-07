@@ -2,46 +2,63 @@
 {% load openread %}
 {% block title %}{{ reader.name }} · OpenRead{% endblock %}
 {% block content %}
-  <div class="container py-4">
-    <div class="d-flex gap-3 align-items-center mb-3">
-      <span class="avatar" style="width:4rem;height:4rem;font-size:1.25rem;">
-        {% if reader.photo %}<img src="{{ reader.photo.url }}" alt="">{% else %}{{ reader.initials }}{% endif %}
+  <div class="container py-5">
+    <header class="text-center mx-auto mb-5" style="max-width: 36rem;">
+      <span class="avatar avatar-xl theme-primary mb-3">
+        {% if reader.photo %}
+          <img class="avatar-img" src="{{ reader.photo.url }}" alt="">
+        {% else %}
+          {{ reader.initials }}
+        {% endif %}
       </span>
-      <div>
-        <h1 class="h3 mb-0">{{ reader.name }}</h1>
-        {% if reader.tagline %}<div>{{ reader.tagline }}</div>{% endif %}
-        {% if reader.location %}<div class="fg-2">{{ reader.location }}</div>{% endif %}
-      </div>
-    </div>
-    {% if reader.bio %}<p class="mb-4">{{ reader.bio|linebreaksbr }}</p>{% endif %}
-    {% if reader.study_fields or reader.languages %}
-      <p class="fg-2">
-        {% if reader.study_fields %}{{ reader.study_fields|join:", " }}{% endif %}
-        {% if reader.languages %} · {% for code in reader.languages %}{{ code|language }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
-      </p>
-    {% endif %}
-    {% if request.user.is_authenticated and request.user.id != reader.id %}
-      <p><a class="btn-solid btn-styled theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
-    {% endif %}
+      <h1 class="fs-2xl fw-bold mb-1">{{ reader.name }}</h1>
+      <p class="small fg-3 mb-2">@{{ reader.handle }}</p>
+      {% if reader.tagline %}<p class="fg-2 mb-1">{{ reader.tagline }}</p>{% endif %}
+      {% if reader.location %}<p class="small fg-3 mb-0">{{ reader.location }}</p>{% endif %}
+      {% if reader.bio %}<p class="mt-3 mb-0">{{ reader.bio|linebreaksbr }}</p>{% endif %}
+      {% if reader.study_fields or reader.languages %}
+        <p class="small fg-2 mt-3 mb-0">
+          {% if reader.study_fields %}{{ reader.study_fields|join:", " }}{% endif %}
+          {% if reader.languages %}{% if reader.study_fields %} · {% endif %}{% for code in reader.languages %}{{ code|language }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+        </p>
+      {% endif %}
+      {% if request.user.is_authenticated and request.user.id != reader.id %}
+        <p class="mt-4 mb-0"><a class="btn-solid btn-styled theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
+      {% endif %}
+    </header>
 
-    <h2 class="h5 mt-4">Reading</h2>
-    {% if reading %}
-      <div class="row g-3">{% for card in reading %}{% include "includes/book_card.html" %}{% endfor %}</div>
-    {% else %}<p class="fg-2">Nothing in progress.</p>{% endif %}
+    <h2 class="h5 text-center">Reading now</h2>
+    {% include "bookshelf/_books.html" with cards=reading empty="Nothing in progress." %}
 
-    <h2 class="h5 mt-4">Finished</h2>
-    {% if finished %}
-      <div class="row g-3">{% for card in finished %}{% include "includes/book_card.html" %}{% endfor %}</div>
-    {% else %}<p class="fg-2">No finished books yet.</p>{% endif %}
+    <h2 class="h5 text-center mt-5">Finished</h2>
+    {% include "bookshelf/_books.html" with cards=finished empty="No finished books yet." %}
 
     {% if tracks.following or tracks.completed or tracks.own %}
-      <h2 class="h5 mt-4">Tracks</h2>
-      <ul>
-        {% for track in tracks.following %}<li>Following <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
-        {% for track in tracks.completed %}<li>Finished <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
-        {% for track in tracks.own %}<li>Made <a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>{% endfor %}
-      </ul>
+      <h2 class="h5 text-center mt-5">Tracks</h2>
+      {% if tracks.following %}
+        <h3 class="h6 text-center fg-2">Following</h3>
+        <div class="row g-4 justify-content-center">
+          {% for track in tracks.following %}
+            <div class="md:col-6">{% track_card track %}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if tracks.completed %}
+        <h3 class="h6 text-center fg-2 {% if tracks.following %}mt-4{% endif %}">Completed</h3>
+        <div class="row g-4 justify-content-center">
+          {% for track in tracks.completed %}
+            <div class="md:col-6">{% track_card track %}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if tracks.own %}
+        <h3 class="h6 text-center fg-2 mt-4">Made by {{ reader.name }}</h3>
+        <div class="row g-4 justify-content-center">
+          {% for track in tracks.own %}
+            <div class="md:col-6">{% track_card track %}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
     {% endif %}
-
   </div>
 {% endblock %}

@@ -10,6 +10,8 @@ from accounts.services import profile_update
 from catalogue.selectors import present_works
 from common.http import login_required
 from common.languages import reading_languages
+from tracks.models import Track
+from tracks.selectors import tracks_for_cards
 
 
 def profile(request, handle: str):
@@ -18,6 +20,7 @@ def profile(request, handle: str):
         raise Http404("No reader with that name.")
     languages = reading_languages(request)
     shelves = public_shelves(user=reader)
+    tracks = public_tracks(user=reader)
     return render(
         request,
         "accounts/profile.html",
@@ -25,9 +28,16 @@ def profile(request, handle: str):
             "reader": reader,
             "reading": present_works(works=shelves["reading"], languages=languages),
             "finished": present_works(works=shelves["finished"], languages=languages),
-            "tracks": public_tracks(user=reader),
+            "tracks": {key: _track_cards(rows) for key, rows in tracks.items()},
         },
     )
+
+
+def _track_cards(rows):
+    if not rows:
+        return []
+    prepared = {track.id: track for track in tracks_for_cards(Track.objects.filter(id__in=[row.id for row in rows]))}
+    return [prepared[row.id] for row in rows if row.id in prepared]
 
 
 @login_required

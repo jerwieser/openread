@@ -248,30 +248,37 @@ footer .footer-brand:hover {
   z-index: 1090;
 }
 
+#flash {
+  position: fixed;
+  z-index: 1080;
+  top: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+body:has(> .navbar) #flash {
+  top: 4.25rem;
+}
+
 #flash .alert {
   width: 100%;
+  pointer-events: auto;
+  margin: 0;
+  box-shadow: var(--bs-box-shadow);
 }
 
-.nav-pills .nav-link {
-  color: #212529;
-  border: 1px solid #dee2e6;
-  background: #fff;
+/* Avatars take the same top-to-bottom wash as a styled button. */
+.avatar {
+  background-image: linear-gradient(to bottom, #ffffff20, #00000013);
+  box-shadow: 0 1px 2px #00000026, inset 0 1px 0 #ffffff1a;
 }
 
-.nav-pills .nav-link.active {
-  color: var(--bs-primary-contrast);
-  background: var(--bs-primary-bg);
-  border-color: var(--bs-primary-bg);
-}
-
-.nav-pills .nav-link .badge {
-  background: #e9ecef;
-  color: #212529;
-}
-
-.nav-pills .nav-link.active .badge {
-  background: #fff;
-  color: #212529;
+.avatar-stack .avatar {
+  box-shadow: none;
 }
 
 /* Bootstrap's ratios are 1:1, 4:3 and 16:9. A book cover is 2:3. */
