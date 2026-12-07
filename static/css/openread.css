@@ -29,6 +29,12 @@
   line-height: 1.2;
 }
 
+/* A new message is the red status dot, drawn as a circle. */
+.avatar-status.status-message {
+  background-color: var(--bs-red-500);
+  border-radius: 50%;
+}
+
 fieldset > div:has(> div > label > input[type="checkbox"]) {
   display: grid;
   gap: 0.35rem;

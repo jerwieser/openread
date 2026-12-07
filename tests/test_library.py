@@ -323,7 +323,7 @@ def test_message_between_readers(reader_client, reader, other):
     other_client = reader_client
     other_client.force_login(other)
     discover = other_client.get(reverse("discover"))
-    assert b"avatar-status status-busy" in discover.content
+    assert b"avatar-status status-message" in discover.content
     assert b"New message" in discover.content
 
 
