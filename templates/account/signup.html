@@ -1,6 +1,9 @@
 {% extends "includes/auth.html" %}
 {% block title %}Create your account · OpenRead{% endblock %}
 {% block heading %}Create your account{% endblock %}
+{% block lead %}
+  <p class="fg-3">Next you'll add your profile, and you can import books from Goodreads or The StoryGraph.</p>
+{% endblock %}
 {% block auth %}
   {% include "includes/auth_providers.html" with action="Sign up" %}
   <form method="post" action="{% url 'account_signup' %}">

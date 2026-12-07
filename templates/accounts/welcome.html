@@ -1,18 +1,21 @@
-{% extends "includes/auth.html" %}
-{% block title %}Tell other readers about yourself · OpenRead{% endblock %}
-{% block width %}560px{% endblock %}
-{% block heading %}Tell other readers about yourself{% endblock %}
-{% block lead %}
-  <p class="fg-3">Your profile is what other readers see when you ask them a question. Only your name is needed now.</p>
-{% endblock %}
-{% block auth %}
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {% include "includes/fields.html" %}
-    <div class="d-flex flex-wrap align-items-center gap-3">
-      <button class="btn-solid btn-styled theme-primary py-2 px-4" type="submit">Save profile</button>
-      <button class="btn-text" type="submit" name="skip" value="1" formnovalidate>Skip for now</button>
+{% extends "base.html" %}
+{% block title %}Set up your account · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-5">
+    <header class="text-center mb-4">
+      <h1 class="fs-3xl fw-bold">Set up your account</h1>
+      <p class="fg-2 mx-auto" style="max-width: 36rem;">Add what other readers see. After this you can import the books you already keep on Goodreads or The StoryGraph.</p>
+    </header>
+    <div class="mx-auto" style="max-width: 36rem;">
+      {% include "includes/setup_steps.html" with step="profile" %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include "includes/fields.html" %}
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <button class="btn-solid btn-styled theme-primary py-2 px-4" type="submit">Save and continue</button>
+          <button class="btn-text" type="submit" name="skip" value="1" formnovalidate>Skip profile</button>
+        </div>
+      </form>
     </div>
-    <p class="small fg-3 mt-3 mb-0">You can change it any time in <a href="{% url 'accounts:settings' %}">Settings</a>.</p>
-  </form>
+  </div>
 {% endblock %}

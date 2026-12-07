@@ -18,10 +18,21 @@ class AccountAdapter(DefaultAccountAdapter):
             user.save()
         return user
 
+    def get_signup_redirect_url(self, request):
+        return self._setup_url(request) or super().get_signup_redirect_url(request)
+
     def get_login_redirect_url(self, request):
-        user = request.user
-        if user.is_authenticated and user.welcome == user.Welcome.PROFILE:
+        return self._setup_url(request) or super().get_login_redirect_url(request)
+
+    def get_email_verification_redirect_url(self, email_address):
+        return self._setup_url(self.request) or super().get_email_verification_redirect_url(email_address)
+
+    def _setup_url(self, request):
+        user = getattr(request, "user", None)
+        if user is None or not user.is_authenticated:
+            return None
+        if user.welcome == user.Welcome.PROFILE:
             return reverse("accounts:welcome")
-        if user.is_authenticated and user.welcome == user.Welcome.IMPORT:
+        if user.welcome == user.Welcome.IMPORT:
             return reverse("accounts:welcome_import")
-        return super().get_login_redirect_url(request)
+        return None

@@ -42,7 +42,8 @@ def test_signup_creates_a_reader_and_a_welcome(client):
             "password2": "OpenRead-test-pass-91",
         },
     )
-    assert response.status_code in {302, 200}
+    assert response.status_code == 302
+    assert response.url == reverse("accounts:welcome")
     from accounts.models import User
 
     user = User.objects.get(email="new@example.com")
@@ -375,10 +376,20 @@ def test_signup_can_skip_the_profile_and_the_import(client, reader):
     reader.save(update_fields=["welcome"])
     client.force_login(reader)
     page = client.get(reverse("accounts:welcome"))
-    assert b"Tell other readers about yourself" in page.content
-    assert b"Languages you speak" not in page.content
+    body = page.content.decode()
+    assert "Set up your account" in body
+    assert "Your profile" in body
+    assert "Import from Goodreads or The StoryGraph" in body
+    assert "Languages you speak" not in body
+    imported = client.get(reverse("accounts:welcome_import"))
+    # still on the profile step until they continue
+    assert imported.url == reverse("accounts:welcome")
     skipped = client.post(reverse("accounts:welcome"), {"skip": "1"})
     assert skipped.url == reverse("accounts:welcome_import")
+    step = client.get(skipped.url).content.decode()
+    assert "Goodreads" in step
+    assert "The StoryGraph" in step
+    assert "Import from Goodreads or The StoryGraph" in step
     reader.refresh_from_db()
     assert reader.welcome == reader.Welcome.IMPORT
     done = client.post(reverse("accounts:welcome_import"), {"skip": "1"})

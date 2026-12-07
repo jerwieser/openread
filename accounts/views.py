@@ -87,7 +87,7 @@ def welcome(request):
     user = request.user
     if user.welcome == User.Welcome.DONE:
         return redirect("discover")
-    if user.welcome == User.Welcome.IMPORT:
+    if user.welcome == User.Welcome.IMPORT and request.method == "GET" and not request.GET.get("edit"):
         return redirect("accounts:welcome_import")
     if request.method == "POST" and request.POST.get("skip"):
         _advance(user, User.Welcome.IMPORT)
@@ -121,7 +121,7 @@ def welcome_import(request):
     if user.welcome == User.Welcome.DONE:
         return redirect("discover")
     if user.welcome == User.Welcome.PROFILE:
-        _advance(user, User.Welcome.IMPORT)
+        return redirect("accounts:welcome")
     if request.method == "POST" and request.POST.get("skip"):
         _advance(user, User.Welcome.DONE)
         return redirect("discover")

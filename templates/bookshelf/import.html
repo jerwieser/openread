@@ -2,8 +2,9 @@
 {% block title %}Import your books · OpenRead{% endblock %}
 {% block content %}
   <div class="container py-5">
+    {% if welcome %}{% include "includes/setup_steps.html" with step="import" %}{% endif %}
     <header class="text-center mb-4">
-      <h1 class="fs-3xl fw-bold">{% if welcome %}Bring your books along{% else %}Import your books{% endif %}</h1>
+      <h1 class="fs-3xl fw-bold">Import your books</h1>
       <p class="fg-2 mx-auto" style="max-width: 36rem;">{% if welcome %}Already keep track of your reading on Goodreads or The StoryGraph? The books we have on OpenRead go straight onto your shelf.{% else %}Bring the books you keep on Goodreads or The StoryGraph to your shelf. You can do it again whenever you like.{% endif %}</p>
     </header>
     <div class="mx-auto" style="max-width: 36rem;">
