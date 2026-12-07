@@ -43,9 +43,15 @@ _missing = [
 if _missing:
     raise ImproperlyConfigured(f"Set {', '.join(_missing)} in production.")
 
-STORAGES["staticfiles"] = {  # noqa: F405
-    "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-}
+# Static files live in the Azure static container when it is configured (the
+# laptop collectstatic script and the container start both upload there).
+# Otherwise WhiteNoise serves what collectstatic wrote into the image.
+if env("AZURE_STORAGE_CONNECTION_STRING", default="") and env("AZURE_STORAGE_CONTAINER_STATIC", default=""):
+    STORAGES["staticfiles"] = {"BACKEND": "common.storage.AzureStaticStorage"}  # noqa: F405
+else:
+    STORAGES["staticfiles"] = {  # noqa: F405
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    }
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True
