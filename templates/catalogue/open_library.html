@@ -1,6 +1,6 @@
 {% if added %}
   <div hx-swap-oob="beforeend:#flash">
-    <div class="alert theme-success mt-3" role="status">
+    <div class="alert theme-success mt-3" role="status" data-bs-delay="5000">
       <p class="mb-0"><a class="alert-link" href="{{ added.url }}"><i>{{ added.title }}</i></a> is on OpenRead now, and on your <a class="alert-link" href="{% url 'bookshelf:index' %}?shelf=want">Want to read</a> shelf.</p>
       <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>

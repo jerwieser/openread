@@ -209,6 +209,17 @@ def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     assert "Pride and Prejudice" in quick
 
 
+def test_readers_stack_as_avatars(client, book, reader, other):
+    Reading.objects.create(user=reader, work=book, status=Reading.Status.READING)
+    Reading.objects.create(user=other, work=book, status=Reading.Status.FINISHED)
+    page = client.get(reverse("catalogue:book", args=[book.slug])).content.decode()
+    assert "avatar-stack" in page
+    assert "AL" in page
+    assert "GH" in page
+    assert reader.get_absolute_url() in page
+    assert other.get_absolute_url() in page
+
+
 def test_the_quick_look_suggests_other_books(client):
     from catalogue.services import work_create
 

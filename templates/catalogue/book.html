@@ -69,17 +69,21 @@
     <section class="mt-5">
       <h2 class="h4">Readers</h2>
       {% if readers %}
-        <ul class="list-unstyled mb-0">
-          {% for row in readers %}
-            <li class="mb-1">
-              <a href="{{ row.user.get_absolute_url }}">{{ row.user.name }}</a>
-              <span class="fg-3">· {{ row.get_status_display }}</span>
-              {% if request.user.is_authenticated and request.user.id != row.user_id %}
-                · <a href="{% url 'messaging:thread' row.user.handle %}">Ask</a>
+        <div class="avatar-stack">
+          {% for row in readers|slice:":5" %}
+            <a class="avatar text-decoration-none{% if not row.user.photo %} {% cycle 'theme-primary' 'theme-accent' 'theme-success' 'theme-info' 'theme-warning' %}{% endif %}" href="{{ row.user.get_absolute_url }}" title="{{ row.user.name }} · {{ row.get_status_display }}">
+              {% if row.user.photo %}
+                <img class="avatar-img" src="{{ row.user.photo.url }}" alt="{{ row.user.name }}, {{ row.get_status_display }}">
+              {% else %}
+                <span class="visually-hidden">{{ row.user.name }}, {{ row.get_status_display }}</span>
+                {{ row.user.initials }}
               {% endif %}
-            </li>
+            </a>
           {% endfor %}
-        </ul>
+          {% if readers|length > 5 %}
+            <span class="avatar theme-secondary" title="{{ readers|length|add:'-5' }} more">+{{ readers|length|add:"-5" }}</span>
+          {% endif %}
+        </div>
       {% else %}
         <p class="fg-2 mb-0">No one has marked this book yet.</p>
       {% endif %}

@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="{% static 'css/openread.css' %}">
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
   </head>
-  <body class="auth-scene d-flex align-items-center py-4 min-vh-100">
+  <body class="auth-scene d-flex flex-column min-vh-100">
     {% include "includes/messages.html" %}
+    <div class="d-flex align-items-center flex-grow-1 py-4">
     <main class="w-100 mx-auto p-3" style="max-width: {% block width %}330px{% endblock %}">
       <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 fs-4 fw-bold text-body text-decoration-none mb-3">
         <img src="{% static 'img/logo.svg' %}" alt="" width="32" height="32">
@@ -24,6 +25,9 @@
       {% block switch %}{% endblock %}
       <p class="mt-4 mb-3 small fg-3">OpenRead © 2026</p>
     </main>
+    </div>
+    <script type="module" src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+    <script type="module" src="{% static 'js/messages.js' %}"></script>
     <script src="{% static 'js/busy.js' %}"></script>
   </body>
 </html>
