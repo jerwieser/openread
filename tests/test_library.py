@@ -10,6 +10,22 @@ from tracks.services import track_create
 pytestmark = pytest.mark.django_db
 
 
+def test_provider_sign_in_says_it_is_not_configured(client):
+    page = client.get(reverse("account_login")).content.decode()
+    assert "Continue with Google" in page
+    assert "Continue with Facebook" in page
+    response = client.post(
+        reverse("accounts:provider_unavailable", args=["google"]),
+        {"next": reverse("account_login")},
+    )
+    assert response.status_code == 302
+    follow = client.get(response["Location"]).content.decode()
+    assert "Signing in with Google is not configured." in follow
+
+    signup = client.get(reverse("account_signup")).content.decode()
+    assert "Sign up with Facebook" in signup
+
+
 def test_home_and_health(client):
     assert client.get(reverse("home")).status_code == 200
     health = client.get(reverse("health"))

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.forms import ProfileForm
@@ -64,6 +65,20 @@ def settings(request):
             }
         )
     return render(request, "accounts/settings.html", {"form": form})
+
+
+PROVIDERS = {"google": "Google", "facebook": "Facebook"}
+
+
+@require_POST
+def provider_unavailable(request, provider: str):
+    name = PROVIDERS.get(provider)
+    if name is None:
+        raise Http404("No such sign-in method.")
+    messages.info(request, f"Signing in with {name} is not configured.")
+    allowed = {reverse("account_login"), reverse("account_signup")}
+    next_url = request.POST.get("next", "")
+    return redirect(next_url if next_url in allowed else reverse("account_login"))
 
 
 @login_required
