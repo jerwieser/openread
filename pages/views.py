@@ -38,13 +38,18 @@ def home(request):
         return render(request, "pages/home_books.html", {"books": _shelf_books(request)})
     if request.user.is_authenticated:
         return redirect("discover")
-    catalogue = list(tracks_for_cards(public_tracks()))
-    by_slug = {track.slug: track for track in catalogue}
-    featured = [by_slug[slug] for slug in FEATURED_TRACKS if slug in by_slug] or catalogue[:3]
+    catalogue = public_tracks()
+    featured = list(tracks_for_cards(catalogue.filter(slug__in=FEATURED_TRACKS)))
+    by_slug = {track.slug: track for track in featured}
+    featured = [by_slug[slug] for slug in FEATURED_TRACKS if slug in by_slug]
+    if not featured:
+        featured = list(tracks_for_cards(catalogue)[:3])
     tags = []
     seen = set()
-    for track in catalogue:
-        for tag in track.tags:
+    track_count = 0
+    for row in catalogue.values_list("tags", flat=True).iterator(chunk_size=500):
+        track_count += 1
+        for tag in row or []:
             key = tag.casefold()
             if key not in seen:
                 seen.add(key)
@@ -54,7 +59,7 @@ def home(request):
         "pages/home.html",
         {
             "tracks": featured,
-            "track_count": len(catalogue),
+            "track_count": track_count,
             "tag_count": len(seen),
             "tags": tags[:8],
         },
