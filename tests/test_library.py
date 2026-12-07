@@ -14,6 +14,7 @@ def test_provider_sign_in_says_it_is_not_configured(client):
     page = client.get(reverse("account_login")).content.decode()
     assert "Continue with Google" in page
     assert "Continue with Facebook" in page
+    assert 'class="btn-group-vertical w-100"' in page
     response = client.post(
         reverse("accounts:provider_unavailable", args=["google"]),
         {"next": reverse("account_login")},
