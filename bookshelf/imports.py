@@ -86,7 +86,9 @@ def parse_export(payload: str, source: str) -> list[MatchedRow]:
     fields = {name.strip().lower(): name for name in reader.fieldnames if name}
     missing = [spec[key] for key in ("title", "author", "status") if spec[key] not in fields]
     if missing:
-        raise ValidationError(f"That doesn't look like an export from {spec['name']}. Choose the CSV file {spec['name']} gives you.")
+        raise ValidationError(
+            f"That doesn't look like an export from {spec['name']}. Choose the CSV file {spec['name']} gives you."
+        )
     title_key = fields[spec["title"]]
     author_key = fields[spec["author"]]
     status_key = fields[spec["status"]]

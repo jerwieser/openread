@@ -50,9 +50,7 @@ def public_tracks(*, user: User) -> dict[str, list]:
 
 def known_tracks(*, user: User) -> tuple[list[dict], int]:
     """Tracks they follow or finished, and any they've read at least three books of."""
-    finished = set(
-        Reading.objects.filter(user=user, status=Reading.Status.FINISHED).values_list("work_id", flat=True)
-    )
+    finished = set(Reading.objects.filter(user=user, status=Reading.Status.FINISHED).values_list("work_id", flat=True))
     follows = {
         row.track_id: row.state
         for row in TrackFollow.objects.filter(
