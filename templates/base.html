@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="The right books, in the right order. Reading tracks through a subject, a shelf, and readers to ask.">
+    <meta name="theme-color" content="#ffffff">
+    <title>{% block title %}OpenRead{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="48x48">
+    <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+    <link rel="icon" href="{% static 'img/favicon-16.png' %}" type="image/png" sizes="16x16">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/openread.css' %}">
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="bg-body d-flex flex-column min-vh-100" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    {% include "includes/nav.html" %}
+    {% include "includes/messages.html" %}
+    <main class="{% block main_class %}bg-body{% endblock %} flex-grow-1">
+      {% block content %}{% endblock %}
+    </main>
+    {% include "includes/footer.html" %}
+    <dialog class="dialog" id="logout-dialog" aria-labelledby="logout-dialog-title">
+      <div class="dialog-header">
+        <h2 class="dialog-title h5 mb-0" id="logout-dialog-title">Log out</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p class="mb-0">Log out of OpenRead?</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Stay</button>
+        <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button class="btn-solid btn-styled theme-primary" type="submit">Log out</button>
+        </form>
+      </div>
+    </dialog>
+    <dialog class="dialog dialog-lg dialog-scrollable" id="book-dialog" aria-labelledby="book-dialog-title">
+      <div class="dialog-header">
+        <h2 class="dialog-title h5 mb-0" id="book-dialog-title">Book</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body" id="book-dialog-body"></div>
+    </dialog>
+    <script type="module" src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+    <script type="module" src="{% static 'js/messages.js' %}"></script>
+    <script type="module" src="{% static 'js/book-dialog.js' %}"></script>
+    <script src="{% static 'vendor/htmx.min.js' %}"></script>
+    <script src="{% static 'js/covers.js' %}"></script>
+    <script src="{% static 'js/busy.js' %}"></script>
+    {% block extra_body %}{% endblock %}
+  </body>
+</html>

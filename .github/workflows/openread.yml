@@ -1,0 +1,193 @@
+name: OpenRead — test, build and deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "accounts/**"
+      - "bookshelf/**"
+      - "catalogue/**"
+      - "common/**"
+      - "config/**"
+      - "messaging/**"
+      - "pages/**"
+      - "reflections/**"
+      - "suggestions/**"
+      - "tracks/**"
+      - "templates/**"
+      - "static/**"
+      - "tests/**"
+      - "docker/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/openread.yml"
+  pull_request:
+    paths:
+      - "accounts/**"
+      - "bookshelf/**"
+      - "catalogue/**"
+      - "common/**"
+      - "config/**"
+      - "messaging/**"
+      - "pages/**"
+      - "reflections/**"
+      - "suggestions/**"
+      - "tracks/**"
+      - "templates/**"
+      - "static/**"
+      - "tests/**"
+      - "docker/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/openread.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: sideprojectswebapps-aucvffd4gybxdka2.azurecr.io
+  APP_SERVICE: app-openread
+  RESOURCE_GROUP: app-openread_group
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: openread
+          POSTGRES_USER: openread
+          POSTGRES_PASSWORD: openread
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U openread"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      ENVIRONMENT: local
+      SECRET_KEY: ci-only-not-a-real-secret-key-32ch
+      POSTGRES_DB: openread
+      POSTGRES_USER: openread
+      POSTGRES_PASSWORD: openread
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Migrations
+        run: uv run python manage.py migrate --noinput
+      - name: Model changes all have migrations
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
+        run: uv run pytest
+      - name: The site answers
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run python manage.py runserver 127.0.0.1:8000 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health/ && break; sleep 1; done
+          for path in /health/ / /discover/ /accounts/login/; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:8000$path")
+            [ "$code" = "200" ] || { echo "::error::$path returned HTTP $code"; exit 1; }
+            echo "OK  $path → $code"
+          done
+
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: test
+    outputs:
+      image_tag: ${{ steps.vars.outputs.image_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Set short SHA
+        id: vars
+        shell: bash
+        run: echo "image_tag=${GITHUB_RUN_NUMBER}-${GITHUB_SHA::6}" >> "$GITHUB_OUTPUT"
+      - name: Login to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.AZURE_REGISTRY_USERNAME }}
+          password: ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+      - name: Build and push (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ env.REGISTRY }}/openread:${{ steps.vars.outputs.image_tag }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    concurrency:
+      group: openread-deploy
+      cancel-in-progress: false
+    env:
+      IMAGE_TAG: ${{ needs.build.outputs.image_tag }}
+    steps:
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Set IMAGE_TAG in App Service
+        run: |
+          az webapp config appsettings set \
+            --name "$APP_SERVICE" \
+            --resource-group "$RESOURCE_GROUP" \
+            --settings IMAGE_TAG="$IMAGE_TAG" DJANGO_SETTINGS_MODULE=config.settings.production
+      - name: Deploy new image to App Service
+        run: |
+          az webapp sitecontainers update \
+            --name "$APP_SERVICE" \
+            --resource-group "$RESOURCE_GROUP" \
+            --container-name main \
+            --image "$REGISTRY"/openread:"$IMAGE_TAG" \
+            --registry-username ${{ secrets.AZURE_REGISTRY_USERNAME }} \
+            --registry-password ${{ secrets.AZURE_REGISTRY_PASSWORD }}
+      - name: Smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://$(az webapp show --name "$APP_SERVICE" --resource-group "$RESOURCE_GROUP" --query defaultHostName -o tsv)"
+          TAG="$IMAGE_TAG"
+          echo "Waiting for $BASE/health/ to serve build $TAG…"
+          for i in $(seq 1 60); do
+            body=$(curl -fsS --max-time 10 "$BASE/health/" || true)
+            version=$(echo "$body" | jq -r .version 2>/dev/null || true)
+            if [ "$version" = "$TAG" ]; then
+              echo "New build is live: $body"
+              for path in / /discover/; do
+                code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$BASE$path")
+                [ "$code" = "200" ] || { echo "::error::Smoke test failed: $path returned HTTP $code"; exit 1; }
+                echo "OK  $path → $code"
+              done
+              echo "Smoke test passed — build $TAG is serving."
+              exit 0
+            fi
+            echo "Attempt $i/60: live version is '${version:-unreachable}', want '$TAG'. Retrying in 10s…"
+            sleep 10
+          done
+          echo "::error::Deployment never became healthy."
+          exit 1

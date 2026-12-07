@@ -1,0 +1,59 @@
+<div class="d-flex flex-column sm:flex-row gap-4 align-items-start">
+  <div class="quick-cover mx-auto sm:mx-0">
+    {% include "includes/cover.html" with src=book.cover title=book.title author=book.authors %}
+  </div>
+  <div class="flex-grow-1 min-w-0">
+    <h2 class="h3 fw-bold mb-1">{{ book.title }}</h2>
+    {% if original_title %}<p class="small fg-3 fst-italic mb-1">{{ original_title }}</p>{% endif %}
+    <p class="fs-lg mb-2">
+      {% for slug, name in book.author_links %}
+        <a href="{% url 'catalogue:author' slug %}">{{ name }}</a>{% if not forloop.last %}, {% endif %}
+      {% empty %}Unknown author{% endfor %}
+    </p>
+    <p class="small fg-3 mb-3">
+      {% if book.year %}{% if book.approximate %}c. {% endif %}{{ book.year }}{% endif %}
+      {% if span %} · {{ span }}{% endif %}
+      {% if book.difficulty %} · {{ book.difficulty|title }}{% endif %}
+      {% if book.categories %} · {{ book.categories|join:", " }}{% endif %}
+    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      {% include "includes/book_status.html" %}
+      {% include "includes/book_owned.html" %}
+    </div>
+    <a class="btn-text theme-primary" href="{{ book.work.get_absolute_url }}">Open its page{% include "includes/icon.html" with name="arrow-right" %}</a>
+  </div>
+</div>
+{% if tracks %}
+  <h3 class="h6 fw-bold mt-4">On {% if tracks|length == 1 %}a reading track{% else %}{{ tracks|length }} reading tracks{% endif %}</h3>
+  <ul class="list-unstyled mb-0">
+    {% for track in tracks %}
+      <li class="mb-1"><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% if more_by_author %}
+  <section class="mt-4">
+    <h3 class="h6 fw-bold">More by {{ book.authors }}</h3>
+    <div class="quick-strip d-flex gap-3 overflow-auto pb-2">
+      {% for card in more_by_author %}
+        <a class="quick-strip-book text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
+          {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
+          <span class="d-block small fw-medium text-truncate mt-1">{{ card.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% if similar %}
+  <section class="mt-4">
+    <h3 class="h6 fw-bold">Popular in {{ category_label }}</h3>
+    <div class="quick-strip d-flex gap-3 overflow-auto pb-2">
+      {% for card in similar %}
+        <a class="quick-strip-book text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
+          {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
+          <span class="d-block small fw-medium text-truncate mt-1">{{ card.title }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

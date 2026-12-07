@@ -1,0 +1,22 @@
+<nav class="mb-4" aria-label="Account setup">
+  <ol class="d-flex flex-wrap justify-content-center align-items-center gap-2 list-unstyled mb-2">
+    <li>
+      {% if step == "import" %}
+        <a class="text-decoration-none" href="{% url 'accounts:welcome' %}?edit=1">
+          <span class="badge theme-secondary">1</span> Your profile
+        </a>
+      {% else %}
+        <span class="fw-semibold"><span class="badge theme-primary">1</span> Your profile</span>
+      {% endif %}
+    </li>
+    <li class="fg-3" aria-hidden="true">→</li>
+    <li>
+      {% if step == "import" %}
+        <span class="fw-semibold"><span class="badge theme-primary">2</span> Import from Goodreads or The StoryGraph</span>
+      {% else %}
+        <span class="fg-2"><span class="badge theme-secondary">2</span> Import from Goodreads or The StoryGraph</span>
+      {% endif %}
+    </li>
+  </ol>
+  <p class="text-center small fg-3 mb-0">Both steps are optional. Skip either one, and finish them later from Settings.</p>
+</nav>

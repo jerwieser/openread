@@ -1,0 +1,79 @@
+<div class="reading-languages" data-reading-languages>
+  <input type="hidden" name="{{ name }}" value="{{ codes|join:"," }}">
+  {% if chosen %}
+    <ol class="list-group list-group-numbered mb-2">
+      {% for code, label in chosen %}
+        <li class="list-group-item d-flex align-items-center gap-2" data-code="{{ code }}">
+          <span class="me-auto">{{ label }}</span>
+          <button class="btn-text btn-sm" type="button" data-up>Up</button>
+          <button class="btn-text btn-sm" type="button" data-remove>Remove</button>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="small fg-3 mb-2">None chosen, so your browser's languages are used.</p>
+  {% endif %}
+  <select class="form-control" aria-label="Add a reading language" {% if field_id %}id="{{ field_id }}"{% endif %}>
+    <option value="">Add a language…</option>
+    {% for code, label in remaining %}
+      <option value="{{ code }}">{{ label }}</option>
+    {% endfor %}
+  </select>
+</div>
+<script>
+  document.querySelectorAll("[data-reading-languages]").forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const hidden = root.querySelector("input[type=hidden]");
+    const select = root.querySelector("select");
+    const sync = () => {
+      const codes = [...root.querySelectorAll("[data-code]")].map((item) => item.dataset.code);
+      hidden.value = codes.join(",");
+    };
+    const list = () => {
+      let items = root.querySelector("ol");
+      if (!items) {
+        root.querySelector("p")?.remove();
+        items = document.createElement("ol");
+        items.className = "list-group list-group-numbered mb-2";
+        root.insertBefore(items, select);
+      }
+      return items;
+    };
+    select.addEventListener("change", () => {
+      const code = select.value;
+      if (!code) return;
+      const option = select.selectedOptions[0];
+      const item = document.createElement("li");
+      item.className = "list-group-item d-flex align-items-center gap-2";
+      item.dataset.code = code;
+      item.innerHTML = '<span class="me-auto"></span><button class="btn-text btn-sm" type="button" data-up>Up</button><button class="btn-text btn-sm" type="button" data-remove>Remove</button>';
+      item.querySelector("span").textContent = option.textContent;
+      list().appendChild(item);
+      option.remove();
+      select.value = "";
+      sync();
+    });
+    root.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button || !root.contains(button)) return;
+      const item = button.closest("[data-code]");
+      if (!item) return;
+      if (button.dataset.up) {
+        const previous = item.previousElementSibling;
+        if (previous) item.parentNode.insertBefore(item, previous);
+      }
+      if (button.dataset.remove) {
+        const option = document.createElement("option");
+        option.value = item.dataset.code;
+        option.textContent = item.querySelector("span").textContent;
+        const options = [...select.options].slice(1);
+        const spot = options.find((choice) => choice.textContent.localeCompare(option.textContent) > 0);
+        select.insertBefore(option, spot || null);
+        item.remove();
+        if (!root.querySelector("[data-code]")) root.querySelector("ol")?.remove();
+      }
+      sync();
+    });
+  });
+</script>

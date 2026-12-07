@@ -1,0 +1,461 @@
+import pytest
+from django.urls import reverse
+
+from bookshelf.models import Reading
+from messaging.models import Message
+from suggestions.models import Suggestion
+from tracks.models import TrackFollow
+from tracks.services import track_create
+
+pytestmark = pytest.mark.django_db
+
+
+def test_provider_sign_in_says_it_is_not_configured(client):
+    page = client.get(reverse("account_login")).content.decode()
+    assert "Continue with Google" not in page
+    assert "Continue with Facebook" not in page
+    response = client.post(
+        reverse("accounts:provider_unavailable", args=["google"]),
+        {"next": reverse("account_login")},
+    )
+    assert response.status_code == 302
+    follow = client.get(response["Location"]).content.decode()
+    assert "Signing in with Google is not configured." in follow
+
+    signup = client.get(reverse("account_signup")).content.decode()
+    assert "Sign up with Facebook" not in signup
+
+
+def test_home_and_health(client):
+    assert client.get(reverse("home")).status_code == 200
+    health = client.get(reverse("health"))
+    assert health.status_code == 200
+    assert health.json()["status"] == "ok"
+
+
+def test_signup_creates_a_reader_and_a_welcome(client):
+    response = client.post(
+        reverse("account_signup"),
+        {
+            "email": "new@example.com",
+            "password1": "OpenRead-test-pass-91",
+            "password2": "OpenRead-test-pass-91",
+        },
+    )
+    assert response.status_code == 302
+    assert response.url == reverse("accounts:welcome")
+    from accounts.models import User
+
+    user = User.objects.get(email="new@example.com")
+    assert user.name == "new"
+    assert user.handle
+    assert user.welcome == user.Welcome.PROFILE
+    assert Message.objects.filter(recipient=user, sender__isnull=True).exists()
+
+
+def test_reading_status_and_track_advance(reader_client, reader, book, another_book):
+    track = track_create(owner=None, title="Two books", description="A pair.", works=[book, another_book])
+    reader_client.post(reverse("tracks:follow", args=[track.slug]), {"state": "following"})
+    assert Reading.objects.get(user=reader, work=book).status == Reading.Status.WANT
+
+    reader_client.post(reverse("bookshelf:status", args=[book.slug]), {"status": "finished"})
+    assert Reading.objects.get(user=reader, work=another_book).status == Reading.Status.WANT
+
+    reader_client.post(reverse("bookshelf:status", args=[another_book.slug]), {"status": "finished"})
+    follow = TrackFollow.objects.get(user=reader, track=track)
+    assert follow.state == TrackFollow.State.COMPLETED
+
+
+def test_skip_moves_the_track_on(reader_client, reader, book, another_book):
+    track = track_create(owner=None, title="Skip one", description="", works=[book, another_book])
+    reader_client.post(reverse("tracks:follow", args=[track.slug]), {"state": "following"})
+    reader_client.post(reverse("tracks:skip", args=[track.slug, book.slug]), {"reason": "know-it"})
+    assert Reading.objects.get(user=reader, work=another_book).status == Reading.Status.WANT
+
+
+def test_only_the_owner_edits_a_track(reader_client, other, book):
+    track = track_create(owner=other, title="Grace's list", description="", works=[book])
+    response = reader_client.get(reverse("tracks:edit", args=[track.slug]))
+    assert response.status_code == 404
+
+
+def _with_cover(work, url="https://covers.example/book.jpg"):
+    from catalogue.models import Edition
+
+    Edition.objects.create(expression=work.expressions.get(is_original=True), cover_source=url)
+
+
+def _with_edition(work, isbn):
+    from catalogue.models import Edition
+
+    Edition.objects.create(
+        expression=work.expressions.get(is_original=True), isbn=isbn, publisher="Penguin", year=work.year
+    )
+
+
+def test_a_book_needs_an_edition(client):
+    from catalogue.services import work_create
+
+    cover_only = work_create(title="Persuasion", author_name="Jane Austen", year=1817)
+    _with_cover(cover_only)
+    published = work_create(title="Emma", author_name="Jane Austen", year=1815)
+    _with_cover(published)
+    _with_edition(published, "9780141439587")
+
+    page = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true").content.decode()
+    assert "Emma" in page
+    assert "Persuasion" not in page
+
+
+def test_books_follow_the_reading_language(client, reader):
+    from catalogue.services import work_create
+
+    pride = work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813)
+    _with_cover(pride)
+    _with_edition(pride, "9780141439518")
+    turkish = work_create(title="Aşk mı ve gurur mu", author_name="Jane Austen", year=1813, language="tr")
+    _with_cover(turkish)
+    _with_edition(turkish, "9789754580001")
+    work_create(title="Sense and Sensibility", author_name="Jane Austen", year=1811)
+
+    english = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
+    page = english.content.decode()
+    assert "Pride and Prejudice" in page
+    assert "Sense and Sensibility" not in page
+    assert "Aşk mı ve gurur mu" not in page
+
+    reader.reading_languages = ["tr"]
+    reader.save(update_fields=["reading_languages"])
+    client.force_login(reader)
+    turkish = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true")
+    assert "Aşk mı ve gurur mu" in turkish.content.decode()
+    assert "Pride and Prejudice" not in turkish.content.decode()
+
+
+def test_reading_languages_are_a_dropdown(reader_client, reader):
+    page = reader_client.get(reverse("accounts:settings"))
+    assert b"Add a language" in page.content
+    assert b"Turkish" in page.content
+    assert b"Languages you speak" not in page.content
+    reader_client.post(reverse("accounts:settings"), {"name": "Ada Lovelace", "reading_languages": "tr,en"})
+    reader.refresh_from_db()
+    assert reader.reading_languages == ["tr", "en"]
+
+
+def test_search_finds_a_title(client, book):
+    _with_cover(book, "https://covers.example/pride.jpg")
+    _with_edition(book, "9780141439518")
+    page = client.get(reverse("discover"), {"view": "books", "q": "pride"})
+    assert page.status_code == 200
+    assert b"Loading books" in page.content
+    assert b"Pride and Prejudice" not in page.content
+
+    found = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert found.status_code == 200
+    assert b"Pride and Prejudice" in found.content
+    assert b"cover-fallback" in found.content
+    assert b"AUSTEN" not in found.content
+    assert b"Austen" in found.content
+
+    other = client.get(
+        reverse("discover"),
+        {"view": "books", "q": "pride", "category": "history"},
+        HTTP_HX_REQUEST="true",
+    )
+    assert other.status_code == 200
+    assert b"Pride and Prejudice" not in other.content
+    assert b"No books match that." in other.content
+
+
+def test_a_track_page_is_a_shelf_and_a_path(client, book):
+    track = track_create(owner=None, title="The Tour", description="A race.", works=[book])
+    track.tagline = "Three weeks"
+    track.tags = ["cycling"]
+    track.save(update_fields=["tagline", "tags"])
+    stop = track.stops.get()
+    stop.note = "Kilometre by kilometre."
+    stop.save(update_fields=["note"])
+
+    page = client.get(reverse("tracks:detail", args=[track.slug]))
+    body = page.content.decode()
+    assert page.status_code == 200
+    assert "Start this track" in body
+    assert "Save for later" in body
+    assert "track-path" in body
+    assert "Pride and Prejudice" in body
+    assert "Kilometre by kilometre." in body
+    assert "cycling" in body
+
+
+def test_tracks_load_after_the_page(client):
+    from tracks.services import track_create
+
+    for number in range(1, 14):
+        track_create(owner=None, title=f"Track {number:02d}", description="A subject.", works=[])
+
+    page = client.get(reverse("discover"))
+    assert b"Loading tracks" in page.content
+    assert b"Track 01" not in page.content
+
+    first = client.get(reverse("discover"), HTTP_HX_REQUEST="true")
+    body = first.content.decode()
+    assert "Track 01" in body
+    assert "Track 12" in body
+    assert "Track 13" not in body
+    assert "Loading more tracks" in body
+
+    second = client.get(reverse("discover"), {"page": 2}, HTTP_HX_REQUEST="true")
+    later = second.content.decode()
+    assert "Track 13" in later
+    assert "Track 01" not in later
+    assert "Loading more tracks" not in later
+
+
+def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
+    page = client.get(reverse("discover")).content.decode()
+    assert "Discover" in page
+    assert "Tracks" in page
+    assert "Books" in page
+    assert "Loading tracks" in page
+
+    detail = client.get(reverse("catalogue:book", args=[book.slug])).content.decode()
+    assert "First published 1813" in detail
+    assert "Languages and editions" in detail
+    assert "Want to read" in detail
+
+    quick = client.get(reverse("catalogue:quick", args=[book.slug])).content.decode()
+    assert "Open its page" in quick
+    assert "Pride and Prejudice" in quick
+
+
+def test_readers_stack_as_avatars(client, book, reader, other):
+    Reading.objects.create(user=reader, work=book, status=Reading.Status.READING)
+    Reading.objects.create(user=other, work=book, status=Reading.Status.FINISHED)
+    page = client.get(reverse("catalogue:book", args=[book.slug])).content.decode()
+    assert "avatar-stack" in page
+    assert "AL" in page
+    assert "GH" in page
+    assert reader.get_absolute_url() in page
+    assert other.get_absolute_url() in page
+
+
+def test_the_quick_look_suggests_other_books(client):
+    from catalogue.services import work_create
+
+    pride = work_create(title="Pride and Prejudice", author_name="Jane Austen", year=1813, categories=["classics"])
+    emma = work_create(title="Emma", author_name="Jane Austen", year=1815, categories=["classics"])
+    dickens = work_create(title="Great Expectations", author_name="Charles Dickens", year=1861, categories=["classics"])
+    for work, isbn in ((pride, "9780141439518"), (emma, "9780141439587"), (dickens, "9780141439563")):
+        _with_cover(work)
+        _with_edition(work, isbn)
+
+    page = client.get(reverse("catalogue:quick", args=[pride.slug])).content.decode()
+    assert "More by Jane Austen" in page
+    assert "Emma" in page
+    assert "Popular in Classics" in page
+    assert "Great Expectations" in page
+
+    books = client.get(reverse("discover"), {"view": "books"}).content.decode()
+    assert "A title or an author" in books
+    tracks = client.get(reverse("discover")).content.decode()
+    assert "A subject, a book or an author" in tracks
+    assert "discover-search-key" in tracks
+
+
+def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
+    page = reader_client.get(reverse("bookshelf:index")).content.decode()
+    assert "Reading now" in page
+    assert "Want to read" in page
+    assert "Nothing in progress" in page
+    assert ">Import<" not in page
+    assert ">Shelf<" in page
+    assert "Bookshelf" not in page
+
+    finished = reader_client.get(
+        reverse("bookshelf:index"),
+        {"shelf": "finished"},
+        HTTP_HX_REQUEST="true",
+        HTTP_HX_TARGET="bookshelf-body",
+    )
+    body = finished.content.decode()
+    assert "You haven't finished a book here yet." in body
+    assert "Bookshelf" not in body
+    assert 'href="?shelf=finished"' in body
+
+
+def test_track_search_keeps_every_chosen_tag(client, book):
+    from tracks.services import track_create
+
+    both = track_create(owner=None, title="The peloton", description="July.", works=[book])
+    only = track_create(owner=None, title="A bicycle", description="One tag.", works=[])
+    both.tags = ["cycling", "france", "sport"]
+    only.tags = ["cycling"]
+    both.save(update_fields=["tags"])
+    only.save(update_fields=["tags"])
+    page = client.get(reverse("discover"), {"tags": "cycling,france"}, HTTP_HX_REQUEST="true").content.decode()
+    assert both.title in page
+    assert only.title not in page
+    assert "sport" in page
+
+    by_book = client.get(reverse("discover"), {"q": "Pride"}, HTTP_HX_REQUEST="true")
+    assert by_book.status_code == 200
+    assert both.title in by_book.content.decode()
+    assert only.title not in by_book.content.decode()
+
+
+def test_reflections_are_not_on_the_site(reader_client, book):
+    missing = reader_client.get("/reflections/")
+    assert missing.status_code == 404
+    page = reader_client.get(reverse("catalogue:book", args=[book.slug]))
+    assert b"Write a reflection" not in page.content
+    assert b"Reflections" not in page.content
+
+
+def test_message_between_readers(reader_client, reader, other):
+    response = reader_client.post(
+        reverse("messaging:thread", args=[other.handle]),
+        {"body": "What did you make of the first line?"},
+    )
+    assert response.status_code == 200
+    assert Message.objects.filter(sender=reader, recipient=other).exists()
+    inbox = reader_client.get(reverse("messaging:inbox"))
+    assert other.name.encode() in inbox.content
+
+    other_client = reader_client
+    other_client.force_login(other)
+    discover = other_client.get(reverse("discover"))
+    assert b"avatar-status status-message" in discover.content
+    assert b"New message" in discover.content
+
+
+def test_suggestion_becomes_a_book(reader_client, client, admin_reader):
+    reader_client.post(
+        reverse("suggestions:suggest"),
+        {
+            "title": "Middlemarch",
+            "author": "George Eliot",
+            "year": "1871",
+            "difficulty": "demanding",
+            "note": "A town, closely watched.",
+            "url": "",
+            "ol_work": "",
+        },
+    )
+    suggestion = Suggestion.objects.get()
+    assert suggestion.status == Suggestion.Status.PENDING
+    client.force_login(admin_reader)
+    client.post(
+        reverse("suggestions:decide", args=[suggestion.pk]),
+        {"status": "approved", "reason": "", "difficulty": "demanding"},
+    )
+    suggestion.refresh_from_db()
+    assert suggestion.status == Suggestion.Status.APPROVED
+    assert suggestion.work_id is not None
+
+
+def test_import_matches_a_title(reader_client, reader, book):
+    csv = "Title,Author,Exclusive Shelf\nPride and Prejudice,Jane Austen,read\nMissing Book,Nobody,to-read\n"
+    chooser = reader_client.get(reverse("bookshelf:import"))
+    assert b"Goodreads" in chooser.content
+    assert b"The StoryGraph" in chooser.content
+    response = reader_client.post(reverse("bookshelf:import"), {"source": "goodreads", "export": _file(csv)})
+    assert response.status_code == 200
+    assert b"Pride and Prejudice" in response.content
+    reader_client.post(reverse("bookshelf:import"), {"confirm": "1"})
+    assert Reading.objects.get(user=reader, work=book).status == Reading.Status.FINISHED
+
+    storygraph = "Title,Authors,Read Status\nPride and Prejudice,Jane Austen,read\n"
+    wrong = reader_client.post(reverse("bookshelf:import"), {"source": "storygraph", "export": _file(csv)})
+    assert wrong.status_code == 302
+    story = reader_client.post(reverse("bookshelf:import"), {"source": "storygraph", "export": _file(storygraph)})
+    assert b"Pride and Prejudice" in story.content
+
+
+def test_signup_can_skip_the_profile_and_the_import(client, reader):
+    reader.welcome = reader.Welcome.PROFILE
+    reader.save(update_fields=["welcome"])
+    client.force_login(reader)
+    page = client.get(reverse("accounts:welcome"))
+    body = page.content.decode()
+    assert "Set up your account" in body
+    assert "Your profile" in body
+    assert "Import from Goodreads or The StoryGraph" in body
+    assert "Languages you speak" not in body
+    imported = client.get(reverse("accounts:welcome_import"))
+    # still on the profile step until they continue
+    assert imported.url == reverse("accounts:welcome")
+    skipped = client.post(reverse("accounts:welcome"), {"skip": "1"})
+    assert skipped.url == reverse("accounts:welcome_import")
+    step = client.get(skipped.url).content.decode()
+    assert "Goodreads" in step
+    assert "The StoryGraph" in step
+    assert "Import from Goodreads or The StoryGraph" in step
+    reader.refresh_from_db()
+    assert reader.welcome == reader.Welcome.IMPORT
+    done = client.post(reverse("accounts:welcome_import"), {"skip": "1"})
+    assert done.url == reverse("discover")
+    reader.refresh_from_db()
+    assert reader.welcome == reader.Welcome.DONE
+
+
+def test_a_profile_reads_like_the_public_page(reader_client, reader, other):
+    mine = reader_client.get(reader.get_absolute_url()).content.decode()
+    assert "Edit your profile" in mine
+    assert "0 books read" in mine
+    assert "No bio yet" in mine
+    theirs = reader_client.get(other.get_absolute_url()).content.decode()
+    assert "Ask Grace a question" in theirs
+    assert "hasn't written a bio yet" in theirs
+
+
+def test_open_library_offers_books_that_are_not_stored(client, book, monkeypatch):
+    book.ol_work = "OL1W"
+    book.other_ol_works = ["OL9W"]
+    book.save(update_fields=["ol_work", "other_ol_works"])
+
+    def fake(url, params=None, timeout=20):
+        return {
+            "docs": [
+                {"key": "/works/OL1W", "title": "Already here", "author_name": ["Ann"]},
+                {"key": "/works/OL9W", "title": "Also here", "author_name": ["Ann"]},
+                {
+                    "key": "/works/OL2W",
+                    "title": "Not here yet",
+                    "author_name": ["Bea"],
+                    "first_publish_year": 1999,
+                    "cover_i": 5,
+                    "edition_count": 2,
+                },
+            ]
+        }
+
+    monkeypatch.setattr("catalogue.elsewhere.get_json", fake)
+    page = client.get(reverse("catalogue:open_library"), {"q": "pride"})
+    assert b"Not here yet" in page.content
+    assert b"Already here" not in page.content
+    assert b"Also here" not in page.content
+    discover = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert b"Not on OpenRead yet? Add it from Open Library" in discover.content
+    assert b"the open catalogue of the world's books." in discover.content
+
+
+def test_adding_from_open_library_puts_it_on_the_shelf(reader_client, reader, monkeypatch):
+    from catalogue.models import Work
+
+    monkeypatch.setattr("catalogue.elsewhere.get_json", lambda url, params=None, timeout=20: {"docs": []})
+    response = reader_client.post(
+        reverse("catalogue:open_library_add"),
+        {"ol": "OL2W", "title": "Not here yet", "author": "Bea", "year": "1999", "cover": "5", "q": "pride"},
+    )
+    work = Work.objects.get(ol_work="OL2W")
+    assert work.source == Work.Source.OPENLIBRARY
+    assert work.expressions.get(is_original=True).editions.get().cover_source.endswith("/5-L.jpg")
+    assert Reading.objects.get(user=reader, work=work).status == Reading.Status.WANT
+    assert b"is on OpenRead now" in response.content
+    assert b"Not here yet" in response.content
+
+
+def _file(text: str):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    return SimpleUploadedFile("export.csv", text.encode(), content_type="text/csv")

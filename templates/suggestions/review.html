@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Review suggestions · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <h1 class="h3 mb-3">Review suggestions</h1>
+    {% for item in waiting %}
+      <article class="card card-body mb-3">
+        <h2 class="h5 mb-1">{{ item.suggestion.title }}</h2>
+        <p class="mb-1">{{ item.suggestion.author }}{% if item.suggestion.year %} · {{ item.suggestion.year }}{% endif %}</p>
+        <p class="small fg-3 mb-2">From {{ item.suggestion.user.name }} · {{ item.suggestion.get_difficulty_display }}</p>
+        {% if item.suggestion.note %}<p>{{ item.suggestion.note }}</p>{% endif %}
+        {% if item.suggestion.url %}<p><a href="{{ item.suggestion.url }}">{{ item.suggestion.url }}</a></p>{% endif %}
+        {% if item.duplicate %}
+          <p class="mb-2">Already in the catalogue: <a href="{{ item.duplicate.get_absolute_url }}">{{ item.duplicate.slug }}</a>. Approving will use that book.</p>
+        {% endif %}
+        <form method="post" action="{% url 'suggestions:decide' item.suggestion.pk %}">
+          {% csrf_token %}
+          {% include "includes/fields.html" with form=item.form %}
+          <button class="btn-solid btn-styled theme-primary" type="submit">Save decision</button>
+        </form>
+      </article>
+    {% empty %}
+      <p>Nothing waiting.</p>
+    {% endfor %}
+    {% if decided %}
+      <h2 class="h5 mt-4">Recent decisions</h2>
+      <ul>
+        {% for suggestion in decided %}
+          <li>{{ suggestion.title }} · {{ suggestion.get_status_display }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endblock %}

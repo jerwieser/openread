@@ -1,45 +1,54 @@
-<img src="frontend/public/logo-light.png" alt="OpenRead icon" width="96">
+<img src="static/img/logo.png" alt="OpenRead icon" width="96">
 
 # OpenRead
 
-The right books, in the right order. Pick a subject, follow a reading track of books through it one at a time, and talk to readers who have read them. OpenRead is an alternative for Goodreads. No ads, no commercial incentive. Just a free easy-to-use web-application.
+The right books, in the right order. Pick a subject, follow a reading track of books through it one at a time, and talk to readers who have read them. OpenRead is an alternative to Goodreads. No ads, no commercial incentive.
 
 Live at [openread.cloud](https://www.openread.cloud).
 
 ## Features
 
 - **Reading tracks**: a handful of books, in order, that take you into one subject.
-- **Your bookshelf**: what you want to read, are reading and have finished.
-- **Readers**: see who has read a book, ask them about it, and write reflections.
+- **Your shelf**: what you want to read, are reading, and have finished, and the tracks you keep.
+- **Readers**: see who has read a book and ask them about it.
 - **Your own tracks**: put books in your own order and share them with a link.
 
 ## Built with
 
-- `frontend/`: the site, in React and Vite
-- `backend/`: the API, in FastAPI and SQLModel
-- `db/`: PostgreSQL migrations, with Alembic
+Django 6.1, HTML, HTMX, Bootstrap 6, django-allauth, and PostgreSQL. The app is one Django project:
+
+- `config/` settings, split into base, local, production, and test
+- one app per part of the site (`accounts`, `catalogue`, `tracks`, `bookshelf`, `reflections`, `messaging`, `suggestions`)
+- writes go through service functions, reads through selectors, and views stay thin
+- `templates/` and `static/` are the pages
+
+The previous React client is in `archive/frontend`. It is kept for reference and is not built or served.
+
+Pictures go to disk locally and to Azure Blob Storage in production. Mail is printed in the logs locally and sent with Azure Communication Services in production.
 
 ## Getting started
 
 You need [Docker](https://docs.docker.com/get-docker/) and `make`.
 
+`make up` migrates on startup. If Postgres already has the previous OpenRead tables, that migration keeps them: the catalogue, shelves, tracks, reflections, messages and suggestions. Reader accounts stay too, because those rows point at them, and an existing password still signs in.
+
 ```bash
 make up
 ```
 
-- The site: http://localhost:5173
-- The API docs: http://localhost:8000/docs
+On a brand-new database there is nothing to read until you seed it or sign up and suggest books:
 
-A new local database is empty, so sign up to get an account. Emails aren't sent locally: they're
-printed in the logs (`make logs`), confirmation link included.
+```bash
+make seed
+```
 
-Run `make help` to see all the commands. `make test` runs the tests, which also need
-[uv](https://docs.astral.sh/uv/).
+The site is at http://localhost:8000. Emails aren't sent locally: they're printed in the logs (`make logs`), confirmation link included.
+
+Run `make help` for the other commands. `make test` runs the tests, which also need [uv](https://docs.astral.sh/uv/) and a local Postgres (the one `make up` publishes on port 5432).
 
 ## Contributing
 
-Issues and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and
-report security problems as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and report security problems as described in [SECURITY.md](docs/SECURITY.md).
 
 ## License
 

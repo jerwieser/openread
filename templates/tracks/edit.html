@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ track.title }} · OpenRead{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row g-4">
+      <div class="lg:col-7">
+        <div class="card card-body">
+          <h1 class="h3">Edit track</h1>
+          <form method="post">
+            {% csrf_token %}
+            {% include "includes/fields.html" %}
+            <ol id="stop-list" class="list-unstyled">
+              {% for card in books %}
+                <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom" data-slug="{{ card.slug }}">
+                  <span><strong>{{ card.title }}</strong> <span class="fg-3 small">{{ card.authors }}</span></span>
+                  <span class="text-nowrap">
+                    <button class="btn-subtle theme-secondary btn-sm" type="button" data-move="up">Up</button>
+                    <button class="btn-subtle theme-secondary btn-sm" type="button" data-move="down">Down</button>
+                    <button class="btn-subtle theme-danger btn-sm" type="button" data-remove>Remove</button>
+                  </span>
+                </li>
+              {% endfor %}
+            </ol>
+            <button class="btn-solid btn-styled theme-primary" type="submit">Save track</button>
+          </form>
+          <form class="mt-3" method="post" action="{% url 'tracks:delete' track.slug %}" onsubmit="return confirm('Delete this track?');">
+            {% csrf_token %}
+            <button class="btn-text theme-danger" type="submit">Delete track</button>
+          </form>
+        </div>
+      </div>
+      <div class="lg:col-5">
+        <div class="card card-body">
+          <h2 class="h5">Add a book</h2>
+          <label class="visually-hidden" for="book-query">Search books</label>
+          <input class="form-control" id="book-query" type="search" name="q" placeholder="Title or author"
+                 hx-get="{% url 'tracks:search' %}" hx-trigger="keyup changed delay:300ms" hx-target="#picker">
+          <div id="picker" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_body %}
+  <script>
+    const list = document.getElementById("stop-list");
+    const field = document.getElementById("id_slugs");
+    function sync() {
+      field.value = [...list.querySelectorAll("[data-slug]")].map((item) => item.dataset.slug).join(",");
+    }
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const item = button.closest("[data-slug]");
+      if (!item) return;
+      if (button.hasAttribute("data-remove")) item.remove();
+      if (button.dataset.move === "up" && item.previousElementSibling) {
+        item.parentNode.insertBefore(item, item.previousElementSibling);
+      }
+      if (button.dataset.move === "down" && item.nextElementSibling) {
+        item.parentNode.insertBefore(item.nextElementSibling, item);
+      }
+      sync();
+    });
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest(".add-book");
+      if (!button) return;
+      const slug = button.dataset.slug;
+      if (list.querySelector(`[data-slug="${CSS.escape(slug)}"]`)) return;
+      const item = document.createElement("li");
+      item.className = "d-flex justify-content-between align-items-center gap-2 py-2 border-bottom";
+      item.dataset.slug = slug;
+      const title = document.createElement("strong");
+      title.textContent = button.dataset.title;
+      const authors = document.createElement("span");
+      authors.className = "fg-3 small";
+      authors.textContent = " " + button.dataset.authors;
+      const label = document.createElement("span");
+      label.append(title, authors);
+      const controls = document.createElement("span");
+      controls.className = "text-nowrap";
+      controls.innerHTML = '<button class="btn-subtle theme-secondary btn-sm" type="button" data-move="up">Up</button> <button class="btn-subtle theme-secondary btn-sm" type="button" data-move="down">Down</button> <button class="btn-subtle theme-danger btn-sm" type="button" data-remove>Remove</button>';
+      item.append(label, controls);
+      list.append(item);
+      sync();
+    });
+  </script>
+{% endblock %}

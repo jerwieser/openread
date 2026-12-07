@@ -1,9 +1,8 @@
 envs/.env.local
 envs/.env.prod
-frontend/node_modules
-frontend/dist
 media/
 data/
+staticfiles/
 .venv
 __pycache__
 .ruff_cache

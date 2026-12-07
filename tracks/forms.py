@@ -1,0 +1,61 @@
+from django import forms
+
+from accounts.forms import style_fields
+from tracks.models import TrackFollow, TrackSkip
+
+
+class TrackForm(forms.Form):
+    title = forms.CharField(max_length=120)
+    description = forms.CharField(
+        max_length=600,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 4}),
+    )
+    slugs = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        style_fields(self)
+
+    def clean_title(self) -> str:
+        title = self.cleaned_data["title"].strip()
+        if not title:
+            raise forms.ValidationError("Give the track a title.")
+        return title
+
+    def clean_description(self) -> str:
+        return self.cleaned_data["description"].strip()
+
+    def clean_slugs(self) -> list[str]:
+        slugs = []
+        for part in self.cleaned_data["slugs"].split(","):
+            slug = part.strip()
+            if slug and slug not in slugs:
+                slugs.append(slug)
+        if len(slugs) > 100:
+            raise forms.ValidationError("A track can hold at most 100 books.")
+        return slugs
+
+
+class FollowForm(forms.Form):
+    state = forms.CharField(required=False)
+
+    def clean_state(self) -> str | None:
+        value = self.cleaned_data["state"].strip()
+        if not value:
+            return None
+        if value not in TrackFollow.State.values:
+            raise forms.ValidationError("Choose what to do with this track.")
+        return value
+
+
+class SkipForm(forms.Form):
+    reason = forms.CharField(required=False)
+
+    def clean_reason(self) -> str | None:
+        value = self.cleaned_data["reason"].strip()
+        if not value:
+            return None
+        if value not in TrackSkip.Reason.values:
+            raise forms.ValidationError("Choose a reason.")
+        return value

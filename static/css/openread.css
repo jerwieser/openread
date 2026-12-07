@@ -1,0 +1,776 @@
+/* The few rules Bootstrap doesn't cover. Everything else is stock Bootstrap 6. */
+
+.navbar {
+  --bs-navbar-min-height: 0;
+  --bs-navbar-brand-padding-y: 0;
+  --bs-navbar-nav-link-padding-x: .5rem;
+}
+
+.navbar > .container-fluid {
+  justify-content: flex-start;
+}
+
+.discover-chip-count {
+  margin-left: 0.35rem;
+  color: #6c757d;
+  font-weight: 500;
+}
+
+.tag-more summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.tag-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.navbar-brand {
+  line-height: 1.2;
+}
+
+/* A new message is the red status dot, drawn as a circle. */
+.avatar-status.status-message {
+  background-color: var(--bs-red-500);
+  border-radius: 50%;
+}
+
+fieldset > div:has(> div > label > input[type="checkbox"]) {
+  display: grid;
+  gap: 0.35rem;
+}
+
+fieldset > div:has(> div > label > input[type="checkbox"]) label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (width < 768px) {
+  .navbar-brand {
+    margin-inline-end: 0;
+  }
+
+  .navbar-toggler {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: 0.15rem;
+  }
+}
+
+.navbar-nav {
+  --bs-nav-gap: 0;
+  --bs-nav-link-padding-y: .125rem;
+  --bs-nav-link-border-width: 0;
+}
+
+.navbar .avatar {
+  --bs-avatar-size: 30px;
+}
+
+footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+footer a:hover {
+  text-decoration: underline;
+}
+
+footer .footer-brand,
+footer .footer-brand:hover {
+  color: var(--bs-fg-body);
+  text-decoration: none;
+}
+
+.discover-search {
+  position: relative;
+  max-width: 36rem;
+}
+
+.discover-search .form-control {
+  height: 3rem;
+  border-radius: 50rem;
+  padding-left: 2.75rem;
+  padding-right: 2.75rem;
+  border-color: #dee2e6;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(33, 37, 41, 0.06);
+}
+
+.discover-search .form-control:focus {
+  border-color: #212529;
+  box-shadow: 0 0 0 0.2rem rgba(33, 37, 41, 0.12);
+}
+
+.discover-search input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.discover-search-icon {
+  position: absolute;
+  z-index: 2;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6c757d;
+  pointer-events: none;
+}
+
+.discover-search-key {
+  position: absolute;
+  z-index: 2;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  background: #f8f9fa;
+  color: #6c757d;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.discover-search.is-filled .discover-search-key {
+  display: none;
+}
+
+.quick-cover {
+  width: 9.5rem;
+  flex: 0 0 auto;
+}
+
+.quick-strip {
+  scrollbar-width: thin;
+}
+
+.quick-strip-book {
+  width: 5.5rem;
+  flex: 0 0 auto;
+  color: var(--bs-fg-body);
+}
+
+.quick-strip-book:hover {
+  color: var(--bs-fg-body);
+}
+
+.discover-elsewhere {
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-xl, 1rem);
+  padding: 1.25rem 1.5rem;
+}
+
+.discover-switch {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid #dee2e6;
+  border-radius: 50rem;
+  background: #fff;
+}
+
+.discover-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 50rem;
+  color: #212529;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.discover-switch a.is-active {
+  background: var(--bs-primary-bg);
+  color: var(--bs-primary-contrast);
+}
+
+.discover-switch .count {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 50rem;
+  background: #e9ecef;
+  color: #212529;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.discover-switch a.is-active .count {
+  background: #fff;
+  color: var(--bs-primary-bg);
+}
+
+.book-page {
+  max-width: 52rem;
+}
+
+.book-hero-cover {
+  width: 11rem;
+}
+
+.book-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.book-author {
+  color: inherit;
+}
+
+.book-author:hover {
+  text-decoration: underline;
+}
+
+.edition-list .list-group-item {
+  padding-block: 0.5rem;
+}
+
+.edition-original {
+  background: #e7f1ff;
+  color: #0a58ca;
+  font-weight: 500;
+}
+
+.edition-count summary,
+.edition-more summary {
+  cursor: pointer;
+  color: var(--bs-link-color);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.edition-count summary::-webkit-details-marker,
+.edition-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.edition-more-open {
+  display: none;
+}
+
+.edition-more[open] .edition-more-closed {
+  display: none;
+}
+
+.edition-more[open] .edition-more-open {
+  display: inline;
+}
+
+.navbar.sticky-top {
+  z-index: 1090;
+}
+
+#flash {
+  position: fixed;
+  z-index: 1080;
+  top: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  pointer-events: none;
+}
+
+body:has(> .navbar) #flash {
+  top: 4.25rem;
+}
+
+#flash .alert {
+  width: 100%;
+  pointer-events: auto;
+  margin: 0;
+  box-shadow: var(--bs-box-shadow);
+}
+
+/* Avatars take the same top-to-bottom wash as a styled button. */
+.avatar {
+  background-image: linear-gradient(to bottom, #ffffff20, #00000013);
+  box-shadow: 0 1px 2px #00000026, inset 0 1px 0 #ffffff1a;
+}
+
+.avatar-stack .avatar {
+  box-shadow: none;
+}
+
+/* Bootstrap's ratios are 1:1, 4:3 and 16:9. A book cover is 2:3. */
+.cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--bs-bg-3);
+  color: var(--bs-fg-1);
+  border: 1px solid var(--bs-border-color);
+}
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.cover.is-loaded img {
+  opacity: 1;
+  transition: opacity 0.2s ease-in;
+}
+
+.cover > .cover-spinner {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bs-fg-3);
+}
+
+.cover.is-loaded .cover-spinner,
+.cover.is-missing .cover-spinner {
+  display: none;
+}
+
+/* A book with no picture (or one that failed) is a white title page with a dark spine. */
+.cover-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  color: var(--bs-black);
+  container-type: inline-size;
+}
+
+.cover:not(:has(img)) .cover-fallback,
+.cover.is-missing .cover-fallback {
+  display: flex;
+}
+
+.cover-fallback-spine {
+  width: 7%;
+  min-width: 4px;
+  background: var(--bs-black);
+  flex-shrink: 0;
+}
+
+.cover-fallback-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.55rem;
+}
+
+.cover-fallback-rule {
+  width: clamp(0.8rem, 18cqi, 2rem);
+  height: 2px;
+  background: var(--bs-black);
+}
+
+.cover-fallback-title {
+  font-size: clamp(0.62rem, 9cqi, 1.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+/* The books page is nine covers across on a wide screen, six from a tablet, three on a phone. */
+.books {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .books {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .books {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+
+.cover-fallback-author {
+  font-size: clamp(0.5rem, 5.2cqi, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A track card: covers fanned on a shelf, the track's picture behind them. */
+.track-card {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.track-card:hover,
+.track-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: var(--bs-box-shadow);
+}
+
+.track-card-image {
+  background-size: cover;
+  background-position: center bottom;
+}
+
+.track-card-image .track-card-body {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.92));
+}
+
+.track-card-band {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1.25rem 1rem 8px;
+}
+
+.track-card .track-card-band {
+  padding: 8.5rem 1.25rem 8px;
+  min-height: 16rem;
+}
+
+.track-card-band-image {
+  background-size: cover;
+  background-position: center bottom;
+}
+
+.track-card-band-lg {
+  padding: 6rem 1.25rem 8px;
+  min-height: 18rem;
+  border: 1px solid #dee2e6;
+  border-radius: 1rem;
+}
+
+.track-shelf-on-field::after {
+  background: #212529;
+}
+
+.track-card-band-scene {
+  background: #212529;
+}
+
+.track-card-band::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 20;
+  height: 6px;
+  background: #212529;
+}
+
+.track-card-band-scene::after {
+  background: #fff;
+}
+
+.track-card-band.track-card-pending {
+  align-items: center;
+  padding: 0;
+  background: var(--bs-bg-2);
+}
+
+.track-card-band.track-card-pending::after {
+  content: none;
+}
+
+.track-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.track-scene-count {
+  fill: #fff;
+  fill-opacity: 0.28;
+  font-size: 148px;
+  font-weight: 650;
+  font-family: var(--bs-body-font-family);
+}
+
+.track-card-cover {
+  position: relative;
+  z-index: 2;
+  width: var(--cover-width, 26%);
+  margin: 0 calc(var(--cover-width, 26%) * var(--cover-overlap, 0.05) * -1);
+  transform-origin: bottom center;
+  transition: margin 0.2s ease-in-out;
+}
+
+.track-card:hover .track-card-cover,
+.track-card:focus-within .track-card-cover {
+  margin: 0 calc(var(--cover-width, 26%) * var(--cover-spread, 0.02) * -1);
+}
+
+.track-shelf-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #fff;
+  border-radius: 0.375rem;
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.track-card-more {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 21;
+}
+
+.track-card-kicker {
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.track-card-title {
+  font-size: 1.35rem;
+}
+
+.track-card-title a,
+.track-card-title a:hover,
+.track-card-details,
+.track-card-details:hover {
+  color: #212529;
+}
+
+.track-card-tag {
+  background: #fff;
+  color: #212529;
+  border: 1px solid #212529;
+  font-weight: 500;
+}
+
+.track-card-text {
+  font-size: 0.9375rem;
+}
+
+.track-card-why {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.track-card .stretched-link::after {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-card,
+  .track-card-cover {
+    transition: none;
+  }
+
+  .track-card:hover,
+  .track-card:focus-within {
+    transform: none;
+  }
+}
+
+.track-page-kicker {
+  color: #6c757d;
+}
+
+.track-page-title {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.track-page-tagline {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+}
+
+.track-page-lead {
+  max-width: 40rem;
+}
+
+.track-page-lead a.track-tag,
+.track-page-lead a.track-tag:hover {
+  color: #212529;
+}
+
+.track-tag {
+  display: inline-block;
+  padding: 0.35em 0.8em;
+  border: 1px solid #dee2e6;
+  border-radius: 50rem;
+  background: #fff;
+  color: #212529;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.track-place {
+  color: #212529;
+  border-radius: 1rem;
+}
+
+.track-place .btn-solid {
+  color: #fff;
+  background-color: #212529;
+  border-color: #212529;
+}
+
+.track-place .btn-solid:hover {
+  color: #fff;
+  background-color: #424649;
+  border-color: #373b3e;
+}
+
+.track-stop-block {
+  flex: 1 1 0;
+  height: 2rem;
+  border-radius: 0.25rem;
+  background: #e9ecef;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.track-stop-block.is-done {
+  background: #212529;
+  color: #fff;
+}
+
+.track-stop-block.is-next {
+  background: #fff;
+  color: #212529;
+  border: 1px solid #212529;
+}
+
+.track-stop-block.is-skipped {
+  opacity: 0.45;
+}
+
+.track-path {
+  position: relative;
+}
+
+.track-path-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.track-path-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.track-stop-stand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.track-stop-cover {
+  display: block;
+}
+
+.track-stop-cover .cover {
+  width: 100%;
+}
+
+.track-stop-number,
+.track-stop-title {
+  color: #212529;
+  font-weight: 650;
+}
+
+.track-stop-title,
+.track-stop-title:hover {
+  color: #212529;
+  text-decoration: none;
+}
+
+.track-stop-byline,
+.track-stop-note,
+.track-skip {
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
+.track-stop-note {
+  margin: 0.25rem 0 0;
+}
+
+.track-skip {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.track-stop.is-skipped .track-stop-cover {
+  opacity: 0.5;
+}
+
+.track-stop.is-skipped .track-stop-title {
+  text-decoration: line-through;
+}
+
+.track-path:not(.is-wound) .track-path-stops {
+  margin-left: 0.5rem;
+  border-left: 6px solid #212529;
+}
+
+.track-path:not(.is-wound) .track-stop {
+  display: flex;
+  gap: 1rem;
+  position: relative;
+  padding: 0 0 1.5rem 1rem;
+}
+
+.track-path:not(.is-wound) .track-stop::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #212529;
+  left: -10px;
+  top: 8px;
+}
+
+.track-path:not(.is-wound) .track-stop-cover {
+  width: 9.5rem;
+  flex-shrink: 0;
+}
+
+.track-path.is-wound .track-stop {
+  position: absolute;
+  text-align: center;
+}
+
+.track-path.is-wound .track-stop-copy {
+  margin-top: 0.75rem;
+  padding: 0 0.5rem;
+}

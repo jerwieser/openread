@@ -1,0 +1,38 @@
+/* Bootstrap's sign-in column: the secondary surface, then the default controls. */
+.auth-scene {
+  background-color: var(--bs-bg-2);
+  color: var(--bs-fg-body);
+}
+
+.auth-scene .form-control {
+  background-color: var(--bs-bg-body);
+  border-color: var(--bs-border-color);
+}
+
+.auth-scene .stacked .form-floating:focus-within {
+  z-index: 2;
+}
+
+.auth-scene .stacked .form-floating:not(:last-child) .form-control {
+  margin-bottom: -1px;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.auth-scene .stacked .form-floating:not(:first-child) .form-control {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Brand colors on Bootstrap's solid styled button, so the border, radius, and wash match. */
+.btn-google {
+  --bs-theme-bg: #ea4335;
+  --bs-theme-contrast: #fff;
+  --bs-theme-focus-ring: #ea4335;
+}
+
+.btn-facebook {
+  --bs-theme-bg: #0866ff;
+  --bs-theme-contrast: #fff;
+  --bs-theme-focus-ring: #0866ff;
+}
