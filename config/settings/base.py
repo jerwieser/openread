@@ -158,6 +158,7 @@ STORAGES = {
 
 AZURE_STORAGE_CONNECTION_STRING = env("AZURE_STORAGE_CONNECTION_STRING", default="")
 AZURE_STORAGE_CONTAINER = env("AZURE_STORAGE_CONTAINER_MEDIA", default="media")
+AZURE_STORAGE_CONTAINER_STATIC = env("AZURE_STORAGE_CONTAINER_STATIC", default="")
 if AZURE_STORAGE_CONNECTION_STRING:
     STORAGES["default"] = {"BACKEND": "common.storage.AzureBlobStorage"}
 
@@ -189,5 +190,9 @@ LOGGING = {
     "root": {
         "handlers": ["console"],
         "level": env("LOG_LEVEL", default="INFO").upper(),
+    },
+    "loggers": {
+        # The Azure SDK logs every blob request at INFO, which buries collectstatic.
+        "azure": {"level": "WARNING"},
     },
 }
