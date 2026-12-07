@@ -1,3 +1,5 @@
+{% comment %}
+Google and Facebook stay out of the page until those sign-in methods are configured.
 <div class="d-grid gap-2">
   <form method="post" action="{% url 'accounts:provider_unavailable' 'google' %}">
     {% csrf_token %}
@@ -28,3 +30,4 @@
   <span class="small fg-3">or</span>
   <hr class="flex-grow-1 my-0">
 </div>
+{% endcomment %}

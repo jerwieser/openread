@@ -12,10 +12,8 @@ pytestmark = pytest.mark.django_db
 
 def test_provider_sign_in_says_it_is_not_configured(client):
     page = client.get(reverse("account_login")).content.decode()
-    assert "Continue with Google" in page
-    assert "Continue with Facebook" in page
-    assert "btn-group" not in page
-    assert "btn-google" in page and "btn-facebook" in page
+    assert "Continue with Google" not in page
+    assert "Continue with Facebook" not in page
     response = client.post(
         reverse("accounts:provider_unavailable", args=["google"]),
         {"next": reverse("account_login")},
@@ -25,7 +23,7 @@ def test_provider_sign_in_says_it_is_not_configured(client):
     assert "Signing in with Google is not configured." in follow
 
     signup = client.get(reverse("account_signup")).content.decode()
-    assert "Sign up with Facebook" in signup
+    assert "Sign up with Facebook" not in signup
 
 
 def test_home_and_health(client):
