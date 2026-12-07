@@ -3,6 +3,7 @@
 {% block title %}Log in · OpenRead{% endblock %}
 {% block heading %}Log in{% endblock %}
 {% block auth %}
+  {% include "includes/auth_providers.html" with action="Continue" %}
   <form method="post" action="{% url 'account_login' %}">
     {% csrf_token %}
     {{ redirect_field }}

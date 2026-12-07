@@ -7,6 +7,6 @@
     {% csrf_token %}
     {{ redirect_field }}
     <button class="btn-solid btn-styled theme-primary w-100 py-2" type="submit">Log out</button>
-    <a class="ms-3" href="{% url 'discover' %}">Stay</a>
   </form>
+  <a class="btn-outline theme-secondary w-100 py-2 mt-2" href="{% url 'discover' %}">Stay</a>
 {% endblock %}

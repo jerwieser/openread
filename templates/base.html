@@ -22,6 +22,22 @@
       {% block content %}{% endblock %}
     </main>
     {% include "includes/footer.html" %}
+    <dialog class="dialog" id="logout-dialog" aria-labelledby="logout-dialog-title">
+      <div class="dialog-header">
+        <h2 class="dialog-title h5 mb-0" id="logout-dialog-title">Log out</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
+      </div>
+      <div class="dialog-body">
+        <p class="mb-0">Log out of OpenRead?</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-solid theme-secondary" data-bs-dismiss="dialog">Stay</button>
+        <form method="post" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          <button class="btn-solid btn-styled theme-primary" type="submit">Log out</button>
+        </form>
+      </div>
+    </dialog>
     <dialog class="dialog dialog-lg dialog-scrollable" id="book-dialog" aria-labelledby="book-dialog-title">
       <div class="dialog-header">
         <h2 class="dialog-title h5 mb-0" id="book-dialog-title">Book</h2>

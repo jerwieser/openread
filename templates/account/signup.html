@@ -2,6 +2,7 @@
 {% block title %}Create your account · OpenRead{% endblock %}
 {% block heading %}Create your account{% endblock %}
 {% block auth %}
+  {% include "includes/auth_providers.html" with action="Sign up" %}
   <form method="post" action="{% url 'account_signup' %}">
     {% csrf_token %}
     {{ redirect_field }}

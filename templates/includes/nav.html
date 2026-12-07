@@ -51,10 +51,7 @@
             <a class="menu-item" href="{% url 'suggestions:review' %}">Review suggestions{% if pending_suggestions %} <span class="badge theme-secondary">{{ pending_suggestions }}</span>{% endif %}</a>
           {% endif %}
           <hr class="menu-divider">
-          <form method="post" action="{% url 'account_logout' %}">
-            {% csrf_token %}
-            <button class="menu-item" type="submit">Log out</button>
-          </form>
+          <button class="menu-item" type="button" data-bs-toggle="dialog" data-bs-target="#logout-dialog">Log out</button>
         </div>
       </div>
     {% else %}
