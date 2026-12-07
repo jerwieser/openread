@@ -48,6 +48,7 @@ def test_signup_creates_a_reader_and_a_welcome(client):
     user = User.objects.get(email="new@example.com")
     assert user.name == "new"
     assert user.handle
+    assert user.welcome == user.Welcome.PROFILE
     assert Message.objects.filter(recipient=user, sender__isnull=True).exists()
 
 
@@ -134,6 +135,7 @@ def test_reading_languages_are_a_dropdown(reader_client, reader):
     page = reader_client.get(reverse("accounts:settings"))
     assert b"Add a language" in page.content
     assert b"Turkish" in page.content
+    assert b"Languages you speak" not in page.content
     reader_client.post(reverse("accounts:settings"), {"name": "Ada Lovelace", "reading_languages": "tr,en"})
     reader.refresh_from_db()
     assert reader.reading_languages == ["tr", "en"]
@@ -318,6 +320,12 @@ def test_message_between_readers(reader_client, reader, other):
     inbox = reader_client.get(reverse("messaging:inbox"))
     assert other.name.encode() in inbox.content
 
+    other_client = reader_client
+    other_client.force_login(other)
+    discover = other_client.get(reverse("discover"))
+    assert b"avatar-status status-busy" in discover.content
+    assert b"New message" in discover.content
+
 
 def test_suggestion_becomes_a_book(reader_client, client, admin_reader):
     reader_client.post(
@@ -346,11 +354,47 @@ def test_suggestion_becomes_a_book(reader_client, client, admin_reader):
 
 def test_import_matches_a_title(reader_client, reader, book):
     csv = "Title,Author,Exclusive Shelf\nPride and Prejudice,Jane Austen,read\nMissing Book,Nobody,to-read\n"
-    response = reader_client.post(reverse("bookshelf:import"), {"export": _file(csv)})
+    chooser = reader_client.get(reverse("bookshelf:import"))
+    assert b"Goodreads" in chooser.content
+    assert b"The StoryGraph" in chooser.content
+    response = reader_client.post(reverse("bookshelf:import"), {"source": "goodreads", "export": _file(csv)})
     assert response.status_code == 200
     assert b"Pride and Prejudice" in response.content
     reader_client.post(reverse("bookshelf:import"), {"confirm": "1"})
     assert Reading.objects.get(user=reader, work=book).status == Reading.Status.FINISHED
+
+    storygraph = "Title,Authors,Read Status\nPride and Prejudice,Jane Austen,read\n"
+    wrong = reader_client.post(reverse("bookshelf:import"), {"source": "storygraph", "export": _file(csv)})
+    assert wrong.status_code == 302
+    story = reader_client.post(reverse("bookshelf:import"), {"source": "storygraph", "export": _file(storygraph)})
+    assert b"Pride and Prejudice" in story.content
+
+
+def test_signup_can_skip_the_profile_and_the_import(client, reader):
+    reader.welcome = reader.Welcome.PROFILE
+    reader.save(update_fields=["welcome"])
+    client.force_login(reader)
+    page = client.get(reverse("accounts:welcome"))
+    assert b"Tell other readers about yourself" in page.content
+    assert b"Languages you speak" not in page.content
+    skipped = client.post(reverse("accounts:welcome"), {"skip": "1"})
+    assert skipped.url == reverse("accounts:welcome_import")
+    reader.refresh_from_db()
+    assert reader.welcome == reader.Welcome.IMPORT
+    done = client.post(reverse("accounts:welcome_import"), {"skip": "1"})
+    assert done.url == reverse("discover")
+    reader.refresh_from_db()
+    assert reader.welcome == reader.Welcome.DONE
+
+
+def test_a_profile_reads_like_the_public_page(reader_client, reader, other):
+    mine = reader_client.get(reader.get_absolute_url()).content.decode()
+    assert "Edit your profile" in mine
+    assert "0 books read" in mine
+    assert "No bio yet" in mine
+    theirs = reader_client.get(other.get_absolute_url()).content.decode()
+    assert "Ask Grace a question" in theirs
+    assert "hasn't written a bio yet" in theirs
 
 
 def test_open_library_offers_books_that_are_not_stored(client, book, monkeypatch):

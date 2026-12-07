@@ -5,12 +5,13 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
-from accounts.forms import ProfileForm
-from accounts.selectors import profile_for, public_shelves, public_tracks
+from accounts.forms import ProfileForm, WelcomeForm
+from accounts.models import User
+from accounts.selectors import known_tracks, profile_for, public_shelves, public_tracks
 from accounts.services import profile_update
 from catalogue.selectors import present_works
 from common.http import login_required
-from common.languages import reading_languages
+from common.languages import language_name, reading_languages
 from tracks.models import Track
 from tracks.selectors import tracks_for_cards
 
@@ -22,14 +23,23 @@ def profile(request, handle: str):
     languages = reading_languages(request)
     shelves = public_shelves(user=reader)
     tracks = public_tracks(user=reader)
+    known, tracks_finished = known_tracks(user=reader)
+    spoken = [language_name(code) for code in reader.languages]
     return render(
         request,
         "accounts/profile.html",
         {
             "reader": reader,
+            "first_name": reader.name.split()[0] if reader.name.split() else reader.name,
+            "about": " · ".join(part for part in (reader.tagline, reader.location) if part),
+            "spoken": spoken,
+            "books_read": len(shelves["finished"]),
+            "tracks_finished": tracks_finished,
             "reading": present_works(works=shelves["reading"], languages=languages),
             "finished": present_works(works=shelves["finished"], languages=languages),
+            "known": known,
             "tracks": {key: _track_cards(rows) for key, rows in tracks.items()},
+            "mine": request.user.is_authenticated and request.user.id == reader.id,
         },
     )
 
@@ -58,13 +68,67 @@ def settings(request):
                 "tagline": user.tagline,
                 "location": user.location,
                 "bio": user.bio,
-                "languages": ", ".join(user.languages),
-                "study_fields": ", ".join(user.study_fields),
+                "study_fields": user.study_fields,
                 "site_language": user.site_language,
                 "reading_languages": ", ".join(user.reading_languages),
             }
         )
     return render(request, "accounts/settings.html", {"form": form})
+
+
+def _advance(user: User, step: str):
+    user.welcome = step
+    user.save(update_fields=["welcome", "updated_at"])
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def welcome(request):
+    user = request.user
+    if user.welcome == User.Welcome.DONE:
+        return redirect("discover")
+    if user.welcome == User.Welcome.IMPORT:
+        return redirect("accounts:welcome_import")
+    if request.method == "POST" and request.POST.get("skip"):
+        _advance(user, User.Welcome.IMPORT)
+        return redirect("accounts:welcome_import")
+    if request.method == "POST":
+        form = WelcomeForm(request.POST, request.FILES)
+        if form.is_valid():
+            profile_update(user=user, data=form.cleaned_data)
+            _advance(user, User.Welcome.IMPORT)
+            messages.success(request, "Your profile is saved. Other readers can see it now.")
+            return redirect("accounts:welcome_import")
+    else:
+        form = WelcomeForm(
+            initial={
+                "name": user.name,
+                "tagline": user.tagline,
+                "location": user.location,
+                "bio": user.bio,
+                "study_fields": user.study_fields,
+            }
+        )
+    return render(request, "accounts/welcome.html", {"form": form})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def welcome_import(request):
+    from bookshelf.views import render_import
+
+    user = request.user
+    if user.welcome == User.Welcome.DONE:
+        return redirect("discover")
+    if user.welcome == User.Welcome.PROFILE:
+        _advance(user, User.Welcome.IMPORT)
+    if request.method == "POST" and request.POST.get("skip"):
+        _advance(user, User.Welcome.DONE)
+        return redirect("discover")
+    response = render_import(request, welcome=True)
+    if getattr(request, "import_applied", False):
+        _advance(request.user, User.Welcome.DONE)
+    return response
 
 
 PROVIDERS = {"google": "Google", "facebook": "Facebook"}

@@ -5,7 +5,13 @@
 {% for field in form %}
   {% if field.field.widget.input_type == "hidden" %}
     {{ field }}
-  {% elif field.field.widget.input_type == "checkbox" %}
+  {% elif field.field.widget.allow_multiple_selected %}
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6 mb-2">{{ field.label }}</legend>
+      {{ field }}
+      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </fieldset>
+  {% elif field.field.widget.input_type == "checkbox" and not field.field.widget.allow_multiple_selected %}
     <div class="mb-3 form-field">
       {{ field|bootstrap }}
       <label for="{{ field.id_for_label }}">{{ field.label }}</label>

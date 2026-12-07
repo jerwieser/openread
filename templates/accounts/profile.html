@@ -3,62 +3,91 @@
 {% block title %}{{ reader.name }} · OpenRead{% endblock %}
 {% block content %}
   <div class="container py-5">
-    <header class="text-center mx-auto mb-5" style="max-width: 36rem;">
-      <span class="avatar avatar-xl theme-primary mb-3">
-        {% if reader.photo %}
-          <img class="avatar-img" src="{{ reader.photo.url }}" alt="">
+    <header class="text-center">
+      <div class="d-flex justify-content-center mb-4">
+        <span class="avatar theme-primary" style="--bs-avatar-size: 8rem;">
+          {% if reader.photo %}
+            <img class="avatar-img" src="{{ reader.photo.url }}" alt="">
+          {% else %}
+            {{ reader.initials }}
+          {% endif %}
+        </span>
+      </div>
+      <h1 class="fs-4xl fw-bold mb-2">{{ reader.name }}</h1>
+      {% if about %}<p class="fs-lg mb-1">{{ about }}</p>{% endif %}
+      <p class="small fg-3 mt-2 mb-0">
+        {% if spoken %}Talks in {{ spoken|join:", " }} · {% endif %}
+        {{ books_read }} book{{ books_read|pluralize }} read
+        {% if tracks_finished %} · {{ tracks_finished }} track{{ tracks_finished|pluralize }} finished{% endif %}
+      </p>
+      {% if mine %}
+        <a class="btn-outline theme-primary btn-lg px-5 mt-4" href="{% url 'accounts:settings' %}">Edit your profile</a>
+        <p class="small fg-3 mt-2 mb-0">This is how other readers see you.</p>
+      {% elif request.user.is_authenticated %}
+        <a class="btn-solid btn-styled theme-primary btn-lg px-5 mt-4" href="{% url 'messaging:thread' reader.handle %}">Ask {{ first_name }} a question</a>
+        <p class="small fg-3 mt-2 mb-0">Questions and replies come in under Messages.</p>
+      {% endif %}
+
+      <div class="mx-auto mt-5" style="max-width: 40rem;">
+        {% if reader.bio %}
+          <p class="fs-lg">{{ reader.bio|linebreaksbr }}</p>
+        {% elif mine %}
+          <p class="fs-lg fg-3">No bio yet. <a href="{% url 'accounts:settings' %}">Tell other readers about yourself</a>.</p>
         {% else %}
-          {{ reader.initials }}
+          <p class="fs-lg fg-3">{{ first_name }} hasn't written a bio yet.</p>
         {% endif %}
-      </span>
-      <h1 class="fs-2xl fw-bold mb-1">{{ reader.name }}</h1>
-      <p class="small fg-3 mb-2">@{{ reader.handle }}</p>
-      {% if reader.tagline %}<p class="fg-2 mb-1">{{ reader.tagline }}</p>{% endif %}
-      {% if reader.location %}<p class="small fg-3 mb-0">{{ reader.location }}</p>{% endif %}
-      {% if reader.bio %}<p class="mt-3 mb-0">{{ reader.bio|linebreaksbr }}</p>{% endif %}
-      {% if reader.study_fields or reader.languages %}
-        <p class="small fg-2 mt-3 mb-0">
-          {% if reader.study_fields %}{{ reader.study_fields|join:", " }}{% endif %}
-          {% if reader.languages %}{% if reader.study_fields %} · {% endif %}{% for code in reader.languages %}{{ code|language }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
-        </p>
-      {% endif %}
-      {% if request.user.is_authenticated and request.user.id != reader.id %}
-        <p class="mt-4 mb-0"><a class="btn-solid btn-styled theme-primary btn-sm" href="{% url 'messaging:thread' reader.handle %}">Message {{ reader.name }}</a></p>
-      {% endif %}
+        {% if reader.study_fields %}
+          <div class="d-flex flex-wrap justify-content-center gap-1">
+            {% for field in reader.study_fields %}
+              <span class="badge badge-subtle theme-primary">{{ field }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
     </header>
 
-    <h2 class="h5 text-center">Reading now</h2>
-    {% include "bookshelf/_books.html" with cards=reading empty="Nothing in progress." %}
+    {% if known %}
+      <section class="mt-5">
+        <h2 class="h4 text-center">{% if mine %}Your tracks{% else %}Tracks {{ first_name }} knows{% endif %}</h2>
+        <p class="text-center fg-2">{% if mine %}The tracks you follow and completed, and the ones you've read the most of.{% else %}The tracks they follow and completed, and the ones with the most books read.{% endif %}</p>
+        <ul class="list-group shadow-sm mx-auto" style="max-width: 40rem;">
+          {% for row in known %}
+            <li class="list-group-item py-3">
+              <div class="d-flex justify-content-between align-items-baseline gap-3 mb-2">
+                <a class="fw-medium text-body text-decoration-none" href="{{ row.track.get_absolute_url }}">{{ row.track.title }}</a>
+                <span class="small fg-3 text-nowrap">
+                  {% if row.kept == "completed" %}Completed
+                  {% else %}
+                    {% if row.kept == "following" %}Following{% if row.count != row.total %} · {% endif %}{% endif %}
+                    {% if row.count == row.total %}All read{% else %}{{ row.count }} of {{ row.total }} read{% endif %}
+                  {% endif %}
+                </span>
+              </div>
+              <div class="progress" style="height: 6px;" role="progressbar" aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ row.count }} of {{ row.total }} books read">
+                <div class="progress-bar" style="width: {{ row.percent }}%;"></div>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
 
-    <h2 class="h5 text-center mt-5">Finished</h2>
-    {% include "bookshelf/_books.html" with cards=finished empty="No finished books yet." %}
+    {% if reading %}
+      <section class="mt-5">
+        <h2 class="h4 text-center">Reading now</h2>
+        <p class="text-center fg-2">{% if mine %}Other readers reading these too can compare notes with you.{% else %}Reading one of these too? Ask {{ first_name }} how it's going.{% endif %}</p>
+        {% include "bookshelf/_books.html" with cards=reading %}
+      </section>
+    {% endif %}
 
-    {% if tracks.following or tracks.completed or tracks.own %}
-      <h2 class="h5 text-center mt-5">Tracks</h2>
-      {% if tracks.following %}
-        <h3 class="h6 text-center fg-2">Following</h3>
-        <div class="row g-4 justify-content-center">
-          {% for track in tracks.following %}
-            <div class="md:col-6">{% track_card track %}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-      {% if tracks.completed %}
-        <h3 class="h6 text-center fg-2 {% if tracks.following %}mt-4{% endif %}">Completed</h3>
-        <div class="row g-4 justify-content-center">
-          {% for track in tracks.completed %}
-            <div class="md:col-6">{% track_card track %}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-      {% if tracks.own %}
-        <h3 class="h6 text-center fg-2 mt-4">Made by {{ reader.name }}</h3>
-        <div class="row g-4 justify-content-center">
-          {% for track in tracks.own %}
-            <div class="md:col-6">{% track_card track %}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
+    {% if finished %}
+      <section class="mt-5">
+        <h2 class="h4 text-center">{% if mine %}Books you've read{% else %}Books {{ first_name }} has read{% endif %}</h2>
+        <p class="text-center fg-2">{% if mine %}Other readers can ask you about these.{% else %}Ask about any of them.{% endif %}</p>
+        {% include "bookshelf/_books.html" with cards=finished %}
+      </section>
+    {% elif mine and not reading %}
+      <p class="text-center fg-2 mt-5">Mark books as “Reading now” or “Finished” on their pages, and they show here.</p>
     {% endif %}
   </div>
 {% endblock %}

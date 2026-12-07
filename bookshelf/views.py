@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from bookshelf.forms import OwnedForm, StatusForm
-from bookshelf.imports import parse_export
+from bookshelf.imports import SOURCES, parse_export
 from bookshelf.models import OwnedWork, Reading
 from bookshelf.services import import_statuses, owned_set, reading_set
 from catalogue.selectors import present_work, present_works, works_queryset
@@ -138,42 +139,81 @@ def _status_context(request, work):
 @login_required
 @require_http_methods(["GET", "POST"])
 def import_books(request):
-    preview = request.session.get("import_preview")
+    return render_import(request, welcome=False)
+
+
+def render_import(request, *, welcome: bool):
+    """Goodreads and The StoryGraph are separate uploads. Signup can skip the whole step."""
+    source_key = request.POST.get("source") or request.GET.get("source") or ""
+    source = SOURCES.get(source_key)
+    back = "accounts:welcome_import" if welcome else "bookshelf:import"
+
     if request.method == "POST" and request.POST.get("confirm"):
-        stored = preview or []
+        stored = request.session.get("import_preview") or []
         works = {work.slug: work for work in works_queryset().filter(slug__in=[row["slug"] for row in stored])}
         rows = [(works[row["slug"]], row["status"]) for row in stored if row["slug"] in works]
         counts = import_statuses(user=request.user, rows=rows, replace=request.POST.get("replace") == "1")
+        name = request.session.get("import_source_name") or "your export"
         request.session.pop("import_preview", None)
+        request.session.pop("import_source_name", None)
+        request.import_applied = True
         messages.success(
             request,
-            f"Imported {counts['added']} books"
+            f"Imported {counts['added']} books from {name}"
             + (f", updated {counts['replaced']}" if counts["replaced"] else "")
             + (f", left {counts['kept']} as they were" if counts["kept"] else "")
             + ".",
         )
-        return redirect("bookshelf:index")
+        return redirect("discover" if welcome else "bookshelf:index")
 
     if request.method == "POST" and request.FILES.get("export"):
+        if source is None:
+            messages.error(request, "Choose Goodreads or The StoryGraph.")
+            return redirect(back)
         upload = request.FILES["export"]
         try:
             text = upload.read().decode("utf-8-sig")
-            matched = parse_export(text)
+            matched = parse_export(text, source_key)
         except (UnicodeDecodeError, ValidationError) as exc:
             message = exc.messages[0] if isinstance(exc, ValidationError) else "Save the export as UTF-8 CSV."
             messages.error(request, message)
-            return redirect("bookshelf:import")
+            return redirect(f"{reverse(back)}?source={source_key}")
+        found = [row for row in matched if row.work is not None]
         request.session["import_preview"] = [
-            {"slug": row.work.slug, "status": row.status, "title": row.title} for row in matched if row.work is not None
+            {"slug": row.work.slug, "status": row.status, "title": row.title} for row in found
         ]
+        request.session["import_source_name"] = source["name"]
         request.session.modified = True
+        groups = []
+        for value, label in Reading.Status.choices:
+            these = [row for row in found if row.status == value]
+            if these:
+                groups.append({"status": value, "label": label, "rows": these})
         return render(
             request,
             "bookshelf/import.html",
             {
-                "matched": [row for row in matched if row.work is not None],
+                "source": source,
+                "source_key": source_key,
+                "matched": found,
                 "missing": [row for row in matched if row.work is None],
+                "groups": groups,
+                "welcome": welcome,
                 "statuses": Reading.Status,
             },
         )
-    return render(request, "bookshelf/import.html", {"matched": None, "missing": [], "statuses": Reading.Status})
+
+    return render(
+        request,
+        "bookshelf/import.html",
+        {
+            "sources": SOURCES,
+            "source": source,
+            "source_key": source_key,
+            "matched": None,
+            "missing": [],
+            "groups": [],
+            "welcome": welcome,
+            "statuses": Reading.Status,
+        },
+    )

@@ -11,16 +11,41 @@ from bookshelf.models import Reading
 from catalogue.models import Expression
 from catalogue.selectors import edition_by_isbn
 
-GOODREADS = {
+SOURCES = {
+    "goodreads": {
+        "name": "Goodreads",
+        "site": "https://www.goodreads.com/review/import",
+        "steps": [
+            "On Goodreads, go to My Books, then Import and export.",
+            "Click Export Library. Goodreads prepares the file, which can take a minute.",
+            "Download goodreads_library_export.csv and choose it here.",
+        ],
+        "title": "title",
+        "author": "author",
+        "status": "exclusive shelf",
+        "isbn": "isbn13",
+        "first_author": False,
+    },
+    "storygraph": {
+        "name": "The StoryGraph",
+        "site": "https://app.thestorygraph.com/",
+        "steps": [
+            "On The StoryGraph, open the menu under your profile picture and go to Manage Account.",
+            "Choose Export StoryGraph Library and generate the export, which can take a minute.",
+            "Download the CSV file and choose it here.",
+        ],
+        "title": "title",
+        "author": "authors",
+        "status": "read status",
+        "isbn": "isbn/uid",
+        "first_author": True,
+    },
+}
+
+SHELVES = {
     "read": Reading.Status.FINISHED,
     "currently-reading": Reading.Status.READING,
     "to-read": Reading.Status.WANT,
-}
-STORYGRAPH = {
-    **GOODREADS,
-    "paused": Reading.Status.PAUSED,
-    "did-not-finish": Reading.Status.STOPPED,
-    "dnf": Reading.Status.STOPPED,
 }
 
 
@@ -32,8 +57,22 @@ class MatchedRow:
     work: object | None
 
 
-def parse_export(payload: str) -> list[MatchedRow]:
-    """Read an export and match each row to a work, when we have it."""
+def status_for(shelf: str) -> str | None:
+    shelf = shelf.strip().lower()
+    if shelf in SHELVES:
+        return SHELVES[shelf]
+    if re.search(r"dnf|did-not-finish|not-finished|unfinished|abandon|gave-up", shelf):
+        return Reading.Status.STOPPED
+    if re.search(r"paus|on-hold", shelf):
+        return Reading.Status.PAUSED
+    return None
+
+
+def parse_export(payload: str, source: str) -> list[MatchedRow]:
+    """Read one site's export and match each row to a work, when we have it."""
+    spec = SOURCES.get(source)
+    if spec is None:
+        raise ValidationError("Choose Goodreads or The StoryGraph.")
     if len(payload) > 2_000_000:
         raise ValidationError("That file is too large.")
     sample = payload[:4096]
@@ -45,15 +84,13 @@ def parse_export(payload: str) -> list[MatchedRow]:
     if not reader.fieldnames:
         raise ValidationError("That file has no header row.")
     fields = {name.strip().lower(): name for name in reader.fieldnames if name}
-    title_key = _field(fields, "title")
-    if title_key is None:
-        raise ValidationError("The file needs a Title column.")
-    author_key = _field(fields, "author", "authors")
-    isbn_key = _field(fields, "isbn13", "isbn", "isbn/uid")
-    status_key = _field(fields, "exclusive shelf", "read status", "status")
-    if status_key is None:
-        raise ValidationError("The file needs a shelf or read-status column.")
-    mapping = STORYGRAPH if "read status" in fields else GOODREADS
+    missing = [spec[key] for key in ("title", "author", "status") if spec[key] not in fields]
+    if missing:
+        raise ValidationError(f"That doesn't look like an export from {spec['name']}. Choose the CSV file {spec['name']} gives you.")
+    title_key = fields[spec["title"]]
+    author_key = fields[spec["author"]]
+    status_key = fields[spec["status"]]
+    isbn_key = fields.get(spec["isbn"])
 
     rows: list[MatchedRow] = []
     for record in reader:
@@ -62,23 +99,18 @@ def parse_export(payload: str) -> list[MatchedRow]:
         title = (record.get(title_key) or "").strip()
         if not title:
             continue
-        raw_status = (record.get(status_key) or "").strip().lower()
-        status = mapping.get(raw_status)
+        status = status_for(record.get(status_key) or "")
         if status is None:
             continue
-        author = (record.get(author_key) or "").strip() if author_key else ""
+        author = (record.get(author_key) or "").strip()
+        if spec["first_author"]:
+            author = author.split(",")[0].strip()
         isbn = (record.get(isbn_key) or "").strip() if isbn_key else ""
+        isbn = isbn.replace("=", "").replace('"', "")
         rows.append(MatchedRow(title=title, author=author, status=status, work=_match(title, isbn)))
     if not rows:
         raise ValidationError("No books with a known status were found in that file.")
     return rows
-
-
-def _field(fields: dict[str, str], *names: str) -> str | None:
-    for name in names:
-        if name in fields:
-            return fields[name]
-    return None
 
 
 def _match(title: str, isbn: str):

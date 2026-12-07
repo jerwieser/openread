@@ -1,23 +1,45 @@
 {% extends "base.html" %}
 {% block title %}Messages · OpenRead{% endblock %}
 {% block content %}
-  <div class="container py-4">
-    <h1 class="h3 mb-3">Messages</h1>
-    {% if conversations %}
-      <div class="list-group">
-        {% for item in conversations %}
-          <a class="list-group-item list-group-item-action d-flex justify-content-between gap-3" href="{% url 'messaging:thread' item.key %}">
-            <span>
-              <strong>{{ item.label }}</strong>
-              {% if item.unread %}<span class="badge theme-danger">New</span>{% endif %}
-              <span class="d-block small fg-3">{{ item.preview|truncatewords:18 }}</span>
-            </span>
-            <span class="small fg-3">{{ item.created_at|date:"j M" }}</span>
-          </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="fg-2">No messages yet. Ask a reader from a book's page.</p>
-    {% endif %}
+  <div class="container py-5">
+    <header class="text-center mb-4">
+      <h1 class="fs-3xl fw-bold">Messages</h1>
+      <p class="fg-2 mb-0">{% if unread_messages %}{{ unread_messages }} new. {% endif %}Questions you asked other readers, and what they asked you.</p>
+    </header>
+    <div class="mx-auto" style="max-width: 40rem;">
+      {% if conversations %}
+        <div class="list-group shadow-sm">
+          {% for item in conversations %}
+            <a class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" href="{% url 'messaging:thread' item.key %}">
+              <span class="avatar avatar-sm theme-primary flex-shrink-0">
+                {% if item.other and item.other.photo %}
+                  <img class="avatar-img" src="{{ item.other.photo.url }}" alt="">
+                {% elif item.other %}
+                  {{ item.other.initials }}
+                {% else %}
+                  OR
+                {% endif %}
+                {% if item.unread %}<span class="avatar-status status-busy" role="img" aria-label="New message"></span>{% endif %}
+              </span>
+              <span class="flex-grow-1" style="min-width: 0;">
+                <span class="d-flex justify-content-between gap-2">
+                  <span class="{% if item.unread %}fw-bold{% else %}fw-semibold{% endif %}">{{ item.label }}</span>
+                  <small class="fg-3 text-nowrap">{{ item.created_at|date:"j M" }}</small>
+                </span>
+                <span class="d-block small text-truncate {% if item.unread %}{% else %}fg-3{% endif %}">{% if item.mine %}You: {% endif %}{{ item.preview }}</span>
+              </span>
+              {% if item.unread %}
+                <span class="badge rounded-pill theme-danger">{{ item.unread }}<span class="visually-hidden"> unread</span></span>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center">
+          <p class="fs-lg mt-3">No messages yet.</p>
+          <p class="fg-2">Ask someone who has read a book. There's a button on every reader's profile and on each book's page.</p>
+        </div>
+      {% endif %}
+    </div>
   </div>
 {% endblock %}

@@ -93,20 +93,19 @@ class OpenReadChangePasswordForm(ChangePasswordForm):
         style_fields(self)
 
 
+STUDY_FIELDS = ["Literature", "History", "Philosophy"]
+
+
 class ProfileForm(forms.Form):
     name = forms.CharField(max_length=100)
-    tagline = forms.CharField(max_length=100, required=False)
-    location = forms.CharField(max_length=100, required=False)
+    tagline = forms.CharField(max_length=100, required=False, label="One line about you")
+    location = forms.CharField(max_length=100, required=False, label="Where you are")
     bio = forms.CharField(max_length=600, required=False, widget=forms.Textarea(attrs={"rows": 4}))
-    languages = forms.CharField(
+    study_fields = forms.MultipleChoiceField(
         required=False,
-        label="Languages you speak",
-        help_text="Comma-separated codes, most used first. For example: en, nl.",
-    )
-    study_fields = forms.CharField(
-        required=False,
-        label="Fields",
-        help_text="What you read toward, separated by commas. At most 10.",
+        label="You know most about",
+        choices=[(field, field) for field in STUDY_FIELDS],
+        widget=forms.CheckboxSelectMultiple,
     )
     site_language = forms.CharField(
         required=False,
@@ -125,12 +124,11 @@ class ProfileForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         style_fields(self)
+        self.fields["study_fields"].widget.attrs.pop("class", None)
+        self.fields["study_fields"].widget.attrs.pop("placeholder", None)
 
     def clean_bio(self) -> str:
         return self.cleaned_data["bio"].strip()
-
-    def clean_languages(self) -> list[str]:
-        return clean_language_list(self.cleaned_data["languages"])
 
     def clean_reading_languages(self) -> list[str]:
         codes = clean_language_list(self.cleaned_data["reading_languages"])
@@ -144,20 +142,11 @@ class ProfileForm(forms.Form):
         return codes[0] if codes else "en"
 
     def clean_study_fields(self) -> list[str]:
-        from django.core.exceptions import ValidationError
-
-        parts = []
-        for part in self.cleaned_data["study_fields"].split(","):
-            text = part.strip()
-            if not text:
-                continue
-            if len(text) > 100:
-                raise ValidationError("Each field can be at most 100 characters.")
-            if text not in parts:
-                parts.append(text)
-        if len(parts) > 10:
-            raise ValidationError("Choose at most 10 fields.")
-        return parts
+        chosen = []
+        for field in self.cleaned_data["study_fields"]:
+            if field in STUDY_FIELDS and field not in chosen:
+                chosen.append(field)
+        return chosen
 
     def clean_photo(self):
         upload = self.cleaned_data.get("photo")
@@ -179,3 +168,12 @@ class ProfileForm(forms.Form):
             raise ValidationError("Upload a JPEG, PNG or WebP picture.") from exc
         upload.seek(0)
         return upload
+
+
+class WelcomeForm(ProfileForm):
+    """The profile step after signup. Reading languages stay as they are."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("site_language", "reading_languages", "clear_photo"):
+            self.fields.pop(name, None)

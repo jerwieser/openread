@@ -54,6 +54,14 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     site_language = models.CharField(max_length=20, default="en")
     reading_languages = ArrayField(models.CharField(max_length=20), default=list, blank=True)
 
+    class Welcome(models.TextChoices):
+        PROFILE = "profile", "Profile"
+        IMPORT = "import", "Import"
+        DONE = "done", "Done"
+
+    # New accounts fill in a profile and can import books. Existing accounts are already done.
+    welcome = models.CharField(max_length=20, choices=Welcome.choices, default=Welcome.DONE)
+
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 

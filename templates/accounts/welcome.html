@@ -1,0 +1,18 @@
+{% extends "includes/auth.html" %}
+{% block title %}Tell other readers about yourself · OpenRead{% endblock %}
+{% block width %}560px{% endblock %}
+{% block heading %}Tell other readers about yourself{% endblock %}
+{% block lead %}
+  <p class="fg-3">Your profile is what other readers see when you ask them a question. Only your name is needed now.</p>
+{% endblock %}
+{% block auth %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "includes/fields.html" %}
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <button class="btn-solid btn-styled theme-primary py-2 px-4" type="submit">Save profile</button>
+      <button class="btn-text" type="submit" name="skip" value="1" formnovalidate>Skip for now</button>
+    </div>
+    <p class="small fg-3 mt-3 mb-0">You can change it any time in <a href="{% url 'accounts:settings' %}">Settings</a>.</p>
+  </form>
+{% endblock %}

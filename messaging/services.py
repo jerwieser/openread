@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from messaging.models import Message
@@ -60,9 +60,12 @@ def inbox_for(*, user) -> list[dict]:
         .select_related("sender", "recipient")
         .order_by("-created_at")
     )
-    unread_senders = set(
-        Message.objects.filter(recipient=user, read_at__isnull=True).values_list("sender_id", flat=True)
-    )
+    unread_counts = {
+        row["sender_id"]: row["n"]
+        for row in Message.objects.filter(recipient=user, read_at__isnull=True)
+        .values("sender_id")
+        .annotate(n=Count("id"))
+    }
     seen: set[str] = set()
     items = []
     for message in rows:
@@ -85,7 +88,8 @@ def inbox_for(*, user) -> list[dict]:
                 "other": other,
                 "preview": message.body,
                 "created_at": message.created_at,
-                "unread": sender_id in unread_senders,
+                "unread": unread_counts.get(sender_id, 0),
+                "mine": message.sender_id == user.id,
             }
         )
     return items
