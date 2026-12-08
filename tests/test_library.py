@@ -231,6 +231,12 @@ def test_tracks_load_after_the_page(client):
     assert "Loading more tracks" not in later
 
 
+def test_bootstrap_loads_from_the_app(client):
+    page = client.get(reverse("discover")).content.decode()
+    assert 'type="module" src="/static/vendor/bootstrap.bundle.min.js"' in page
+    assert "blob.core.windows.net" not in page
+
+
 def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     page = client.get(reverse("discover")).content.decode()
     assert "Discover" in page

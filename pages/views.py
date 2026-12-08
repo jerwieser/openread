@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.cache import cache
 from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -25,7 +26,7 @@ TRACK_PAGE = 12
 
 def _shelf_books(request, limit: int = 9):
     languages = reading_languages(request)
-    approachable = for_languages(works_for_cards().filter(difficulty="approachable"), languages)
+    approachable = for_languages(works_for_cards(languages).filter(difficulty="approachable"), languages)
     works = list(with_editions(with_covers(approachable)).order_by("slug")[:limit])
     if not works:
         works = list(books_for_discover(limit=limit, languages=languages))
@@ -134,10 +135,18 @@ def _book_count(request) -> int:
     languages = reading_languages(request)
     if query:
         return count_search_works(query=query, category=category, languages=languages, covers=True)
+    # The badge is the size of the whole discoverable catalogue. Counting it
+    # walks every work, and a swap was doing that on every keystroke.
+    key = f"book-count:{category}:{','.join(languages)}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
     queryset = Work.objects.all()
     if category:
         queryset = queryset.filter(categories__contains=[category])
-    return with_editions(with_covers(for_languages(queryset, languages))).count()
+    total = with_editions(with_covers(for_languages(queryset, languages))).count()
+    cache.set(key, total, 120)
+    return total
 
 
 def discover(request):
@@ -186,6 +195,9 @@ def discover(request):
     picked, shown_tags, extra_tags = ([], [], [])
     if not results_only and view != "books":
         picked, shown_tags, extra_tags = _tag_chips(selected)
+    # A search swap only recounts the list on screen. The other tab keeps its badge.
+    count_tracks = not results_only or view != "books"
+    count_books = not results_only or view == "books"
     context = {
         "view": view,
         "query": query,
@@ -205,8 +217,8 @@ def discover(request):
         "books": books,
         "categories": categories() if not results_only and view == "books" else [],
         "lazy": not htmx,
-        "track_count": _track_count(request),
-        "book_count": _book_count(request),
+        "track_count": _track_count(request) if count_tracks else None,
+        "book_count": _book_count(request) if count_books else None,
     }
     if htmx and target == "discover-body":
         return render(request, "discover/discover.html#discover-body", context)
