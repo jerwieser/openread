@@ -31,6 +31,7 @@
         {% endfor %}
       </div>
 
+      <div id="shelf-results">
       {% if shelf == "reading" %}
         {% include "bookshelf/_books.html" with cards=reading_now empty="Nothing in progress. Open a book from Discover and mark it as reading." %}
       {% elif shelf == "want" %}
@@ -80,7 +81,10 @@
           </p>
         {% endif %}
       {% endif %}
+      </div>
     </div>
     {% endpartialdef %}
+    <template id="placeholder-shelf-books">{% include "includes/book_placeholders.html" %}</template>
+    <template id="placeholder-shelf-tracks">{% include "includes/track_placeholders.html" %}</template>
   </div>
 {% endblock %}
