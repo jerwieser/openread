@@ -548,10 +548,24 @@ body:has(> .navbar) #flash {
 }
 
 .track-backdrop-swatch {
+  position: relative;
   display: block;
   height: 4.25rem;
+  overflow: hidden;
   border-radius: 0.75rem;
   border: 1px solid rgba(0, 0, 0, 0.12);
+  background-color: var(--backdrop-base, var(--bs-bg-2));
+  background-image: var(--backdrop-image);
+  background-size: cover;
+  background-position: center;
+}
+
+.track-backdrop-swatch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 6px;
+  background: var(--shelf, #212529);
 }
 
 .track-backdrop-choice input:checked + .track-backdrop-swatch,
