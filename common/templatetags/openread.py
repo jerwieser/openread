@@ -11,10 +11,11 @@ register = template.Library()
 def app_static(path: str) -> str:
     """A root-relative static URL, served by the app rather than blob storage.
 
-    {% static %} in production points at Azure Blob Storage. The account menu
-    and the phone drawer are Bootstrap, and that file is an ES module. The
-    browser fetches modules with CORS, the container does not allow it, and
-    the menus never open. WhiteNoise still has the collected files.
+    {% static %} in production can point at Azure Blob Storage. Our site JS is
+    loaded as ES modules, so it must come from the app origin (WhiteNoise still
+    has the collected files). Bootstrap itself is imported from those modules
+    via a relative path — never also as its own hashed <script>, or the browser
+    loads two copies and every menu/drawer click toggles twice.
     """
     name = path
     stored = getattr(staticfiles_storage, "stored_name", None)

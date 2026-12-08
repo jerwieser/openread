@@ -317,9 +317,18 @@ def test_tracks_load_after_the_page(client):
 
 
 def test_bootstrap_loads_from_the_app(client):
+    # Site JS is an ES module on the app origin. Bootstrap is imported from it
+    # once (messages.js / book-dialog.js), not loaded again as a hashed script.
     page = client.get(reverse("discover")).content.decode()
-    assert 'type="module" src="/static/vendor/bootstrap.bundle.min.js"' in page
+    assert 'type="module" src="/static/js/messages.js"' in page
+    assert 'type="module" src="/static/js/book-dialog.js"' in page
+    assert "bootstrap.bundle.min.js" not in page
     assert "blob.core.windows.net" not in page
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "static" / "js"
+    assert 'import "../vendor/bootstrap.bundle.min.js"' in (root / "messages.js").read_text()
+    assert 'from "../vendor/bootstrap.bundle.min.js"' in (root / "book-dialog.js").read_text()
 
 
 def test_discover_is_one_page_and_a_book_opens_from_it(client, book):

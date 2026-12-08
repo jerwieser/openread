@@ -1,3 +1,8 @@
+// Load Bootstrap once from this relative path. Pages must not also <script>
+// the hashed bundle: the browser treats that as a second module, registers
+// every data-api twice, and a drawer or menu click opens then closes again.
+import "../vendor/bootstrap.bundle.min.js";
+
 // Flash messages use Bootstrap's alert. They close on their own after the
 // same delay as a toast, and the close button still dismisses one immediately.
 const DEFAULT_DELAY = 5000;
