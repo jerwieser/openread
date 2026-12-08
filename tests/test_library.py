@@ -317,9 +317,18 @@ def test_tracks_load_after_the_page(client):
 
 
 def test_bootstrap_loads_from_the_app(client):
+    # Site JS is an ES module on the app origin. Bootstrap is imported from it
+    # once (messages.js / book-dialog.js), not loaded again as a hashed script.
     page = client.get(reverse("discover")).content.decode()
-    assert 'type="module" src="/static/vendor/bootstrap.bundle.min.js"' in page
+    assert 'type="module" src="/static/js/messages.js"' in page
+    assert 'type="module" src="/static/js/book-dialog.js"' in page
+    assert "bootstrap.bundle.min.js" not in page
     assert "blob.core.windows.net" not in page
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "static" / "js"
+    assert 'import "../vendor/bootstrap.bundle.min.js"' in (root / "messages.js").read_text()
+    assert 'from "../vendor/bootstrap.bundle.min.js"' in (root / "book-dialog.js").read_text()
 
 
 def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
@@ -337,6 +346,15 @@ def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     quick = client.get(reverse("catalogue:quick", args=[book.slug])).content.decode()
     assert "Open its page" in quick
     assert "Pride and Prejudice" in quick
+
+
+def test_reading_status_menu_escapes_the_book_dialog(reader_client, book):
+    # Logged-in quick look: the split status menu must use fixed positioning so
+    # options stay clickable inside the scrollable phone dialog.
+    quick = reader_client.get(reverse("catalogue:quick", args=[book.slug])).content.decode()
+    assert 'data-bs-toggle="menu"' in quick
+    assert 'data-bs-strategy="fixed"' in quick
+    assert "menu-toggle-split" in quick
 
 
 def test_readers_stack_as_avatars(client, book, reader, other):
