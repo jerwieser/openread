@@ -1,13 +1,10 @@
 {% load static %}
 <nav class="navbar md:navbar-expand sticky-top border-bottom bg-black bg-90 border-black" data-bs-theme="dark">
   <div class="container-fluid">
-    <a class="navbar-brand fs-xl d-flex align-items-center gap-2" href="{% url 'home' %}">
+    <a class="navbar-brand fs-xl d-flex align-items-center gap-2" href="{% url 'home' %}" aria-label="OpenRead">
       <img src="{% static 'img/logo.svg' %}" alt="" width="30" height="30">
-      <span>Open<span class="fg-primary">Read</span></span>
+      <span class="d-none md:d-inline">Open<span class="fg-primary">Read</span></span>
     </a>
-    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
-      <span class="navbar-toggler-icon" aria-hidden="true"></span>
-    </button>
     <dialog class="drawer drawer-end" tabindex="-1" id="site-nav" aria-labelledby="site-nav-label">
       <div class="drawer-header">
         <h5 class="drawer-title" id="site-nav-label">OpenRead</h5>
@@ -58,10 +55,13 @@
         </div>
       </div>
     {% else %}
-      <div class="hstack gap-2 flex-grow-0 ms-auto">
+      <div class="hstack gap-2 flex-grow-0 ms-auto align-items-center">
         <a class="btn-outline theme-secondary btn-sm" href="{% url 'account_login' %}">Log in</a>
         <a class="btn-solid btn-styled theme-primary btn-sm" href="{% url 'account_signup' %}">Sign up</a>
       </div>
     {% endif %}
+    <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    </button>
   </div>
 </nav>

@@ -47,6 +47,7 @@ fieldset > div:has(> div > label > input[type="checkbox"]) label {
 }
 
 @media (width < 768px) {
+  /* Icon-only brand, burger at the far right after the account actions. */
   .navbar-brand {
     margin-inline-end: 0;
   }
@@ -54,7 +55,7 @@ fieldset > div:has(> div > label > input[type="checkbox"]) label {
   .navbar-toggler {
     width: 1.75rem;
     height: 1.75rem;
-    margin-inline-start: 0.15rem;
+    margin-inline-start: 0.5rem;
   }
 }
 
