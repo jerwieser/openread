@@ -6,7 +6,7 @@
       <div class="lg:col-7">
         <div class="card card-body">
           <h1 class="h3">Edit track</h1>
-          <form method="post">
+          <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% include "includes/fields.html" %}
             <ol id="stop-list" class="list-unstyled">
@@ -45,6 +45,23 @@
 {% endblock %}
 {% block extra_body %}
   <script>
+    const photoInput = document.querySelector("input[name=backdrop][value=photo]");
+    const photoChoice = photoInput && photoInput.closest(".track-backdrop-choice");
+    const picture = document.getElementById("id_image");
+    const photoSwatch = document.getElementById("track-photo-swatch");
+    photoChoice && photoChoice.addEventListener("click", (event) => {
+      if (!picture || !photoSwatch || photoSwatch.classList.contains("has-picture")) return;
+      if (event.target === picture) return;
+      event.preventDefault();
+      picture.click();
+    });
+    picture && picture.addEventListener("change", () => {
+      const chosen = picture.files && picture.files[0];
+      if (!chosen || !photoInput || !photoSwatch) return;
+      photoInput.checked = true;
+      photoSwatch.style.backgroundImage = "url('" + URL.createObjectURL(chosen) + "')";
+      photoSwatch.classList.add("has-picture");
+    });
     const list = document.getElementById("stop-list");
     const field = document.getElementById("id_slugs");
     function sync() {

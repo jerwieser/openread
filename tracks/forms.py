@@ -1,8 +1,10 @@
 from django import forms
 
 from accounts.forms import style_fields
-from tracks.backdrops import choices_for
+from tracks.backdrops import PHOTO, choices_for
 from tracks.models import TrackFollow, TrackSkip
+
+PICTURE_LIMIT = 5 * 1024 * 1024
 
 
 class TrackForm(forms.Form):
@@ -13,14 +15,18 @@ class TrackForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 4}),
     )
     backdrop = forms.ChoiceField(widget=forms.RadioSelect)
+    image = forms.ImageField(required=False)
     slugs = forms.CharField(required=False, widget=forms.HiddenInput)
 
     def __init__(self, *args, track=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.track = track
         self.fields["backdrop"].choices = choices_for(track)
         style_fields(self)
         self.fields["backdrop"].widget.attrs.pop("class", None)
         self.fields["backdrop"].widget.attrs.pop("placeholder", None)
+        self.fields["image"].widget.attrs.pop("class", None)
+        self.fields["image"].widget.attrs.pop("placeholder", None)
 
     def clean_title(self) -> str:
         title = self.cleaned_data["title"].strip()
@@ -31,8 +37,21 @@ class TrackForm(forms.Form):
     def clean_description(self) -> str:
         return self.cleaned_data["description"].strip()
 
-    def clean_backdrop(self) -> str:
-        return self.cleaned_data["backdrop"]
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image and image.size > PICTURE_LIMIT:
+            raise forms.ValidationError("Use a picture smaller than 5 MB.")
+        return image
+
+    def clean(self):
+        cleaned = super().clean()
+        image = cleaned.get("image")
+        backdrop = cleaned.get("backdrop")
+        if image:
+            cleaned["backdrop"] = PHOTO
+        elif backdrop == PHOTO and not getattr(self.track, "image", None):
+            self.add_error("backdrop", "Choose a picture to upload, or pick a colour.")
+        return cleaned
 
     def clean_slugs(self) -> list[str]:
         slugs = []

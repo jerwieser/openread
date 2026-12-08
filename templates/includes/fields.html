@@ -10,13 +10,22 @@
         {% for choice in field %}
           <label class="track-backdrop-choice">
             {{ choice.tag }}
-            <span class="track-backdrop-swatch track-backdrop-{{ choice.data.value }}"{% if choice.data.value == "photo" and track.image %} style="background-image: url('{{ track.image.url }}')"{% endif %}></span>
+            <span class="track-backdrop-swatch track-backdrop-{{ choice.data.value }}{% if choice.data.value == "photo" and track.image %} has-picture{% endif %}"{% if choice.data.value == "photo" %} id="track-photo-swatch"{% endif %}{% if choice.data.value == "photo" and track.image %} style="background-image: url('{{ track.image.url }}')"{% endif %}>
+              <span class="track-backdrop-mark" aria-hidden="true">✓</span>
+              {% if choice.data.value == "photo" %}<span class="track-backdrop-upload">Upload</span>{% endif %}
+            </span>
             <span class="track-backdrop-name">{{ choice.choice_label }}</span>
           </label>
         {% endfor %}
       </div>
+      <div class="mt-2">
+        <label class="btn-outline theme-secondary btn-sm" for="id_image">{% if track.image %}Replace picture{% else %}Upload a picture{% endif %}</label>
+        <input id="id_image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="visually-hidden">
+      </div>
       {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      {% for error in form.image.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
     </fieldset>
+  {% elif field.name == "image" %}
   {% elif field.field.widget.input_type == "hidden" %}
     {{ field }}
   {% elif field.field.widget.allow_multiple_selected %}
