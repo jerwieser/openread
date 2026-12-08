@@ -140,7 +140,7 @@ def test_a_book_needs_an_edition(client):
     page = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true").content.decode()
     assert "Emma" in page
     assert "Persuasion" not in page
-    assert 'hx-sync="#book-dialog:replace"' in page
+    assert 'hx-sync="this:drop"' in page
     assert 'hx-push-url="false"' in page
 
 
