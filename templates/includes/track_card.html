@@ -1,7 +1,7 @@
 {% load openread %}
 <article class="card track-card h-100 overflow-hidden">
   {% track_shelf track %}
-  <div class="card-body track-card-body d-flex flex-column p-4">
+  <div class="card-body track-card-body d-flex flex-column p-3">
     <div class="text-uppercase fw-semibold fg-3 mb-2 track-card-kicker">Reading track</div>
     <h3 class="track-card-title fw-bold lh-sm mb-2">
       <a class="stretched-link link-body-emphasis text-decoration-none" href="{{ track.get_absolute_url }}">{{ track.title }}</a>

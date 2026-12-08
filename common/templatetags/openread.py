@@ -86,7 +86,7 @@ def _fan(track, width: int):
 @register.inclusion_tag("includes/track_shelf.html")
 def track_shelf(track, large=False):
     """The fanned covers. large is the banner at the top of a track's page."""
-    width = 12 if large else 26
+    width = 12 if large else 22
     covers, overlap, spread, total = _fan(track, width)
     return {
         "track": track,
