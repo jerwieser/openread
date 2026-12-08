@@ -157,7 +157,7 @@ def edit(request, slug: str):
 @login_required
 def search(request):
     languages = reading_languages(request)
-    found = search_works(query=request.GET.get("q", ""), limit=8)
+    found = search_works(query=request.GET.get("q", ""), limit=8, cards=True)
     return render(
         request,
         "tracks/search_results.html",

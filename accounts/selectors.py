@@ -2,7 +2,7 @@ from django.db.models import Prefetch, Q
 
 from accounts.models import User
 from bookshelf.models import Reading
-from catalogue.selectors import works_queryset
+from catalogue.selectors import works_for_cards
 from reflections.models import Reflection
 from tracks.models import Track, TrackFollow, TrackStop
 
@@ -19,7 +19,7 @@ def public_shelves(*, user: User) -> dict[str, list]:
             status__in=[Reading.Status.READING, Reading.Status.FINISHED],
         ).order_by("-updated_at")
     )
-    works = {work.id: work for work in works_queryset().filter(id__in=[row.work_id for row in rows])}
+    works = {work.id: work for work in works_for_cards().filter(id__in=[row.work_id for row in rows])}
     shelves = {"reading": [], "finished": []}
     for row in rows:
         work = works.get(row.work_id)

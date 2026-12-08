@@ -46,14 +46,27 @@ class BookCard:
     expressions: tuple[ExpressionView, ...]
 
 
-def works_queryset():
+def _author_prefetch():
     authors = WorkAuthor.objects.select_related("author").prefetch_related("author__names").order_by("position")
+    return Prefetch("work_authors", queryset=authors)
+
+
+def works_queryset():
     return Work.objects.prefetch_related(
-        Prefetch("work_authors", queryset=authors),
+        _author_prefetch(),
         Prefetch(
             "expressions", queryset=Expression.objects.prefetch_related("editions").order_by("-is_original", "language")
         ),
     )
+
+
+def works_for_cards():
+    """Cover, title and authors. The rest of the Open Library edition rows stay out."""
+    covers = Edition.objects.filter(Q(cover__gt="") | Q(cover_source__gt=""))
+    expressions = Expression.objects.prefetch_related(Prefetch("editions", queryset=covers)).order_by(
+        "-is_original", "language"
+    )
+    return Work.objects.prefetch_related(_author_prefetch(), Prefetch("expressions", queryset=expressions))
 
 
 def _author_label(author: Author, languages: list[str]) -> str:
@@ -138,14 +151,18 @@ def for_languages(queryset, languages: list[str] | None):
     """Works that have a title in one of these languages. None leaves the list unfiltered."""
     if not languages:
         return queryset
-    return queryset.filter(expressions__language__in=languages).distinct()
+    # Exists keeps one row per work, so a later LIMIT can stop instead of
+    # distinct-ing a join of every expression first.
+    titled = Expression.objects.filter(work_id=OuterRef("pk"), language__in=languages)
+    return queryset.filter(Exists(titled))
 
 
 def with_covers(queryset):
     """Works that have a picture: a file we keep, or a source URL."""
-    return queryset.filter(
-        Q(expressions__editions__cover__gt="") | Q(expressions__editions__cover_source__gt="")
-    ).distinct()
+    covers = Edition.objects.filter(expression__work_id=OuterRef("pk")).filter(
+        Q(cover__gt="") | Q(cover_source__gt="")
+    )
+    return queryset.filter(Exists(covers))
 
 
 def with_editions(queryset):
@@ -156,34 +173,40 @@ def with_editions(queryset):
     return queryset.filter(Exists(editions))
 
 
-def search_works(
-    *,
-    query: str,
-    category: str = "",
-    limit: int | None = 24,
-    offset: int = 0,
-    languages: list[str] | None = None,
-    covers: bool = False,
-):
-    """Title or author, in any language. A match at the start ranks first."""
-    words = query.strip()
-    if not words:
-        return works_queryset().none()
-    escaped = escape_like(words)
-    language_sql = ""
-    cover_sql = ""
-    category_sql = ""
-    params: dict = {"start": f"{escaped}%", "within": f"%{escaped}%"}
-    limit_sql = ""
-    if limit is not None:
-        params["limit"] = limit
-        params["offset"] = offset
-        limit_sql = "LIMIT %(limit)s OFFSET %(offset)s"
+_FOUND = """
+    WITH found AS (
+        SELECT expression.work_id, expression.title AS words
+        FROM expressions expression
+        WHERE expression.title ILIKE %(within)s ESCAPE '\\'
+        UNION ALL
+        SELECT link.work_id, author.name
+        FROM authors author
+        JOIN work_authors link ON link.author_id = author.id
+        WHERE author.name ILIKE %(within)s ESCAPE '\\'
+        UNION ALL
+        SELECT link.work_id, translated.name
+        FROM author_names translated
+        JOIN work_authors link ON link.author_id = translated.author_id
+        WHERE translated.name ILIKE %(within)s ESCAPE '\\'
+    )
+"""
+
+
+def _search_clauses(*, category: str, languages: list[str] | None, covers: bool) -> tuple[str, dict]:
+    clauses = ""
+    params: dict = {}
     if category:
-        category_sql = "AND work_id IN (SELECT id FROM works WHERE %(category)s = ANY(categories))"
+        clauses += " AND work_id IN (SELECT id FROM works WHERE %(category)s = ANY(categories))"
         params["category"] = category
+    if languages:
+        clauses += """
+            AND work_id IN (
+                SELECT expression.work_id FROM expressions expression WHERE expression.language = ANY(%(languages)s)
+            )
+        """
+        params["languages"] = languages
     if covers:
-        cover_sql = """
+        clauses += """
             AND work_id IN (
                 SELECT expression.work_id
                 FROM expressions expression
@@ -200,35 +223,74 @@ def search_works(
                    OR edition.year IS NOT NULL
             )
         """
-    if languages:
-        language_sql = """
-            AND work_id IN (
-                SELECT expression.work_id FROM expressions expression WHERE expression.language = ANY(%(languages)s)
-            )
-        """
-        params["languages"] = languages
+    return clauses, params
+
+
+def _prepare_search(query: str, *, category: str, languages: list[str] | None, covers: bool):
+    words = query.strip()
+    if not words:
+        return None
+    escaped = escape_like(words)
+    clauses, params = _search_clauses(category=category, languages=languages, covers=covers)
+    params["start"] = f"{escaped}%"
+    params["within"] = f"%{escaped}%"
+    return clauses, params
+
+
+def count_search_works(
+    *,
+    query: str,
+    category: str = "",
+    languages: list[str] | None = None,
+    covers: bool = False,
+) -> int:
+    """How many works match, without loading them."""
+    prepared = _prepare_search(query, category=category, languages=languages, covers=covers)
+    if prepared is None:
+        return 0
+    clauses, params = prepared
     sql = f"""
-        WITH found AS (
-            SELECT expression.work_id, expression.title AS words
-            FROM expressions expression
-            WHERE expression.title ILIKE %(within)s ESCAPE '\\'
-            UNION ALL
-            SELECT link.work_id, author.name
-            FROM authors author
-            JOIN work_authors link ON link.author_id = author.id
-            WHERE author.name ILIKE %(within)s ESCAPE '\\'
-            UNION ALL
-            SELECT link.work_id, translated.name
-            FROM author_names translated
-            JOIN work_authors link ON link.author_id = translated.author_id
-            WHERE translated.name ILIKE %(within)s ESCAPE '\\'
-        )
+        {_FOUND}
+        SELECT count(*) FROM (
+            SELECT work_id
+            FROM found
+            WHERE TRUE
+            {clauses}
+            GROUP BY work_id
+        ) matched
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(sql, params)
+        row = cursor.fetchone()
+    return int(row[0]) if row else 0
+
+
+def search_works(
+    *,
+    query: str,
+    category: str = "",
+    limit: int | None = 24,
+    offset: int = 0,
+    languages: list[str] | None = None,
+    covers: bool = False,
+    cards: bool = False,
+):
+    """Title or author, in any language. A match at the start ranks first."""
+    prepared = _prepare_search(query, category=category, languages=languages, covers=covers)
+    if prepared is None:
+        return works_queryset().none()
+    clauses, params = prepared
+    limit_sql = ""
+    if limit is not None:
+        params["limit"] = limit
+        params["offset"] = offset
+        limit_sql = "LIMIT %(limit)s OFFSET %(offset)s"
+    sql = f"""
+        {_FOUND}
         SELECT work_id
         FROM found
         WHERE TRUE
-        {language_sql}
-        {cover_sql}
-        {category_sql}
+        {clauses}
         GROUP BY work_id
         ORDER BY max(CASE WHEN words ILIKE %(start)s ESCAPE '\\' THEN 2 ELSE 1 END) DESC, work_id
         {limit_sql}
@@ -238,19 +300,26 @@ def search_works(
         ids = [row[0] for row in cursor.fetchall()]
     if not ids:
         return []
-    found = {work.id: work for work in works_queryset().filter(id__in=ids)}
+    base = works_for_cards() if cards else works_queryset()
+    found = {work.id: work for work in base.filter(id__in=ids)}
     return [found[work_id] for work_id in ids if work_id in found]
 
 
 def categories() -> list[str]:
-    seen: set[str] = set()
-    for row in Work.objects.exclude(categories=[]).values_list("categories", flat=True):
-        seen.update(row)
-    return sorted(seen)
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT DISTINCT category
+            FROM works
+            CROSS JOIN LATERAL unnest(categories) AS category
+            ORDER BY category
+            """
+        )
+        return [row[0] for row in cursor.fetchall()]
 
 
 def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, languages: list[str] | None = None):
-    queryset = works_queryset().order_by("-is_curated", "slug")
+    queryset = works_for_cards().order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
     queryset = with_editions(with_covers(for_languages(queryset, languages)))
@@ -258,7 +327,7 @@ def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, 
 
 
 def author_books(*, author: Author, languages: list[str] | None = None):
-    found = for_languages(works_queryset().filter(authors=author), languages)
+    found = for_languages(works_for_cards().filter(authors=author), languages)
     return with_editions(with_covers(found)).order_by("year", "slug")
 
 

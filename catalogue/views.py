@@ -14,7 +14,7 @@ from tracks.models import Track
 from tracks.selectors import tracks_for_cards
 
 
-def _book_context(request, work):
+def _book_context(request, work, *, track_cards: bool = True):
     languages = reading_languages(request)
     card = present_work(work, languages=languages)
     reading = None
@@ -22,11 +22,13 @@ def _book_context(request, work):
     if request.user.is_authenticated:
         reading = Reading.objects.filter(user=request.user, work=work).first()
         owned = OwnedWork.objects.filter(user=request.user, work=work).exists()
-    on_tracks = tracks_for_cards(
+    on_tracks = (
         Track.objects.filter(stops__work=work, owner__isnull=True, retired_at__isnull=True)
         .distinct()
         .order_by("position", "title")
     )
+    if track_cards:
+        on_tracks = tracks_for_cards(on_tracks)
     return {
         "book": card,
         "reading": reading,
@@ -71,7 +73,7 @@ def _suggestions(request, work, card):
     seen = {work.id}
     found = []
     for person in work.authors.all():
-        for item in author_books(author=person, languages=languages):
+        for item in author_books(author=person, languages=languages)[:16]:
             if item.id in seen:
                 continue
             seen.add(item.id)
@@ -100,7 +102,7 @@ def _suggestions(request, work, card):
 
 def quick(request, slug: str):
     work = get_object_or_404(works_queryset(), slug=slug)
-    context = _book_context(request, work)
+    context = _book_context(request, work, track_cards=False)
     more, similar, category, original = _suggestions(request, work, context["book"])
     context["more_by_author"] = more
     context["similar"] = similar

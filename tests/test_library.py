@@ -167,6 +167,28 @@ def test_search_finds_a_title(client, book):
     assert b"No books match that." in other.content
 
 
+def test_a_book_swap_does_not_load_every_edition(client, book):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from catalogue.models import Edition
+
+    _with_cover(book)
+    _with_edition(book, "9780141439518")
+    Edition.objects.create(
+        expression=book.expressions.get(is_original=True), publisher="A later printing", year=2001
+    )
+
+    with CaptureQueriesContext(connection) as captured:
+        found = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")
+    assert b"Pride and Prejudice" in found.content
+    sql = "\n".join(query["sql"] for query in captured.captured_queries)
+    assert "unnest" not in sql
+    edition_rows = [query["sql"] for query in captured.captured_queries if '"editions"' in query["sql"]]
+    assert edition_rows
+    assert all("cover" in query for query in edition_rows)
+
+
 def test_a_track_page_is_a_shelf_and_a_path(client, book):
     track = track_create(owner=None, title="The Tour", description="A race.", works=[book])
     track.tagline = "Three weeks"
@@ -281,6 +303,32 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     assert "You haven't finished a book here yet." in body
     assert "Bookshelf" not in body
     assert 'href="?shelf=finished"' in body
+
+
+def test_the_shelf_swap_keeps_the_next_book_on_a_track(reader_client, book, another_book):
+    track = track_create(owner=None, title="Two books", description="A pair.", works=[book, another_book])
+    reader_client.post(reverse("tracks:follow", args=[track.slug]), {"state": "following"})
+    page = reader_client.get(
+        reverse("bookshelf:index"),
+        {"shelf": "want"},
+        HTTP_HX_REQUEST="true",
+        HTTP_HX_TARGET="bookshelf-body",
+    )
+    body = page.content.decode()
+    assert "Up next on your tracks" in body
+    assert "Pride and Prejudice" in body
+    assert "Jane Eyre" not in body
+
+    reader_client.post(reverse("bookshelf:status", args=[book.slug]), {"status": "finished"})
+    later = reader_client.get(
+        reverse("bookshelf:index"),
+        {"shelf": "want"},
+        HTTP_HX_REQUEST="true",
+        HTTP_HX_TARGET="bookshelf-body",
+    )
+    moved = later.content.decode()
+    assert "Jane Eyre" in moved
+    assert "Pride and Prejudice" not in moved
 
 
 def test_track_search_keeps_every_chosen_tag(client, book):

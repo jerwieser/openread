@@ -3,18 +3,20 @@ from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 
+from catalogue.models import Work
 from catalogue.selectors import (
     books_for_discover,
     categories,
+    count_search_works,
     for_languages,
     present_works,
     search_works,
     with_covers,
     with_editions,
-    works_queryset,
+    works_for_cards,
 )
 from common.languages import reading_languages
-from tracks.selectors import public_tracks, tracks_for_cards
+from tracks.selectors import matching_tracks, public_tag_counts, public_tracks, tracks_for_cards
 
 FEATURED_TRACKS = ("french-revolution", "tour-de-france", "modern-art")
 PAGE = 108
@@ -23,11 +25,8 @@ TRACK_PAGE = 12
 
 def _shelf_books(request, limit: int = 9):
     languages = reading_languages(request)
-    works = list(
-        with_editions(
-            with_covers(works_queryset().filter(difficulty="approachable", expressions__language__in=languages))
-        ).order_by("slug")[:limit]
-    )
+    approachable = for_languages(works_for_cards().filter(difficulty="approachable"), languages)
+    works = list(with_editions(with_covers(approachable)).order_by("slug")[:limit])
     if not works:
         works = list(books_for_discover(limit=limit, languages=languages))
     return present_works(works=works, languages=languages)
@@ -81,36 +80,7 @@ def _selected_tags(request) -> list[str]:
 
 def _tracks_matching(request):
     """Public tracks that have every chosen tag, and every word in the search."""
-    found = public_tracks()
-    for tag in _selected_tags(request):
-        found = found.filter(tags__contains=[tag])
-    words = request.GET.get("q", "").split()
-    if not words:
-        return found
-    found = found.prefetch_related("stops__work__authors", "stops__work__expressions")
-    matched = []
-    for track in found:
-        parts = [track.title, track.tagline, track.description, *track.tags]
-        for stop in track.stops.all():
-            parts.extend(expression.title for expression in stop.work.expressions.all())
-            parts.extend(author.name for author in stop.work.authors.all())
-        haystack = " ".join(part for part in parts if part).casefold()
-        if all(word.casefold() in haystack for word in words):
-            matched.append(track.id)
-    return public_tracks().filter(id__in=matched)
-
-
-def _offered_tags(selected: list[str]) -> list[tuple[str, int]]:
-    """Tags still on the tracks the chosen tags leave, most used first."""
-    found = public_tracks()
-    for tag in selected:
-        found = found.filter(tags__contains=[tag])
-    counts: dict[str, int] = {}
-    for row in found.only("tags"):
-        for name in row.tags:
-            if name not in selected:
-                counts[name] = counts.get(name, 0) + 1
-    return sorted(counts.items(), key=lambda item: (-item[1], item[0].casefold()))
+    return matching_tracks(tags=_selected_tags(request), words=request.GET.get("q", "").split())
 
 
 def _tag_chips(selected: list[str]):
@@ -120,7 +90,7 @@ def _tag_chips(selected: list[str]):
         picked.append({"name": tag, "tags": ",".join(rest)})
     shown = []
     extra = []
-    for index, (name, count) in enumerate(_offered_tags(selected)):
+    for index, (name, count) in enumerate(public_tag_counts(selected)):
         chip = {"name": name, "count": count, "tags": ",".join([*selected, name])}
         (shown if index < 14 else extra).append(chip)
     return picked, shown, extra
@@ -140,7 +110,13 @@ def _book_page(request, page: int):
     start = (page - 1) * PAGE
     if query:
         found = search_works(
-            query=query, category=category, limit=PAGE + 1, offset=start, languages=languages, covers=True
+            query=query,
+            category=category,
+            limit=PAGE + 1,
+            offset=start,
+            languages=languages,
+            covers=True,
+            cards=True,
         )
     else:
         found = list(books_for_discover(category=category, limit=PAGE + 1, offset=start, languages=languages))
@@ -157,8 +133,8 @@ def _book_count(request) -> int:
     category = request.GET.get("category", "").strip()
     languages = reading_languages(request)
     if query:
-        return len(search_works(query=query, category=category, limit=None, languages=languages, covers=True))
-    queryset = works_queryset()
+        return count_search_works(query=query, category=category, languages=languages, covers=True)
+    queryset = Work.objects.all()
     if category:
         queryset = queryset.filter(categories__contains=[category])
     return with_editions(with_covers(for_languages(queryset, languages))).count()
@@ -171,19 +147,45 @@ def discover(request):
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
     selected = _selected_tags(request)
-    picked, shown_tags, extra_tags = _tag_chips(selected)
     try:
         page = max(1, int(request.GET.get("page", "1")))
     except ValueError:
         page = 1
+
+    htmx = bool(request.htmx)
+    target = request.headers.get("HX-Target", "")
+    # The next-page spinner has no id, so a later page is only that page of cards.
+    paging = htmx and page > 1
+    # Typing swaps #results. Tabs and topic chips swap the whole #discover-body.
+    results_only = htmx and not paging and target != "discover-body"
+
     tracks = []
     books = []
     more_tracks = False
     more_books = False
-    if request.htmx and view == "books":
+    if htmx and view == "books":
         books, more_books = _book_page(request, page)
-    elif request.htmx:
+    elif htmx:
         tracks, more_tracks = _track_page(request, page)
+
+    if paging:
+        template = "discover/book_page.html" if view == "books" else "discover/track_page.html"
+        return render(
+            request,
+            template,
+            {
+                "view": view,
+                "page": page,
+                "next_page": page + 1,
+                "more": more_books if view == "books" else more_tracks,
+                "tracks": tracks,
+                "books": books,
+            },
+        )
+
+    picked, shown_tags, extra_tags = ([], [], [])
+    if not results_only and view != "books":
+        picked, shown_tags, extra_tags = _tag_chips(selected)
     context = {
         "view": view,
         "query": query,
@@ -201,17 +203,14 @@ def discover(request):
         "book_next": 2,
         "tracks": tracks,
         "books": books,
-        "categories": categories(),
-        "lazy": not request.htmx,
+        "categories": categories() if not results_only and view == "books" else [],
+        "lazy": not htmx,
         "track_count": _track_count(request),
         "book_count": _book_count(request),
     }
-    if request.htmx and page > 1:
-        template = "discover/book_page.html" if view == "books" else "discover/track_page.html"
-        return render(request, template, context)
-    if request.htmx and request.headers.get("HX-Target") == "discover-body":
+    if htmx and target == "discover-body":
         return render(request, "discover/discover.html#discover-body", context)
-    if request.htmx:
+    if htmx:
         return render(request, "discover/discover.html#results", context)
     return render(request, "discover/discover.html", context)
 
