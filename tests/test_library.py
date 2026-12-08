@@ -95,6 +95,8 @@ def test_an_owner_picks_the_track_background(reader_client, reader, book):
     edit = reader_client.get(reverse("tracks:edit", args=[track.slug]))
     assert b"Citrine" in edit.content
     assert b"Aurora" in edit.content
+    assert b"track-backdrop-swatch track-backdrop-citrine" in edit.content
+    assert b'form="delete-track"' in edit.content
 
     saved = reader_client.post(
         reverse("tracks:edit", args=[track.slug]),

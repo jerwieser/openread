@@ -19,8 +19,8 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
       {% include "includes/book_status.html" %}
       {% include "includes/book_owned.html" %}
+      <a class="btn-solid theme-secondary" href="{{ book.work.get_absolute_url }}">Open its page{% include "includes/icon.html" with name="arrow-right" %}</a>
     </div>
-    <a class="btn-text theme-primary" href="{{ book.work.get_absolute_url }}">Open its page{% include "includes/icon.html" with name="arrow-right" %}</a>
   </div>
 </div>
 {% if tracks %}

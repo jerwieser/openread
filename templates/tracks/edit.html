@@ -21,11 +21,13 @@
                 </li>
               {% endfor %}
             </ol>
-            <button class="btn-solid btn-styled theme-primary" type="submit">Save track</button>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button class="btn-solid btn-styled theme-primary" type="submit">Save track</button>
+              <button class="btn-solid theme-danger" type="submit" form="delete-track">Delete track</button>
+            </div>
           </form>
-          <form class="mt-3" method="post" action="{% url 'tracks:delete' track.slug %}" onsubmit="return confirm('Delete this track?');">
+          <form id="delete-track" method="post" action="{% url 'tracks:delete' track.slug %}" onsubmit="return confirm('Delete this track?');">
             {% csrf_token %}
-            <button class="btn-text theme-danger" type="submit">Delete track</button>
           </form>
         </div>
       </div>
