@@ -175,9 +175,7 @@ def test_a_book_swap_does_not_load_every_edition(client, book):
 
     _with_cover(book)
     _with_edition(book, "9780141439518")
-    Edition.objects.create(
-        expression=book.expressions.get(is_original=True), publisher="A later printing", year=2001
-    )
+    Edition.objects.create(expression=book.expressions.get(is_original=True), publisher="A later printing", year=2001)
 
     with CaptureQueriesContext(connection) as captured:
         found = client.get(reverse("discover"), {"view": "books", "q": "pride"}, HTTP_HX_REQUEST="true")

@@ -159,9 +159,7 @@ def for_languages(queryset, languages: list[str] | None):
 
 def with_covers(queryset):
     """Works that have a picture: a file we keep, or a source URL."""
-    covers = Edition.objects.filter(expression__work_id=OuterRef("pk")).filter(
-        Q(cover__gt="") | Q(cover_source__gt="")
-    )
+    covers = Edition.objects.filter(expression__work_id=OuterRef("pk")).filter(Q(cover__gt="") | Q(cover_source__gt=""))
     return queryset.filter(Exists(covers))
 
 
