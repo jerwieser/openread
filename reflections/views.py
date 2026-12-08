@@ -74,7 +74,7 @@ def search(request):
     languages = reading_languages(request)
     from catalogue.selectors import present_works
 
-    found = search_works(query=request.GET.get("q", ""), limit=8)
+    found = search_works(query=request.GET.get("q", ""), limit=8, cards=True)
     return render(
         request,
         "reflections/search_results.html",

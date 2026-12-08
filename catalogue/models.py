@@ -16,6 +16,9 @@ class Author(TimeStampedModel):
     class Meta:
         db_table = "authors"
         ordering = ["name"]
+        indexes = [
+            GinIndex(fields=["name"], name="authors_name_trgm", opclasses=["gin_trgm_ops"]),
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -35,6 +38,9 @@ class AuthorName(models.Model):
         db_table = "author_names"
         constraints = [
             models.UniqueConstraint(fields=["author", "language"], name="author_name_per_language"),
+        ]
+        indexes = [
+            GinIndex(fields=["name"], name="author_names_trgm", opclasses=["gin_trgm_ops"]),
         ]
 
     def __str__(self) -> str:
@@ -71,7 +77,10 @@ class Work(TimeStampedModel):
 
     class Meta:
         db_table = "works"
-        indexes = [GinIndex(fields=["categories"], name="works_categories_gin")]
+        indexes = [
+            GinIndex(fields=["categories"], name="works_categories_gin"),
+            models.Index(fields=["-is_curated", "slug"], name="works_curated_slug"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(difficulty="")
@@ -117,6 +126,9 @@ class Expression(TimeStampedModel):
 
     class Meta:
         db_table = "expressions"
+        indexes = [
+            GinIndex(fields=["title"], name="expressions_title_trgm", opclasses=["gin_trgm_ops"]),
+        ]
         constraints = [
             models.UniqueConstraint(fields=["work", "language"], name="expression_per_language"),
             models.UniqueConstraint(

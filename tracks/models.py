@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.urls import reverse
 
@@ -30,6 +31,9 @@ class Track(TimeStampedModel):
     class Meta:
         db_table = "tracks"
         ordering = ["position", "title"]
+        indexes = [
+            GinIndex(fields=["tags"], name="tracks_tags_gin"),
+        ]
 
     def __str__(self) -> str:
         return self.title

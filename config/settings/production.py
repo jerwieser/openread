@@ -7,6 +7,7 @@ from .base import (  # noqa: F401
     ALLOWED_HOSTS,
     AZURE_COMMUNICATION_CONNECTION_STRING,
     CSRF_TRUSTED_ORIGINS,
+    DATABASES,
     DEFAULT_FROM_EMAIL,
     ENVIRONMENT,
     SECRET_KEY,
@@ -52,6 +53,9 @@ else:
     STORAGES["staticfiles"] = {  # noqa: F405
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     }
+
+# A partial swap was paying to open a new database connection every time.
+DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=60)
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = True

@@ -8,7 +8,7 @@
       <p class="fg-2 mb-0">What you're reading, what you want next, and the tracks you keep.</p>
     </header>
     {% partialdef bookshelf-body inline %}
-    <div id="bookshelf-body">
+    <div id="bookshelf-body" hx-sync="this:replace">
       <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
         {% for key, label, count in pills %}
           <a class="btn-sm rounded-pill {% if shelf == key %}btn-solid btn-styled theme-primary{% else %}btn-outline theme-secondary{% endif %}"
