@@ -1,3 +1,4 @@
+{% if headed %}<h2 class="h5 text-center" data-placeholder-heading aria-hidden="true">&nbsp;</h2>{% endif %}
 <div class="row g-4 justify-content-center" aria-busy="true" aria-label="Loading tracks">
   {% for _ in "123456" %}
     {% if full or forloop.counter <= count %}
@@ -8,10 +9,10 @@
               <span class="visually-hidden">Loading</span>
             </span>
           </div>
-          <div class="card-body p-4">
-            <span class="placeholder col-4 placeholder-sm d-block mb-2"></span>
-            <span class="placeholder col-8 d-block mb-3"></span>
-            <span class="placeholder col-11 placeholder-sm d-block mb-2"></span>
+          <div class="card-body track-card-body">
+            <span class="placeholder col-4 placeholder-sm d-block"></span>
+            <span class="placeholder col-8 d-block"></span>
+            <span class="placeholder col-11 placeholder-sm d-block"></span>
             <span class="placeholder col-6 placeholder-sm d-block"></span>
           </div>
         </article>

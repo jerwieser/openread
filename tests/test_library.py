@@ -140,6 +140,8 @@ def test_a_book_needs_an_edition(client):
     page = client.get(reverse("discover"), {"view": "books"}, HTTP_HX_REQUEST="true").content.decode()
     assert "Emma" in page
     assert "Persuasion" not in page
+    assert 'hx-sync="this:drop"' in page
+    assert 'hx-push-url="false"' in page
 
 
 def test_books_follow_the_reading_language(client, reader):
@@ -337,6 +339,10 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     assert 'id="shelf-results"' in page
     assert 'id="placeholder-shelf-books"' in page
     assert 'id="placeholder-shelf-tracks"' in page
+    shelf_books = page.split('id="placeholder-shelf-books"', 1)[1].split("</template>", 1)[0]
+    assert "lg:col-2" in shelf_books
+    assert "data-placeholder-heading" in shelf_books
+    assert 'class="books"' not in shelf_books
     assert ">Import<" not in page
     assert ">Shelf<" in page
     assert "Bookshelf" not in page

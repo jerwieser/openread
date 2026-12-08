@@ -1,10 +1,10 @@
 {% if bare %}
-  <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
+  <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML" hx-sync="this:drop" hx-push-url="false">
     {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
   </a>
 {% else %}
   <div class="{% if compact %}col-6 sm:col-4 lg:col-2{% else %}col-6 sm:col-4 lg:col-3{% endif %}">
-    <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML">
+    <a class="d-block text-decoration-none" href="{{ card.work.get_absolute_url }}" hx-get="{% url 'catalogue:quick' card.work.slug %}" hx-target="#book-dialog-body" hx-swap="innerHTML" hx-sync="this:drop" hx-push-url="false">
       {% include "includes/cover.html" with src=card.cover title=card.title author=card.authors %}
     </a>
   </div>

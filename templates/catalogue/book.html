@@ -58,9 +58,9 @@
     {% if tracks %}
       <section class="mt-5" id="tracks">
         <h2 class="h4 mb-3">On these tracks</h2>
-        <div class="row g-4">
+        <div class="d-flex flex-column gap-4">
           {% for track in tracks %}
-            <div class="md:col-6">{% track_card track %}</div>
+            {% track_card track %}
           {% endfor %}
         </div>
       </section>

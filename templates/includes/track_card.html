@@ -1,26 +1,26 @@
 {% load openread %}
 <article class="card track-card h-100 overflow-hidden">
   {% track_shelf track %}
-  <div class="card-body track-card-body d-flex flex-column p-4">
-    <div class="text-uppercase fw-semibold fg-3 mb-2 track-card-kicker">Reading track</div>
-    <h3 class="track-card-title fw-bold lh-sm mb-2">
+  <div class="card-body track-card-body d-flex flex-column">
+    <div class="text-uppercase fw-semibold fg-3 track-card-kicker">Reading track</div>
+    <h3 class="track-card-title fw-bold lh-sm">
       <a class="stretched-link link-body-emphasis text-decoration-none" href="{{ track.get_absolute_url }}">{{ track.title }}</a>
     </h3>
     {% if tags %}
-      <div class="d-flex flex-wrap gap-1 mb-2">
+      <div class="d-flex flex-wrap gap-1">
         {% for tag in tags %}
           <span class="badge rounded-pill track-card-tag">{{ tag }}</span>
         {% endfor %}
       </div>
     {% endif %}
     {% if tagline or why %}
-      <div class="mb-3">
+      <div>
         <div class="text-uppercase fw-semibold fg-3 mb-1 track-card-kicker">Why this track</div>
         {% if tagline %}<p class="fw-medium lh-sm mb-1 track-card-text">{{ tagline }}</p>{% endif %}
         {% if why %}<p class="track-card-why fg-3 lh-sm mb-0 track-card-text">{{ why }}</p>{% endif %}
       </div>
     {% endif %}
-    <div class="fg-3 mt-auto pt-2 border-top track-card-text">
+    <div class="fg-3 mt-auto border-top track-card-text track-card-foot">
       <div class="d-flex align-items-center gap-2">
         <span class="me-auto">{{ total }} book{{ total|pluralize }}{% if span %} · {{ span }}{% endif %}</span>
         {% if showcase %}
