@@ -1,8 +1,9 @@
+from django.contrib.postgres.search import SearchQuery, SearchVector
 from django.db import connection
 from django.db.models import Count, Exists, Func, Max, Min, OuterRef, Prefetch, Q, TextField, Value
 
 from catalogue.models import Author, Edition, Expression, Work
-from catalogue.selectors import works_for_cards
+from catalogue.selectors import search_tsquery, works_for_cards
 from tracks.models import Track, TrackFollow, TrackSkip, TrackStop
 
 
@@ -115,16 +116,24 @@ class _ArrayToString(Func):
 
 
 def _track_word(word: str) -> Q:
-    title = Expression.objects.filter(work__stops__track_id=OuterRef("pk"), title__icontains=word)
-    author = Author.objects.filter(works__stops__track_id=OuterRef("pk"), name__icontains=word)
-    return (
-        Q(title__icontains=word)
-        | Q(tagline__icontains=word)
-        | Q(description__icontains=word)
-        | Q(_tag_text__icontains=word)
-        | Q(Exists(title))
-        | Q(Exists(author))
-    )
+    clauses = [
+        Q(title__icontains=word),
+        Q(tagline__icontains=word),
+        Q(description__icontains=word),
+        Q(_tag_text__icontains=word),
+    ]
+    tsq = search_tsquery(word)
+    if tsq:
+        # Titles and author names are the large tables. The track's own text is not.
+        query = SearchQuery(tsq, config="simple", search_type="raw")
+        title = Expression.objects.annotate(search=SearchVector("title", config="simple")).filter(
+            search=query, work__stops__track_id=OuterRef("pk")
+        )
+        author = Author.objects.annotate(search=SearchVector("name", config="simple")).filter(
+            search=query, works__stops__track_id=OuterRef("pk")
+        )
+        clauses.extend((Q(Exists(title)), Q(Exists(author))))
+    return Q(*clauses, _connector=Q.OR)
 
 
 def matching_tracks(*, tags: list[str], words: list[str]):

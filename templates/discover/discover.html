@@ -113,8 +113,8 @@
         <div id="results"{% if lazy %} hx-get="{{ request.get_full_path }}" hx-trigger="load" hx-swap="innerHTML"{% endif %}>
         {% partialdef results inline %}
           {% if request.htmx %}
-            <span id="track-total" hx-swap-oob="outerHTML" class="count">{{ track_count }}</span>
-            <span id="book-total" hx-swap-oob="outerHTML" class="count">{{ book_count }}</span>
+            {% if track_count is not None %}<span id="track-total" hx-swap-oob="outerHTML" class="count">{{ track_count }}</span>{% endif %}
+            {% if book_count is not None %}<span id="book-total" hx-swap-oob="outerHTML" class="count">{{ book_count }}</span>{% endif %}
           {% endif %}
           {% if lazy %}
             {% if view == "books" %}

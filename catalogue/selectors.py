@@ -1,7 +1,9 @@
 """Read the catalogue. Presentation for templates lives here, not in the models."""
 
+import re
 from dataclasses import dataclass
 
+from django.core.cache import cache
 from django.db import connection
 from django.db.models import Exists, OuterRef, Prefetch, Q
 
@@ -60,12 +62,18 @@ def works_queryset():
     )
 
 
-def works_for_cards():
-    """Cover, title and authors. The rest of the Open Library edition rows stay out."""
+def works_for_cards(languages: list[str] | None = None):
+    """Cover, title and authors. The rest of the Open Library edition rows stay out.
+
+    A production work can have a title in dozens of languages. A card only needs
+    the reader's languages and the original.
+    """
     covers = Edition.objects.filter(Q(cover__gt="") | Q(cover_source__gt=""))
     expressions = Expression.objects.prefetch_related(Prefetch("editions", queryset=covers)).order_by(
         "-is_original", "language"
     )
+    if languages:
+        expressions = expressions.filter(Q(language__in=languages) | Q(is_original=True))
     return Work.objects.prefetch_related(_author_prefetch(), Prefetch("expressions", queryset=expressions))
 
 
@@ -171,21 +179,34 @@ def with_editions(queryset):
     return queryset.filter(Exists(editions))
 
 
+def search_tsquery(query: str) -> str:
+    """Prefix query for the built-in simple text search. No extension required.
+
+    ILIKE '%word%' scans every title once the catalogue is large. Azure
+    Database for PostgreSQL will not let the app install pg_trgm, so the
+    index is to_tsvector, which ships with Postgres.
+    """
+    terms = []
+    for word in query.split():
+        terms.extend(f"{piece}:*" for piece in re.findall(r"\w+", word, flags=re.UNICODE))
+    return " & ".join(terms)
+
+
 _FOUND = """
     WITH found AS (
         SELECT expression.work_id, expression.title AS words
         FROM expressions expression
-        WHERE expression.title ILIKE %(within)s ESCAPE '\\'
+        WHERE to_tsvector('simple', expression.title) @@ to_tsquery('simple', %(tsq)s)
         UNION ALL
         SELECT link.work_id, author.name
         FROM authors author
         JOIN work_authors link ON link.author_id = author.id
-        WHERE author.name ILIKE %(within)s ESCAPE '\\'
+        WHERE to_tsvector('simple', author.name) @@ to_tsquery('simple', %(tsq)s)
         UNION ALL
         SELECT link.work_id, translated.name
         FROM author_names translated
         JOIN work_authors link ON link.author_id = translated.author_id
-        WHERE translated.name ILIKE %(within)s ESCAPE '\\'
+        WHERE to_tsvector('simple', translated.name) @@ to_tsquery('simple', %(tsq)s)
     )
 """
 
@@ -226,12 +247,12 @@ def _search_clauses(*, category: str, languages: list[str] | None, covers: bool)
 
 def _prepare_search(query: str, *, category: str, languages: list[str] | None, covers: bool):
     words = query.strip()
-    if not words:
+    tsq = search_tsquery(words)
+    if not words or not tsq:
         return None
-    escaped = escape_like(words)
     clauses, params = _search_clauses(category=category, languages=languages, covers=covers)
-    params["start"] = f"{escaped}%"
-    params["within"] = f"%{escaped}%"
+    params["tsq"] = tsq
+    params["start"] = f"{escape_like(words)}%"
     return clauses, params
 
 
@@ -298,12 +319,15 @@ def search_works(
         ids = [row[0] for row in cursor.fetchall()]
     if not ids:
         return []
-    base = works_for_cards() if cards else works_queryset()
+    base = works_for_cards(languages) if cards else works_queryset()
     found = {work.id: work for work in base.filter(id__in=ids)}
     return [found[work_id] for work_id in ids if work_id in found]
 
 
 def categories() -> list[str]:
+    cached = cache.get("catalogue.categories")
+    if cached is not None:
+        return cached
     with connection.cursor() as cursor:
         cursor.execute(
             """
@@ -313,11 +337,13 @@ def categories() -> list[str]:
             ORDER BY category
             """
         )
-        return [row[0] for row in cursor.fetchall()]
+        found = [row[0] for row in cursor.fetchall()]
+    cache.set("catalogue.categories", found, 300)
+    return found
 
 
 def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, languages: list[str] | None = None):
-    queryset = works_for_cards().order_by("-is_curated", "slug")
+    queryset = works_for_cards(languages).order_by("-is_curated", "slug")
     if category:
         queryset = queryset.filter(categories__contains=[category])
     queryset = with_editions(with_covers(for_languages(queryset, languages)))
@@ -325,7 +351,7 @@ def books_for_discover(*, category: str = "", limit: int = 24, offset: int = 0, 
 
 
 def author_books(*, author: Author, languages: list[str] | None = None):
-    found = for_languages(works_for_cards().filter(authors=author), languages)
+    found = for_languages(works_for_cards(languages).filter(authors=author), languages)
     return with_editions(with_covers(found)).order_by("year", "slug")
 
 

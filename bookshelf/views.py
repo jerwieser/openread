@@ -45,7 +45,7 @@ def _cards_for(user, languages, statuses):
     order = list(
         Reading.objects.filter(user=user, status__in=statuses).order_by("-updated_at").values_list("work_id", flat=True)
     )
-    works = {work.id: work for work in works_for_cards().filter(id__in=order)}
+    works = {work.id: work for work in works_for_cards(languages).filter(id__in=order)}
     return [present_work(works[work_id], languages=languages) for work_id in order if work_id in works]
 
 
@@ -87,7 +87,7 @@ def index(request):
         stopped = _cards_for(request.user, languages, [Reading.Status.STOPPED])
     elif shelf == "owned":
         owned_ids = list(OwnedWork.objects.filter(user=request.user).values_list("work_id", flat=True))
-        owned_works = works_for_cards().filter(id__in=owned_ids)
+        owned_works = works_for_cards(languages).filter(id__in=owned_ids)
         owned = [present_work(work, languages=languages) for work in owned_works]
     else:
         follows = list(TrackFollow.objects.filter(user=request.user).select_related("track").order_by("track__title"))

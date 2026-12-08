@@ -1,4 +1,4 @@
-{% load static %}
+{% load static openread %}
 <!doctype html>
 <html lang="en" data-bs-theme="light">
   <head>
@@ -26,8 +26,8 @@
       <p class="mt-4 mb-3 small fg-3">OpenRead © 2026</p>
     </main>
     </div>
-    <script type="module" src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
-    <script type="module" src="{% static 'js/messages.js' %}"></script>
+    <script type="module" src="{% app_static 'vendor/bootstrap.bundle.min.js' %}"></script>
+    <script type="module" src="{% app_static 'js/messages.js' %}"></script>
     <script src="{% static 'js/busy.js' %}"></script>
   </body>
 </html>

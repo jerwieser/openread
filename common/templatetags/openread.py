@@ -1,8 +1,28 @@
 from django import forms, template
+from django.contrib.staticfiles.storage import staticfiles_storage
 
 from common.languages import language_name
 
 register = template.Library()
+
+
+@register.simple_tag
+def app_static(path: str) -> str:
+    """A root-relative static URL, served by the app rather than blob storage.
+
+    {% static %} in production points at Azure Blob Storage. The account menu
+    and the phone drawer are Bootstrap, and that file is an ES module. The
+    browser fetches modules with CORS, the container does not allow it, and
+    the menus never open. WhiteNoise still has the collected files.
+    """
+    name = path
+    stored = getattr(staticfiles_storage, "stored_name", None)
+    if stored is not None:
+        try:
+            name = stored(path)
+        except ValueError:
+            name = path
+    return f"/static/{str(name).lstrip('/')}"
 
 
 @register.filter
