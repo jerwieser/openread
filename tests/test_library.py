@@ -216,10 +216,14 @@ def test_tracks_load_after_the_page(client):
     page = client.get(reverse("discover"))
     assert b"Loading tracks" in page.content
     assert b"Track 01" not in page.content
+    assert b'id="placeholder-tracks"' in page.content
+    assert b'id="placeholder-books"' in page.content
+    assert b'src="/static/js/pending.js"' in page.content
 
     first = client.get(reverse("discover"), HTTP_HX_REQUEST="true")
     body = first.content.decode()
     assert "Track 01" in body
+    assert 'id="placeholder-tracks"' not in body
     assert "Track 12" in body
     assert "Track 13" not in body
     assert "Loading more tracks" in body
@@ -293,6 +297,9 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     assert "Reading now" in page
     assert "Want to read" in page
     assert "Nothing in progress" in page
+    assert 'id="shelf-results"' in page
+    assert 'id="placeholder-shelf-books"' in page
+    assert 'id="placeholder-shelf-tracks"' in page
     assert ">Import<" not in page
     assert ">Shelf<" in page
     assert "Bookshelf" not in page
@@ -306,6 +313,7 @@ def test_the_bookshelf_is_one_shelf_at_a_time(reader_client):
     body = finished.content.decode()
     assert "You haven't finished a book here yet." in body
     assert "Bookshelf" not in body
+    assert 'id="placeholder-shelf-books"' not in body
     assert 'href="?shelf=finished"' in body
 
 
