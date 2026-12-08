@@ -84,7 +84,7 @@
       </div>
     </div>
     {% endpartialdef %}
-    <template id="placeholder-shelf-books">{% include "includes/book_placeholders.html" %}</template>
-    <template id="placeholder-shelf-tracks">{% include "includes/track_placeholders.html" %}</template>
+    <template id="placeholder-shelf-books">{% include "includes/book_placeholders.html" with full=1 %}</template>
+    <template id="placeholder-shelf-tracks">{% include "includes/track_placeholders.html" with full=1 %}</template>
   </div>
 {% endblock %}

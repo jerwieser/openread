@@ -11,7 +11,7 @@
   <p class="mb-0">No tracks match that.</p>
 {% endif %}
 {% if more %}
-  <div class="d-flex justify-content-center py-4" hx-get="{% querystring view='tracks' page=next_page %}" hx-trigger="revealed" hx-swap="outerHTML">
+  <div class="d-flex justify-content-center py-4" hx-get="{% querystring view='tracks' page=next_page %}" hx-trigger="revealed" hx-target="this" hx-swap="outerHTML" hx-push-url="false" hx-disinherit="hx-sync">
     <span class="spinner-border spinner-sm" role="status" aria-hidden="true"></span>
     <span class="visually-hidden">Loading more tracks</span>
   </div>

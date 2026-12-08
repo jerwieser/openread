@@ -2,6 +2,7 @@ from django import forms, template
 from django.contrib.staticfiles.storage import staticfiles_storage
 
 from common.languages import language_name
+from tracks.backdrops import for_track
 
 register = template.Library()
 
@@ -57,13 +58,6 @@ def _excerpt(text: str, length: int = 280) -> str:
     return f"{words[: cut if cut > 0 else length]}…"
 
 
-def _scene(slug: str) -> int:
-    hashed = 0
-    for character in slug:
-        hashed = (hashed * 33 + ord(character)) & 0xFFFFFFFF
-    return hashed % 6
-
-
 def _fan(track, width: int):
     """Covers for a shelf: the same width on every track, overlapping enough to fit."""
     stops = list(track.stops.all())
@@ -102,7 +96,7 @@ def track_shelf(track, large=False):
         "cover_width": width,
         "total": total,
         "more": max(total - 10, 0),
-        "scene": _scene(track.slug),
+        "backdrop": for_track(track),
         "large": large,
     }
 
@@ -127,7 +121,7 @@ def track_card(track, showcase=False):
         "span": span,
         "showcase": showcase,
         "tags": list(track.tags or [])[:3],
-        "scene": _scene(track.slug),
+        "backdrop": for_track(track),
         "tagline": tagline,
         "why": _excerpt(description) if description and description != tagline else "",
     }

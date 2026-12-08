@@ -2,9 +2,17 @@
 
 # OpenRead
 
+![GitHub stars](https://img.shields.io/github/stars/jerwieser/openread?style=social)
+![GitHub forks](https://img.shields.io/github/forks/jerwieser/openread?style=social)
+![GitHub watchers](https://img.shields.io/github/watchers/jerwieser/openread?style=social)
+![GitHub repo size](https://img.shields.io/github/repo-size/jerwieser/openread)
+![GitHub language count](https://img.shields.io/github/languages/count/jerwieser/openread)
+![GitHub top language](https://img.shields.io/github/languages/top/jerwieser/openread)
+![GitHub last commit](https://img.shields.io/github/last-commit/jerwieser/openread)
+
 The right books, in the right order. Pick a subject, follow a reading track of books through it one at a time, and talk to readers who have read them. OpenRead is an alternative to Goodreads. No ads, no commercial incentive.
 
-Live at [openread.cloud](https://www.openread.cloud).
+[Live at openread.cloud →](https://www.openread.cloud)
 
 ## Features
 

@@ -22,11 +22,12 @@ def track_create(*, owner, title: str, description: str, works: list[Work]) -> T
 
 
 @transaction.atomic
-def track_update(*, user, track: Track, title: str, description: str, works: list[Work]) -> Track:
+def track_update(*, user, track: Track, title: str, description: str, works: list[Work], backdrop: str) -> Track:
     _owned(user, track)
     track.title = title.strip()
     track.description = description.strip()
-    track.save(update_fields=["title", "description", "updated_at"])
+    track.backdrop = backdrop
+    track.save(update_fields=["title", "description", "backdrop", "updated_at"])
     _replace_stops(track=track, works=works)
     TrackSkip.objects.filter(track=track).exclude(work__in=works).delete()
     for follow in TrackFollow.objects.filter(track=track, state=TrackFollow.State.FOLLOWING):

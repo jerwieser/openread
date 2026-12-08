@@ -73,6 +73,41 @@ def test_skip_moves_the_track_on(reader_client, reader, book, another_book):
     assert Reading.objects.get(user=reader, work=another_book).status == Reading.Status.WANT
 
 
+def test_placeholders_follow_the_catalogue_size(client, book):
+    _with_cover(book)
+    _with_edition(book, "9780141439518")
+    from tracks.services import track_create
+
+    track_create(owner=None, title="One", description="", works=[])
+    track_create(owner=None, title="Two", description="", works=[])
+
+    tracks = client.get(reverse("discover"))
+    assert tracks.content.count(b"track-card-pending") == 8
+
+    books = client.get(reverse("discover"), {"view": "books"})
+    assert books.content.count(b"is-pending") == 19
+
+
+def test_an_owner_picks_the_track_background(reader_client, reader, book):
+    from tracks.services import track_create
+
+    track = track_create(owner=reader, title="A bright list", description="", works=[book])
+    edit = reader_client.get(reverse("tracks:edit", args=[track.slug]))
+    assert b"Citrine" in edit.content
+    assert b"Aurora" in edit.content
+
+    saved = reader_client.post(
+        reverse("tracks:edit", args=[track.slug]),
+        {"title": "A bright list", "description": "Colour behind the books.", "slugs": book.slug, "backdrop": "aurora"},
+    )
+    assert saved.status_code == 302
+    track.refresh_from_db()
+    assert track.backdrop == "aurora"
+    page = reader_client.get(track.get_absolute_url())
+    assert b"track-backdrop-aurora" in page.content
+    assert b"track-card-band-scene" not in page.content
+
+
 def test_only_the_owner_edits_a_track(reader_client, other, book):
     track = track_create(owner=other, title="Grace's list", description="", works=[book])
     response = reader_client.get(reverse("tracks:edit", args=[track.slug]))
@@ -227,6 +262,8 @@ def test_tracks_load_after_the_page(client):
     assert "Track 12" in body
     assert "Track 13" not in body
     assert "Loading more tracks" in body
+    assert 'hx-target="this"' in body
+    assert 'hx-disinherit="hx-sync"' in body
 
     second = client.get(reverse("discover"), {"page": 2}, HTTP_HX_REQUEST="true")
     later = second.content.decode()
