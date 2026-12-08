@@ -122,9 +122,9 @@
           {% endif %}
           {% if lazy %}
             {% if view == "books" %}
-              {% include "includes/book_placeholders.html" %}
+              {% include "includes/book_placeholders.html" with count=book_count %}
             {% else %}
-              {% include "includes/track_placeholders.html" %}
+              {% include "includes/track_placeholders.html" with count=track_count %}
             {% endif %}
           {% elif view == "books" %}
             <section id="books" aria-label="Books">{% include "discover/book_page.html" %}</section>
@@ -151,8 +151,8 @@
     </form>
     <div id="elsewhere"></div>
   </div>
-  <template id="placeholder-books">{% include "includes/book_placeholders.html" %}</template>
-  <template id="placeholder-tracks">{% include "includes/track_placeholders.html" %}</template>
+  <template id="placeholder-books">{% include "includes/book_placeholders.html" with full=1 %}</template>
+  <template id="placeholder-tracks">{% include "includes/track_placeholders.html" with full=1 %}</template>
 {% endblock %}
 {% block extra_body %}
   <script>

@@ -1,5 +1,5 @@
 {% load openread %}
-<article class="card track-card h-100 overflow-hidden{% if track.image %} track-card-image{% endif %}"{% if track.image %} style="background-image: url('{{ track.image.url }}')"{% endif %}>
+<article class="card track-card h-100 overflow-hidden">
   {% track_shelf track %}
   <div class="card-body track-card-body d-flex flex-column p-4">
     <div class="text-uppercase fw-semibold fg-3 mb-2 track-card-kicker">Reading track</div>

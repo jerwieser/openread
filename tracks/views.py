@@ -9,6 +9,7 @@ from catalogue.models import Work
 from catalogue.selectors import present_works, search_works
 from common.http import login_required
 from common.languages import reading_languages
+from tracks.backdrops import for_track
 from tracks.forms import FollowForm, SkipForm, TrackForm
 from tracks.models import Track, TrackFollow
 from tracks.selectors import follow_for, ordered_works, progress_for, skipped_ids, track_with_stops
@@ -129,7 +130,7 @@ def edit(request, slug: str):
     track = _own_track(request, slug)
     languages = reading_languages(request)
     if request.method == "POST":
-        form = TrackForm(request.POST, request.FILES)
+        form = TrackForm(request.POST, request.FILES, track=track)
         if form.is_valid():
             works = _works_for_slugs(form.cleaned_data["slugs"])
             try:
@@ -139,6 +140,7 @@ def edit(request, slug: str):
                     title=form.cleaned_data["title"],
                     description=form.cleaned_data["description"],
                     works=works,
+                    backdrop=form.cleaned_data["backdrop"],
                 )
             except PermissionDenied:
                 raise Http404 from None
@@ -148,7 +150,15 @@ def edit(request, slug: str):
         works = _works_for_slugs(posted)
     else:
         slugs = list(track.stops.order_by("position").values_list("work__slug", flat=True))
-        form = TrackForm(initial={"title": track.title, "description": track.description, "slugs": ",".join(slugs)})
+        form = TrackForm(
+            track=track,
+            initial={
+                "title": track.title,
+                "description": track.description,
+                "slugs": ",".join(slugs),
+                "backdrop": for_track(track),
+            },
+        )
         works = ordered_works(track)
     books = present_works(works=works, languages=languages)
     return render(request, "tracks/edit.html", {"track": track, "form": form, "books": books})

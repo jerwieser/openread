@@ -1,6 +1,7 @@
 from django import forms
 
 from accounts.forms import style_fields
+from tracks.backdrops import choices_for
 from tracks.models import TrackFollow, TrackSkip
 
 
@@ -11,11 +12,15 @@ class TrackForm(forms.Form):
         required=False,
         widget=forms.Textarea(attrs={"rows": 4}),
     )
+    backdrop = forms.ChoiceField(widget=forms.RadioSelect)
     slugs = forms.CharField(required=False, widget=forms.HiddenInput)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, track=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["backdrop"].choices = choices_for(track)
         style_fields(self)
+        self.fields["backdrop"].widget.attrs.pop("class", None)
+        self.fields["backdrop"].widget.attrs.pop("placeholder", None)
 
     def clean_title(self) -> str:
         title = self.cleaned_data["title"].strip()
@@ -25,6 +30,9 @@ class TrackForm(forms.Form):
 
     def clean_description(self) -> str:
         return self.cleaned_data["description"].strip()
+
+    def clean_backdrop(self) -> str:
+        return self.cleaned_data["backdrop"]
 
     def clean_slugs(self) -> list[str]:
         slugs = []

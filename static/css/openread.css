@@ -461,8 +461,140 @@ body:has(> .navbar) #flash {
   border-radius: 1rem;
 }
 
-.track-shelf-on-field::after {
-  background: #212529;
+.track-shelf-on-field::after,
+.track-card-band.track-backdrop::after {
+  background: var(--shelf, #1c1917);
+}
+
+.track-backdrop {
+  background-color: var(--backdrop-base, #1c1917);
+  background-image: var(--backdrop-image);
+  background-size: cover;
+  background-position: center;
+}
+
+.track-backdrop-citrine {
+  --shelf: #4a2208;
+  --backdrop-base: #c2410c;
+  --backdrop-image:
+    radial-gradient(ellipse 90% 70% at 0% 0%, #fde047 0%, transparent 58%),
+    radial-gradient(ellipse 70% 80% at 100% 8%, #fb7185 0%, transparent 52%),
+    radial-gradient(ellipse 80% 60% at 70% 100%, #7c2d12 0%, transparent 55%),
+    linear-gradient(145deg, #fbbf24 0%, #ea580c 42%, #be123c 100%);
+}
+
+.track-backdrop-lagoon {
+  --shelf: #042f2e;
+  --backdrop-base: #0f766e;
+  --backdrop-image:
+    radial-gradient(ellipse 80% 70% at 8% 0%, #99f6e4 0%, transparent 55%),
+    radial-gradient(ellipse 70% 80% at 100% 20%, #22d3ee 0%, transparent 50%),
+    radial-gradient(ellipse 90% 70% at 60% 100%, #134e4a 0%, transparent 55%),
+    linear-gradient(150deg, #2dd4bf 0%, #0d9488 40%, #155e75 100%);
+}
+
+.track-backdrop-iris {
+  --shelf: #2e1065;
+  --backdrop-base: #6d28d9;
+  --backdrop-image:
+    radial-gradient(ellipse 80% 70% at 0% 10%, #e879f9 0%, transparent 55%),
+    radial-gradient(ellipse 75% 80% at 100% 0%, #818cf8 0%, transparent 52%),
+    radial-gradient(ellipse 80% 60% at 80% 100%, #4c1d95 0%, transparent 55%),
+    linear-gradient(150deg, #c026d3 0%, #7c3aed 45%, #312e81 100%);
+}
+
+.track-backdrop-ember {
+  --shelf: #450a0a;
+  --backdrop-base: #dc2626;
+  --backdrop-image:
+    radial-gradient(ellipse 85% 70% at 10% 0%, #fdba74 0%, transparent 55%),
+    radial-gradient(ellipse 70% 80% at 100% 15%, #fb7185 0%, transparent 50%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, #7f1d1d 0%, transparent 55%),
+    linear-gradient(155deg, #fb923c 0%, #e11d48 48%, #881337 100%);
+}
+
+.track-backdrop-canopy {
+  --shelf: #14532d;
+  --backdrop-base: #15803d;
+  --backdrop-image:
+    radial-gradient(ellipse 80% 70% at 0% 0%, #bef264 0%, transparent 55%),
+    radial-gradient(ellipse 70% 75% at 100% 10%, #34d399 0%, transparent 52%),
+    radial-gradient(ellipse 85% 60% at 70% 100%, #14532d 0%, transparent 55%),
+    linear-gradient(150deg, #a3e635 0%, #16a34a 46%, #065f46 100%);
+}
+
+.track-backdrop-aurora {
+  --shelf: #1e1b4b;
+  --backdrop-base: #4c1d95;
+  --backdrop-image:
+    radial-gradient(ellipse 70% 60% at 15% 0%, #5eead4 0%, transparent 50%),
+    radial-gradient(ellipse 80% 70% at 100% 20%, #f0abfc 0%, transparent 52%),
+    radial-gradient(ellipse 90% 70% at 40% 100%, #1e1b4b 0%, transparent 55%),
+    linear-gradient(160deg, #22d3ee 0%, #7c3aed 42%, #db2777 100%);
+}
+
+.track-backdrop-saffron {
+  --shelf: #713f12;
+  --backdrop-base: #d97706;
+  --backdrop-image:
+    radial-gradient(ellipse 80% 70% at 0% 0%, #fef08a 0%, transparent 55%),
+    radial-gradient(ellipse 75% 80% at 100% 30%, #fb7185 0%, transparent 50%),
+    radial-gradient(ellipse 80% 60% at 60% 100%, #9d174d 0%, transparent 55%),
+    linear-gradient(145deg, #facc15 0%, #f97316 40%, #db2777 100%);
+}
+
+.track-backdrop-glacier {
+  --shelf: #0c4a6e;
+  --backdrop-base: #0284c7;
+  --backdrop-image:
+    radial-gradient(ellipse 80% 70% at 0% 0%, #e0f2fe 0%, transparent 52%),
+    radial-gradient(ellipse 70% 80% at 100% 15%, #38bdf8 0%, transparent 50%),
+    radial-gradient(ellipse 85% 60% at 70% 100%, #1e3a8a 0%, transparent 55%),
+    linear-gradient(155deg, #7dd3fc 0%, #2563eb 46%, #1d4ed8 100%);
+}
+
+.track-backdrop-photo {
+  --shelf: #1c1917;
+  background-size: cover;
+  background-position: center;
+}
+
+.track-backdrop-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.track-backdrop-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.track-backdrop-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.track-backdrop-swatch {
+  display: block;
+  height: 4.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.track-backdrop-choice input:checked + .track-backdrop-swatch,
+.track-backdrop-choice input:focus-visible + .track-backdrop-swatch {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.track-backdrop-name {
+  font-size: 0.8rem;
+  text-align: center;
 }
 
 .track-card-band-scene {

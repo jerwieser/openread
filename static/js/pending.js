@@ -1,11 +1,25 @@
 // Swaps wait on the server. Paint the placeholders the moment the request
 // leaves, so a tab or a shelf does not sit on the previous list.
 
-const paint = (id, templateId) => {
+const caps = { books: 18, tracks: 6 };
+
+const shownCount = (node) => {
+  if (!node) return null;
+  const digits = node.textContent.replace(/[^\d]/g, "");
+  return digits ? Number(digits) : null;
+};
+
+const paint = (id, templateId, count) => {
   const slot = document.getElementById(id);
   const template = document.getElementById(templateId);
   if (!slot || !template) return;
-  slot.replaceChildren(template.content.cloneNode(true));
+  const fragment = template.content.cloneNode(true);
+  const cap = templateId.includes("track") ? caps.tracks : caps.books;
+  const limit = count == null ? cap : Math.min(Math.max(count, 0), cap);
+  fragment.querySelectorAll("[data-placeholder-item]").forEach((item, index) => {
+    if (index >= limit) item.remove();
+  });
+  slot.replaceChildren(fragment);
   slot.setAttribute("aria-busy", "true");
 };
 
@@ -34,7 +48,8 @@ const activateTabs = (view) => {
 const showDiscover = (elt) => {
   const view = requestedView(elt);
   const previous = currentView();
-  paint("results", view === "books" ? "placeholder-books" : "placeholder-tracks");
+  const badge = document.getElementById(view === "books" ? "book-total" : "track-total");
+  paint("results", view === "books" ? "placeholder-books" : "placeholder-tracks", shownCount(badge));
   if (view === previous) {
     if (view === "books" && elt.matches("#discover-filters a")) activatePill(elt);
     return;
@@ -74,7 +89,12 @@ const activatePill = (link) => {
 const showShelf = (elt) => {
   const url = elt.getAttribute("hx-get") || "";
   const shelf = new URLSearchParams(url.split("?")[1] || "").get("shelf");
-  paint("shelf-results", shelf === "tracks" ? "placeholder-shelf-tracks" : "placeholder-shelf-books");
+  const badge = elt.matches("a") ? elt.querySelector(".badge") : null;
+  paint(
+    "shelf-results",
+    shelf === "tracks" ? "placeholder-shelf-tracks" : "placeholder-shelf-books",
+    shownCount(badge),
+  );
   if (elt.matches("a")) activatePill(elt);
 };
 
