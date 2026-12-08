@@ -19,6 +19,7 @@ const paint = (id, templateId, count) => {
   fragment.querySelectorAll("[data-placeholder-item]").forEach((item, index) => {
     if (index >= limit) item.remove();
   });
+  if (limit === 0) fragment.querySelectorAll("[data-placeholder-heading]").forEach((heading) => heading.remove());
   slot.replaceChildren(fragment);
   slot.setAttribute("aria-busy", "true");
 };

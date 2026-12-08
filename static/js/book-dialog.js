@@ -23,3 +23,29 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   if (heading && title) title.textContent = heading.textContent;
   Dialog.getOrCreateInstance(dialog).show();
 });
+
+const showDialogFailure = () => {
+  const body = document.getElementById("book-dialog-body");
+  const dialog = document.getElementById("book-dialog");
+  if (!body || !dialog) return;
+  body.innerHTML = '<p class="text-center fg-2 mb-0">That didn\'t load. Try again.</p>';
+  Dialog.getOrCreateInstance(dialog).show();
+};
+
+document.body.addEventListener("htmx:responseError", (event) => {
+  if (event.detail.target && event.detail.target.id === "book-dialog-body") showDialogFailure();
+});
+document.body.addEventListener("htmx:sendError", (event) => {
+  if (event.detail.target && event.detail.target.id === "book-dialog-body") showDialogFailure();
+});
+document.body.addEventListener("htmx:sendAbort", (event) => {
+  if (!event.detail.target || event.detail.target.id !== "book-dialog-body") return;
+  // A second book replaces this request and paints its own spinner. An abort
+  // with nothing following it would otherwise leave that spinner up.
+  setTimeout(() => {
+    const body = document.getElementById("book-dialog-body");
+    if (!body || !body.textContent.includes("Loading the book")) return;
+    if (document.querySelector("[hx-sync='#book-dialog:replace'].htmx-request")) return;
+    showDialogFailure();
+  }, 0);
+});

@@ -22,6 +22,7 @@ function watchCovers(root) {
       img.addEventListener("error", missing);
     }
     if (img.complete && img.naturalWidth > 0) ready();
+    else if (img.complete) missing();
   });
 }
 
