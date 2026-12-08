@@ -2,7 +2,8 @@
   {% if request.user.is_authenticated %}
     <div class="btn-group">
       {% if reading %}
-        <button class="btn-solid btn-styled theme-primary" type="button" data-bs-toggle="menu" aria-expanded="false">
+        {# fixed: escape the scrollable book dialog body so options stay clickable on a phone #}
+        <button class="btn-solid btn-styled theme-primary" type="button" data-bs-toggle="menu" data-bs-strategy="fixed" aria-expanded="false">
           {% if reading.status == "want" %}{% include "includes/icon.html" with name="bookmark-fill" %}
           {% elif reading.status == "reading" %}{% include "includes/icon.html" with name="eyeglasses" %}
           {% elif reading.status == "paused" %}{% include "includes/icon.html" with name="pause-circle" %}
@@ -18,7 +19,7 @@
                 hx-target="#book-status" hx-swap="outerHTML">
           {% include "includes/icon.html" with name="bookmark" %}Want to read
         </button>
-        <button class="btn-solid btn-styled theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" aria-expanded="false">
+        <button class="btn-solid btn-styled theme-primary menu-toggle-split" type="button" data-bs-toggle="menu" data-bs-strategy="fixed" aria-expanded="false">
           {% include "includes/icon.html" with name="chevron-expand" %}
           <span class="visually-hidden">Toggle menu</span>
         </button>

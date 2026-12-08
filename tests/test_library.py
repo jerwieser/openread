@@ -348,6 +348,15 @@ def test_discover_is_one_page_and_a_book_opens_from_it(client, book):
     assert "Pride and Prejudice" in quick
 
 
+def test_reading_status_menu_escapes_the_book_dialog(reader_client, book):
+    # Logged-in quick look: the split status menu must use fixed positioning so
+    # options stay clickable inside the scrollable phone dialog.
+    quick = reader_client.get(reverse("catalogue:quick", args=[book.slug])).content.decode()
+    assert 'data-bs-toggle="menu"' in quick
+    assert 'data-bs-strategy="fixed"' in quick
+    assert "menu-toggle-split" in quick
+
+
 def test_readers_stack_as_avatars(client, book, reader, other):
     Reading.objects.create(user=reader, work=book, status=Reading.Status.READING)
     Reading.objects.create(user=other, work=book, status=Reading.Status.FINISHED)
