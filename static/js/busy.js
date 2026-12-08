@@ -5,16 +5,33 @@
 const HOLD_MS = 400;
 const startedAt = new WeakMap();
 
+const spinnerFor = () => {
+  const spinner = document.createElement("span");
+  spinner.className = "spinner-border busy-spinner";
+  spinner.setAttribute("aria-hidden", "true");
+  return spinner;
+};
+
 const arm = (button) => {
   if (!button || button.dataset.busy === "1") return;
   button.dataset.busy = "1";
   button.dataset.busyAt = String(Date.now());
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
-  const spinner = document.createElement("span");
-  spinner.className = "spinner-border spinner-sm me-2";
-  spinner.setAttribute("aria-hidden", "true");
-  button.prepend(spinner);
+  const spinner = spinnerFor();
+  const icon = button.querySelector(":scope > svg.bi");
+  if (icon) {
+    const size = Math.round(icon.getBoundingClientRect().width) || 16;
+    icon.dataset.busyIcon = "1";
+    icon.style.setProperty("display", "none", "important");
+    icon.before(spinner);
+    spinner.style.boxSizing = "border-box";
+    spinner.style.borderWidth = "2px";
+    spinner.style.width = `${size}px`;
+    spinner.style.height = `${size}px`;
+  } else {
+    button.prepend(spinner);
+  }
 };
 
 const release = (button) => {
@@ -26,7 +43,11 @@ const release = (button) => {
     button.dataset.busy = "";
     delete button.dataset.busyAt;
     button.removeAttribute("aria-busy");
-    button.querySelector(".spinner-border")?.remove();
+    button.querySelector(".busy-spinner")?.remove();
+    button.querySelectorAll("[data-busy-icon]").forEach((icon) => {
+      icon.style.removeProperty("display");
+      delete icon.dataset.busyIcon;
+    });
   };
   if (wait === 0) finish();
   else window.setTimeout(finish, wait);
