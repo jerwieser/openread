@@ -96,6 +96,10 @@ def test_an_owner_picks_the_track_background(reader_client, reader, book):
     assert b"Citrine" in edit.content
     assert b"Aurora" in edit.content
     assert b"track-backdrop-swatch track-backdrop-citrine" in edit.content
+    assert b"track-backdrop-mark" in edit.content
+    assert b"checked" in edit.content
+    assert b'value="photo"' in edit.content
+    assert b'id="id_image"' in edit.content
     assert b'form="delete-track"' in edit.content
 
     saved = reader_client.post(
@@ -108,6 +112,42 @@ def test_an_owner_picks_the_track_background(reader_client, reader, book):
     page = reader_client.get(track.get_absolute_url())
     assert b"track-backdrop-aurora" in page.content
     assert b"track-card-band-scene" not in page.content
+
+
+def test_an_owner_uploads_a_track_background(reader_client, reader, book):
+    from io import BytesIO
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    track = track_create(owner=reader, title="A pictured list", description="", works=[book])
+    missing = reader_client.post(
+        reverse("tracks:edit", args=[track.slug]),
+        {"title": "A pictured list", "description": "", "slugs": book.slug, "backdrop": "photo"},
+    )
+    assert missing.status_code == 200
+    assert "Choose a picture to upload, or pick a colour." in missing.content.decode()
+
+    buffer = BytesIO()
+    Image.new("RGB", (4, 4), (12, 80, 160)).save(buffer, format="PNG")
+    upload = SimpleUploadedFile("mine.png", buffer.getvalue(), content_type="image/png")
+    saved = reader_client.post(
+        reverse("tracks:edit", args=[track.slug]),
+        {
+            "title": "A pictured list",
+            "description": "A field of my own.",
+            "slugs": book.slug,
+            "backdrop": "citrine",
+            "image": upload,
+        },
+    )
+    assert saved.status_code == 302
+    track.refresh_from_db()
+    assert track.backdrop == "photo"
+    assert track.image.name.endswith(".png")
+    page = reader_client.get(track.get_absolute_url())
+    assert b"track-backdrop-photo" in page.content
+    assert track.image.url.encode() in page.content
 
 
 def test_only_the_owner_edits_a_track(reader_client, other, book):

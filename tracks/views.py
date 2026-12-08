@@ -141,6 +141,7 @@ def edit(request, slug: str):
                     description=form.cleaned_data["description"],
                     works=works,
                     backdrop=form.cleaned_data["backdrop"],
+                    image=form.cleaned_data.get("image"),
                 )
             except PermissionDenied:
                 raise Http404 from None

@@ -68,6 +68,15 @@ fieldset > div:has(> div > label > input[type="checkbox"]) label {
   --bs-avatar-size: 30px;
 }
 
+/* A busy button swaps its action icon for a spinner of the same size. */
+button .busy-spinner {
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+  flex: 0 0 auto;
+}
+
 footer a {
   color: inherit;
   text-decoration: none;
@@ -568,10 +577,64 @@ body:has(> .navbar) #flash {
   background: var(--shelf, #212529);
 }
 
-.track-backdrop-choice input:checked + .track-backdrop-swatch,
-.track-backdrop-choice input:focus-visible + .track-backdrop-swatch {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 2px;
+.track-backdrop-mark {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #0d6efd;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.track-backdrop-choice:has(input:checked) .track-backdrop-mark {
+  display: flex;
+}
+
+.track-backdrop-choice:has(input:checked) .track-backdrop-swatch {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0d6efd;
+}
+
+.track-backdrop-choice:has(input:checked) .track-backdrop-name {
+  font-weight: 700;
+}
+
+.track-backdrop-choice:has(input:focus-visible) .track-backdrop-swatch {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0d6efd;
+}
+
+.track-backdrop-photo:not(.has-picture) {
+  background-color: var(--bs-bg-1, #f8f9fa);
+  background-image: none;
+  border-style: dashed;
+}
+
+.track-backdrop-photo:not(.has-picture)::after {
+  content: none;
+}
+
+.track-backdrop-upload {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.track-backdrop-photo.has-picture .track-backdrop-upload {
+  display: none;
 }
 
 .track-backdrop-name {

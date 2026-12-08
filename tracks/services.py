@@ -22,12 +22,18 @@ def track_create(*, owner, title: str, description: str, works: list[Work]) -> T
 
 
 @transaction.atomic
-def track_update(*, user, track: Track, title: str, description: str, works: list[Work], backdrop: str) -> Track:
+def track_update(
+    *, user, track: Track, title: str, description: str, works: list[Work], backdrop: str, image=None
+) -> Track:
     _owned(user, track)
     track.title = title.strip()
     track.description = description.strip()
     track.backdrop = backdrop
-    track.save(update_fields=["title", "description", "backdrop", "updated_at"])
+    fields = ["title", "description", "backdrop", "updated_at"]
+    if image is not None:
+        track.image.save(_picture_name(track, image), image, save=False)
+        fields.append("image")
+    track.save(update_fields=fields)
     _replace_stops(track=track, works=works)
     TrackSkip.objects.filter(track=track).exclude(work__in=works).delete()
     for follow in TrackFollow.objects.filter(track=track, state=TrackFollow.State.FOLLOWING):
@@ -39,6 +45,19 @@ def track_update(*, user, track: Track, title: str, description: str, works: lis
 def track_delete(*, user, track: Track) -> None:
     _owned(user, track)
     track.delete()
+
+
+def _picture_name(track: Track, upload) -> str:
+    name = (getattr(upload, "name", "") or "").lower()
+    if name.endswith(".png"):
+        ext = "png"
+    elif name.endswith(".webp"):
+        ext = "webp"
+    elif name.endswith(".gif"):
+        ext = "gif"
+    else:
+        ext = "jpg"
+    return f"{track.slug}.{ext}"
 
 
 def _owned(user, track: Track) -> None:

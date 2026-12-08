@@ -31,7 +31,4 @@ def for_track(track) -> str:
 
 
 def choices_for(track) -> list[tuple[str, str]]:
-    options = list(BACKDROPS)
-    if getattr(track, "image", None):
-        options.append((PHOTO, "Your picture"))
-    return options
+    return [*BACKDROPS, (PHOTO, "Your picture")]
